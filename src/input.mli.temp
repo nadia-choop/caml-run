@@ -1,0 +1,13 @@
+(* Input interface *)
+
+(* Simple input state *)
+type t = {
+  jump : bool;
+  quit : bool;
+}
+
+(* No input pressed *)
+val empty : t
+
+(* Poll input from the system (SDL or otherwise) *)
+val poll : unit -> t

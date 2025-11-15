@@ -1,0 +1,10 @@
+(* Physics interface *)
+
+(* Apply gravity to a vertical velocity *)
+val apply_gravity : vy:float -> dt:float -> float
+
+(* Constant jump velocity *)
+val jump_velocity : float
+
+(* Check collision between dino and obstacle *)
+val collide : dino:Model.dino -> obstacle:Model.obstacle -> bool

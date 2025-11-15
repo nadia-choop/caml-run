@@ -1,0 +1,24 @@
+# Dune build artifacts
+_build/
+
+# OCaml compiled files
+*.cmi
+*.cmo
+*.cmx
+*.cma
+*.cmxa
+*.cmxs
+*.o
+*.a
+*.so
+*.annot
+*.cmt
+*.cmti
+
+# Editor files
+*.swp
+*~
+.DS_Store
+
+# Merlin
+.merlin
