@@ -8,6 +8,7 @@ open Tsdl
 
 let window : Sdl.window option ref = ref None
 let renderer : Sdl.renderer option ref = ref None
+let texture : Sdl.texture option ref = ref None
 
 let width = 800
 let height = 200
@@ -28,7 +29,17 @@ let create () =
 			match Sdl.create_renderer w ~index:(-1) ~flags:Sdl.Renderer.(accelerated) with
 			| Error (`Msg e) -> failwith ("create_renderer: " ^ e)
 			| Ok r ->
-				window := Some w; renderer := Some r
+				window := Some w; renderer := Some r;
+				(* Try to load sprite texture (fallback to rectangle if it fails). *)
+										(* Initialize SDL_image for PNG support and try loading texture directly. *)
+										ignore (Tsdl_image.Image.init Tsdl_image.Image.Init.png);
+										begin match Tsdl_image.Image.load_texture r "assets/images/camel.png" with
+										| Error (`Msg e) ->
+											prerr_endline ("warning: failed to load texture: " ^ e);
+											texture := None
+										| Ok tex ->
+											texture := Some tex
+										end
 
 let close () =
 	begin match !renderer with Some r -> Sdl.destroy_renderer r | None -> () end;
@@ -58,8 +69,12 @@ let draw_dino (dino : Model.dino) =
 	| Some r ->
 		let (x, y, w, h) = compute_draw_coords dino in
 		let rect = Sdl.Rect.create ~x ~y ~w ~h in
-		let _ = Sdl.set_render_draw_color r 0 0 0 255 in
-		ignore (Sdl.render_fill_rect r (Some rect))
+			begin match !texture with
+			| Some t -> ignore (Sdl.render_copy r t ~dst:rect)
+		| None ->
+			let _ = Sdl.set_render_draw_color r 0 0 0 255 in
+			ignore (Sdl.render_fill_rect r (Some rect))
+		end
 
 let present () = match !renderer with None -> () | Some r -> Sdl.render_present r
 
