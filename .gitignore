@@ -22,3 +22,9 @@ _build/
 
 # Merlin
 .merlin
+
+# Asset files (do not ignore images, fonts, sounds)
+!assets/images/*.png
+!assets/images/*.jpg
+!assets/fonts/*.ttf
+!assets/sounds/*
