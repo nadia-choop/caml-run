@@ -15,6 +15,10 @@ val clear : unit -> unit
    responsibility. *)
 val draw_dino : Model.dino -> unit
 
+(* Draw the given dino with input state (for state-dependent sprites like
+   ducking). *)
+val draw_dino_with_input : input:Input.t -> Model.dino -> unit
+
 (* Compute the destination rectangle for drawing the dino. Returns (x, y, w, h)
    in integer pixels suitable for SDL rendering. [y] is computed from model y
    (height above ground) and renderer window geometry. *)
@@ -30,3 +34,8 @@ val close : unit -> unit
    and callers that need consistent collision and layout values. *)
 val sprite_w : int
 val sprite_h : int
+
+(* Set the ground offset in pixels (how many pixels above the bottom of the
+   window the ground line is). This helps align the dino to the background
+   artwork. *)
+val set_bg_ground_offset : int -> unit

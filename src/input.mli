@@ -4,6 +4,7 @@
 type t = {
   quit : bool;
   jump : bool;
+  duck : bool; (* down arrow held *)
 }
 
 (* [empty] is the no-input state: no quit requested and no action pressed. *)

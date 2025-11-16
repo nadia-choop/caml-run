@@ -4,12 +4,25 @@
    `compute_draw_coords` are available and tested. *)
 
 open Tsdl
+open Unix
 
 let window : Sdl.window option ref = ref None
 let renderer : Sdl.renderer option ref = ref None
 let texture : Sdl.texture option ref = ref None
-let width = 800
-let height = 200
+let texture_duck : Sdl.texture option ref = ref None
+let bg_texture : Sdl.texture option ref = ref None
+let bg_texture2 : Sdl.texture option ref = ref None
+let bg_tex_w : int ref = ref 0
+let bg_tex_h : int ref = ref 0
+let bg_offset : float ref = ref 0.0
+let bg_speed = 80.0 (* pixels per second *)
+let bg_last_time : float ref = ref 0.0
+
+let bg_ground_offset : int ref =
+  ref 0 (* pixels above bottom where ground sits; 0==bottom *)
+
+let width = 1024
+let height = 300
 
 (* Logical sprite size (width x height) used for both sprite and rectangle. Keep
    this consistent so collision bounds match whether texture is used. *)
@@ -19,10 +32,10 @@ let sprite_h = 64
 let create () =
   match Sdl.init Sdl.Init.video with
   | Error (`Msg e) -> failwith ("Sdl.init error: " ^ e)
-  | Ok () -> (
+  | Ok () -> begin
       match Sdl.create_window ~w:width ~h:height "Dino" Sdl.Window.windowed with
       | Error (`Msg e) -> failwith ("create_window: " ^ e)
-      | Ok w -> (
+      | Ok w -> begin
           match
             Sdl.create_renderer w ~index:(-1) ~flags:Sdl.Renderer.(accelerated)
           with
@@ -30,11 +43,12 @@ let create () =
           | Ok r ->
               window := Some w;
               renderer := Some r;
-              (* Try to load sprite texture (fallback to rectangle if it
-                 fails). *)
-              (* Initialize SDL_image for PNG support and try loading texture
-                 directly. *)
+              (* initialize background timing reference *)
+              bg_last_time := Unix.gettimeofday ();
+              (* Initialize SDL_image for PNG support and try loading
+                 textures *)
               ignore (Tsdl_image.Image.init Tsdl_image.Image.Init.png);
+              (* Load sprite texture (fallback to rectangle if it fails). *)
               begin match
                 Tsdl_image.Image.load_texture r "assets/images/camel.png"
               with
@@ -42,7 +56,49 @@ let create () =
                   prerr_endline ("warning: failed to load texture: " ^ e);
                   texture := None
               | Ok tex -> texture := Some tex
-              end))
+              end;
+              (* Load ducking sprite texture. *)
+              begin match
+                Tsdl_image.Image.load_texture r
+                  "assets/images/camel_ducking.png"
+              with
+              | Error (`Msg e) ->
+                  prerr_endline ("warning: failed to load camel_ducking: " ^ e);
+                  texture_duck := None
+              | Ok tex -> texture_duck := Some tex
+              end;
+              (* Try to load background textures (optional). Keep game working
+                 if missing.) *)
+              begin match
+                Tsdl_image.Image.load_texture r "assets/images/background1.png"
+              with
+              | Error (`Msg e) ->
+                  prerr_endline ("warning: failed to load background1: " ^ e);
+                  bg_texture := None
+              | Ok btex ->
+                  bg_texture := Some btex;
+                  prerr_endline "info: loaded background1.png"
+              end;
+              begin match
+                Tsdl_image.Image.load_texture r "assets/images/background2.png"
+              with
+              | Error (`Msg e) ->
+                  prerr_endline ("warning: failed to load background2: " ^ e);
+                  bg_texture2 := None
+              | Ok btex ->
+                  bg_texture2 := Some btex;
+                  prerr_endline "info: loaded background2.png"
+              end;
+              (* Use the window size for tiling destination to keep things
+                 simple. *)
+              bg_tex_w := width;
+              bg_tex_h := height
+        end
+    end
+
+(* Allow runtime adjustment of where the ground line is (pixels above bottom).
+   This helps align the dino with the ground drawn in background images. *)
+let set_bg_ground_offset n = bg_ground_offset := n
 
 let close () =
   begin match !renderer with
@@ -60,14 +116,44 @@ let clear () =
   | None -> ()
   | Some r ->
       let _ = Sdl.set_render_draw_color r 255 255 255 255 in
-      ignore (Sdl.render_clear r)
+      ignore (Sdl.render_clear r);
+      (* Draw scrolling background (if available). Update offset by elapsed time
+         so scrolling is frame-rate independent. *)
+      begin match !bg_texture with
+      | None -> ()
+      | Some btex ->
+          let now = Unix.gettimeofday () in
+          let dt = now -. !bg_last_time in
+          bg_last_time := now;
+          (* Advance offset and wrap around texture width. *)
+          let w = !bg_tex_w in
+          if w > 0 then begin
+            let o = !bg_offset +. (bg_speed *. dt) in
+            let o =
+              if o >= float_of_int w then
+                let r = mod_float o (float_of_int w) in
+                r
+              else o
+            in
+            bg_offset := o;
+            let start_x = -int_of_float o in
+            let x = ref start_x in
+            while !x < width do
+              let dst = Sdl.Rect.create ~x:!x ~y:0 ~w ~h:height in
+              ignore (Sdl.render_copy r btex ~dst);
+              x := !x + w
+            done
+          end
+      end
 
 (* compute_draw_coords: given model dino (x: float, y: float height above
    ground) compute destination rectangle (x, y, w, h) in integer pixels suitable
    for SDL rendering. ground is at bottom of window (height), model y is height
    above ground. *)
 let compute_draw_coords (dino : Model.dino) : int * int * int * int =
-  let ground_y = height - 40 in
+  (* ground_y can be adjusted with set_bg_ground_offset to align with background
+     artwork; positive offset moves the ground (and camel) down. *)
+  let ground_y = height - 40 + !bg_ground_offset in
   let draw_x = int_of_float dino.x in
   let draw_y = ground_y - int_of_float dino.y - sprite_h in
   (draw_x, draw_y, sprite_w, sprite_h)
@@ -79,6 +165,23 @@ let draw_dino (dino : Model.dino) =
       let x, y, w, h = compute_draw_coords dino in
       let rect = Sdl.Rect.create ~x ~y ~w ~h in
       begin match !texture with
+      | Some t -> ignore (Sdl.render_copy r t ~dst:rect)
+      | None ->
+          let _ = Sdl.set_render_draw_color r 0 0 0 255 in
+          ignore (Sdl.render_fill_rect r (Some rect))
+      end
+
+let draw_dino_with_input ~input (dino : Model.dino) =
+  match !renderer with
+  | None -> ()
+  | Some r ->
+      let x, y, w, h = compute_draw_coords dino in
+      let rect = Sdl.Rect.create ~x ~y ~w ~h in
+      (* Select sprite: ducking if down arrow is held, else normal *)
+      let current_texture =
+        if input.Input.duck then !texture_duck else !texture
+      in
+      begin match current_texture with
       | Some t -> ignore (Sdl.render_copy r t ~dst:rect)
       | None ->
           let _ = Sdl.set_render_draw_color r 0 0 0 255 in
