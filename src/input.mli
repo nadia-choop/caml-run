@@ -1,0 +1,15 @@
+(* Input interface *)
+
+(* Simple input state *)
+type t = {
+  quit : bool;
+  jump : bool;
+}
+
+(* [empty] is the no-input state: no quit requested and no action pressed. *)
+val empty : t
+
+(* [poll] reads and returns the current input state from the system (for
+   example, polling SDL events). It should return a fresh [t] describing which
+   controls were active during the current frame. *)
+val poll : unit -> t

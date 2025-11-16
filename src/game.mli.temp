@@ -1,7 +1,0 @@
-(* Game interface *)
-
-(* Update game state based on input and dt *)
-val update : model:Model.t -> input:Input.t -> dt:float -> Model.t
-
-(* Check if the game is over *)
-val is_game_over : Model.t -> bool
