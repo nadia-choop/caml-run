@@ -24,26 +24,15 @@ let cap_frame dt =
 let () =
   (* Initialize renderer *)
   Project3110.Render.create ();
-  let state = Project3110.Model.initial () in
-  let last_time = ref (gettimeofday ()) in
 
-  let rec loop st =
-    let input = Project3110.Input.poll () in
-    if input.quit then (
-      Project3110.Render.close ();
-      exit 0)
-    else
-      let now = gettimeofday () in
-      let dt = now -. !last_time in
-      last_time := now;
-
-      let st = Project3110.Model.update st ~jump:input.jump ~dt in
-
-      Project3110.Render.clear ();
-      Project3110.Render.draw_dino st.Project3110.Model.dino;
-      Project3110.Render.present ();
-
-      cap_frame dt;
-      loop st
+  (* Use Game.run with injected I/O functions so logic lives in Game module *)
+  let poll = Project3110.Input.poll in
+  let draw state =
+    Project3110.Render.clear ();
+    Project3110.Render.draw_dino state.Project3110.Model.dino
   in
-  loop state
+  let present () = Project3110.Render.present () in
+
+  Project3110.Game.run ~poll ~draw ~present ();
+
+  Project3110.Render.close ()
