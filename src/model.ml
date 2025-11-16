@@ -20,13 +20,20 @@ type t = {
 }
 
 (* Create the initial game state *)
-let initial () = ()
+let ground_y = 0.0
 
-(* Update positions of dino/obstacles based on dt *)
-let update_positions () = ()
+let initial () =
+  let d = { x = 50.0; y = 0.0; vy = 0.0 } in
+  { dino = d; obstacles = []; score = 0 }
 
-(* Add new obstacles if needed *)
-let spawn_obstacles () = ()
 
-(* Remove obstacles that went off-screen *)
-let cleanup_obstacles () = ()
+(* Delegate pure physics to Physics.update_dino which returns (y', vy') *)
+let update_obstacles obstacles ~dt = obstacles
+
+let update state ~jump ~dt =
+  let (y, vy) = Physics.update_dino ~y:state.dino.y ~vy:state.dino.vy ~jump ~dt in
+  let dino = { state.dino with y; vy } in
+  let obstacles = update_obstacles state.obstacles ~dt in
+  { state with dino; obstacles }
+
+let is_game_over _ = false

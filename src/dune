@@ -1,7 +1,7 @@
-(library
+ (library
  (name project3110)
  (public_name project3110)
- (modules model physics input render game)
+ (modules physics model input render game)
  (libraries tsdl tsdl-image tsdl-ttf))
 
 (executable
