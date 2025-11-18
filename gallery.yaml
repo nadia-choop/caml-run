@@ -1,32 +1,38 @@
 ---
 # Members of your group.
 group:  
-  - name: Anshuman Mohan
-    netid: am3327
-  - name: Michael Clarkson
-    netid: mrc26
-  - name: Nate Foster
-    netid: jnf27
+  - name: Arya Datla
+    netid: avd42
+  - name: Soham Goswami
+    netid: sbg226
+  - name: Shannon Lin
+    netid: sl3454
+  - name: Sana Khan
+    netid: sak368
+  - name: Nadia Choophungart
+    netid: pc745
 
 # Your PM.
 pm:
-  name: Wendy Carlos
-  netid: wc39
+  name: Aimee Li
+  netid: al2474
 # Set to false if you don't want your gallery entry to be public.
 publish: true
 # Pithy title
-title: "The Complete Caml Calculator (CCC)"
+title: "Caml Run"
 # OK if this is a Cornell Github link, but public gallery viewers won't be able to see it.
-git-repo: "https://github.com/cs3110/textbook"
+git-repo: "https://github.coecis.cornell.edu/avd42/3110project"
 # Replace the URL with your own demo video.
-demo-video-url: "https://www.youtube.com/watch?v=eSBybJGZoCU"
+demo-video-url: ""
 # Write a short, attention-grabbing description of your project.
 desc: >
-  Our project is an interactive calculator. It supports standard mathematical
-  operations like addition, multiplication, negation, and division on both
-  integers and floating-point numbers. The interface is completely
-  programmable--new functions can easily be defined and assigned to new "keys"
-  in the visual interface.
-
-  Standard visual I/O is supported, but the calculator can also emit sound. By
-  pressing down a special key, it can play a fugue by J.S. Bach.
+  Caml Run is a 2D side scrolling runner implemented in OCaml using SDL2.
+  Control the player (jump) to avoid procedurally spawned obstacles while the
+  world scrolls from right to left. The game includes simple physics (gravity
+  and jump velocity), collision detection, scoring, and a rendering
+  layer built on SDL2. 
+  
+  Build and run instructions are provided in INSTALL.md;
+  the project is cross platform (macOS and WSL/Ubuntu) and intended as a
+  compact demonstration of interactive graphics, event handling, and
+  reproducible OCaml development with opam/dune.
