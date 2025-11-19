@@ -3,6 +3,9 @@ Quick start — copy/paste one of the following depending on your OS.
 
 macOS (Homebrew; quick):
 
+(*Note* -  Enter 1 if asked: "Do you want opam to configure zsh"
+If needed Enter 'y' to procceed with installations.)
+
 ```sh
 brew install opam sdl2 sdl2_image sdl2_ttf
 opam init --bare
