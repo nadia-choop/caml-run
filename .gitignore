@@ -1,5 +1,6 @@
 # Dune build artifacts
 _build/
+_opam/
 
 # OCaml compiled files
 *.cmi

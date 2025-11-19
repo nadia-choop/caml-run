@@ -22,8 +22,8 @@ publish: true
 title: "Caml Run"
 # OK if this is a Cornell Github link, but public gallery viewers won't be able to see it.
 git-repo: "https://github.coecis.cornell.edu/avd42/3110project"
-# Replace the URL with your own demo video.
-demo-video-url: ""
+# Replace the URL with your own demo video. 
+demo-video-url: "https://youtu.be/F6xlPEgAL50"
 # Write a short, attention-grabbing description of your project.
 desc: >
   Caml Run is a 2D side scrolling runner implemented in OCaml using SDL2.
