@@ -2,31 +2,61 @@
 
 (* Types for game objects *)
 
-type dino = {
+(* [caml] is the character that the player controls that has a horizontal
+   position [x], vertical position [y], and vertical velocity [vy]. *)
+type caml = {
   x : float;
   y : float;
   vy : float; (* vertical velocity *)
 }
 
+(* [initial_speed] is the starting horizontal game speed in pixels/second. *)
+val initial_speed : float
+
+(* [obstacle] is a single ostacle that the caml needs to avoid, where [x] is the
+   horizontal position and [y] is the vertical position.*)
 type obstacle = {
   x : float;
   y : float;
 }
 
-type t = {
-  dino : dino;
+(* [game_state] is the game state at a specific frame, with information about
+   the player character [caml], currently active obstacles [obstacles], current
+   score [score], and current game speed [speed]. *)
+type game_state = {
+  caml : caml;
   obstacles : obstacle list;
   score : int;
+  speed : float;
 }
 
-(* Create and return the initial game state. *)
-val initial : unit -> t
+(* [initial ()] creates and return the initial game state.
 
-(* Update the game model for a single frame. - [t]: current model state -
-   [jump]: whether a jump input occurred this frame - [dt]: elapsed time in
-   seconds Returns the next model state with dino/obstacle positions and score
-   updated. *)
-val update : t -> jump:bool -> dt:float -> t
+   Returns: A state where the camel is at the starting position, no obstacles, a
+   score of 0, and a game speed that is the initial speed.
 
-(* Returns true if the supplied model indicates the player has lost. *)
-val is_game_over : t -> bool
+   Requires: nothing.
+
+   Raises: nothing. *)
+val initial : unit -> game_state
+
+(* [update gs ~jump ~dt] updates the game state [gs] by [dt] seconds of time.
+
+   Returns: The next game state that include the position and velocity of the
+   caml according to the gracity and [jump], the updated obstacles according to
+   the current speed, and a score that is updated by speed and time.
+
+   Requires: [dt >= 0].
+
+   Raises: nothing. *)
+val update : game_state -> jump:bool -> dt:float -> game_state
+
+(* [is_game_over gs] is whether the game state [gs] has ended or not.
+
+   Returns: [true] if the supplied model indicates the player has lost or
+   [false] otherwise.
+
+   Requires: nothing.
+
+   Raises: nothing. *)
+val is_game_over : game_state -> bool

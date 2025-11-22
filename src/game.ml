@@ -4,7 +4,7 @@ open Model
 
 let init_game () = Model.initial ()
 
-let step ~(state : Model.t) ~(input : Input.t) ~dt =
+let step ~(state : Model.game_state) ~(input : Input.t) ~dt =
   (* delegate to Model.update; input.jump is the flag we care about *)
   Model.update state ~jump:input.Input.jump ~dt
 

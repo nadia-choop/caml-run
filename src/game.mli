@@ -1,17 +1,18 @@
 (* Game interface *)
 
-(* Create the initial game state. Returns a fresh [Model.t] with the dino,
-   obstacles, and initial score. *)
-val init_game : unit -> Model.t
+(* Create the initial game state. Returns a fresh [Model.game_state] with the
+   dino, obstacles, and initial score. *)
+val init_game : unit -> Model.game_state
 
 (* Advance the game state by [dt] seconds using the provided [input]. - [state]:
    current game state - [input]: input sampled for this frame - [dt]: elapsed
-   time in seconds Returns the updated [Model.t]. *)
-val step : state:Model.t -> input:Input.t -> dt:float -> Model.t
+   time in seconds Returns the updated [Model.game_state]. *)
+val step :
+  state:Model.game_state -> input:Input.t -> dt:float -> Model.game_state
 
 (* Return true if the given game state represents a terminal (game over)
    condition. *)
-val is_game_over : Model.t -> bool
+val is_game_over : Model.game_state -> bool
 
 (* Run the main loop using injected I/O functions (useful for testing). -
    ?cap_fps: optional maximum frame rate (frames per second). - poll: function
@@ -22,7 +23,7 @@ val is_game_over : Model.t -> bool
 val run :
   ?cap_fps:float ->
   poll:(unit -> Input.t) ->
-  draw:(Model.t -> unit) ->
+  draw:(Model.game_state -> unit) ->
   present:(unit -> unit) ->
   ?max_frames:int ->
   unit ->

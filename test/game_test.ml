@@ -7,7 +7,7 @@ let test_step_jump _ =
   let input = Project3110.Input.{ quit = false; jump = true; duck = false } in
   let s' = Project3110.Game.step ~state:s ~input ~dt:0.016 in
   assert_bool "dino should have positive vy after jump"
-    (s'.Project3110.Model.dino.vy > 0.)
+    (s'.Project3110.Model.caml.vy > 0.)
 
 let suite = "Game tests" >::: [ "step_jump" >:: test_step_jump ]
 let () = run_test_tt_main suite

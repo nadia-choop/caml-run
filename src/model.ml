@@ -2,38 +2,67 @@
 
 (* Types for game objects *)
 
-type dino = {
+(* Character being played. *)
+type caml = {
   x : float;
   y : float;
   vy : float; (* vertical velocity *)
 }
 
+(* [obstacle] is a single ostacle that the caml needs to avoid at (x,y).
+
+   RI: x >= 0.0 when it is on the screen and x < 0.0 when it is off the screen,
+   y >= 0.0
+
+   AF: Record {x; y} represents a hazardous obstacle at (x, y) *)
 type obstacle = {
   x : float;
   y : float;
 }
 
-type t = {
-  dino : dino;
+(* [game_state] is the game state at a single frame. *)
+type game_state = {
+  caml : caml;
   obstacles : obstacle list;
   score : int;
+  speed : float;
 }
 
-(* Create the initial game state *)
+(* CREATING THE INTIAL GAME STATE *)
+
+(* Height of the ground. *)
 let ground_y = 0.0
 
+(* Speed the caml has at the start in pixels/second. *)
+let initial_speed = 200.0
+
+(* Rate the game increases at over time, in pixels/second^2. *)
+let growth_rate_of_speed = 0.5
+
+(* Creates the initial game state .*)
 let initial () =
+  (* Caml starts at x = 50 and y = 0. *)
   let d = { x = 50.0; y = 0.0; vy = 0.0 } in
-  { dino = d; obstacles = []; score = 0 }
+  { caml = d; obstacles = []; score = 0; speed = initial_speed }
 
+(* Delegate pure physics to Physics.update_caml which returns (y', vy'). *)
 
-(* Delegate pure physics to Physics.update_dino which returns (y', vy') *)
+(* [update_obstacles] moves each obstacle to the left based on the game
+   speed. *)
 let update_obstacles obstacles ~dt = obstacles
 
-let update state ~jump ~dt =
-  let (y, vy) = Physics.update_dino ~y:state.dino.y ~vy:state.dino.vy ~jump ~dt in
-  let dino = { state.dino with y; vy } in
-  let obstacles = update_obstacles state.obstacles ~dt in
-  { state with dino; obstacles }
+(* [update_score] increases the speed as the time goes on and adds to the
+   score. *)
+let update_score score speed dt = score + int_of_float (speed *. dt)
 
+(* [update state ~jump ~dt] computes the next game state. *)
+let update state ~jump ~dt =
+  let y, vy = Physics.update_caml ~y:state.caml.y ~vy:state.caml.vy ~jump ~dt in
+  let caml = { state.caml with y; vy } in
+  let speed = state.speed +. (growth_rate_of_speed *. dt) in
+  let score = update_score state.score speed dt in
+  let obstacles = update_obstacles state.obstacles ~dt in
+  { caml; obstacles; speed; score }
+
+(* Represents the ending of the game. *)
 let is_game_over _ = false

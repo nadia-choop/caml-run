@@ -1,5 +1,5 @@
 (* Render module - simple rectangle renderer using Tsdl. This implementation
-   currently draws a filled rectangle as the dino. Sprite loading (camel.png)
+   currently draws a filled rectangle as the caml. Sprite loading (camel.png)
    will be added later; for now rectangle and the pure helper
    `compute_draw_coords` are available and tested. *)
 
@@ -33,7 +33,7 @@ let create () =
   match Sdl.init Sdl.Init.video with
   | Error (`Msg e) -> failwith ("Sdl.init error: " ^ e)
   | Ok () -> begin
-      match Sdl.create_window ~w:width ~h:height "Dino" Sdl.Window.windowed with
+      match Sdl.create_window ~w:width ~h:height "caml" Sdl.Window.windowed with
       | Error (`Msg e) -> failwith ("create_window: " ^ e)
       | Ok w -> begin
           match
@@ -103,7 +103,7 @@ let create () =
     end
 
 (* Allow runtime adjustment of where the ground line is (pixels above bottom).
-   This helps align the dino with the ground drawn in background images. *)
+   This helps align the caml with the ground drawn in background images. *)
 let set_bg_ground_offset n = bg_ground_offset := n
 
 let close () =
@@ -155,23 +155,23 @@ let clear () =
             end
       end
 
-(* compute_draw_coords: given model dino (x: float, y: float height above
+(* compute_draw_coords: given model caml (x: float, y: float height above
    ground) compute destination rectangle (x, y, w, h) in integer pixels suitable
    for SDL rendering. ground is at bottom of window (height), model y is height
    above ground. *)
-let compute_draw_coords (dino : Model.dino) : int * int * int * int =
+let compute_draw_coords (caml : Model.caml) : int * int * int * int =
   (* ground_y can be adjusted with set_bg_ground_offset to align with background
      artwork; positive offset moves the ground (and camel) down. *)
   let ground_y = height - 40 + !bg_ground_offset in
-  let draw_x = int_of_float dino.x in
-  let draw_y = ground_y - int_of_float dino.y - sprite_h in
+  let draw_x = int_of_float caml.x in
+  let draw_y = ground_y - int_of_float caml.y - sprite_h in
   (draw_x, draw_y, sprite_w, sprite_h)
 
-let draw_dino (dino : Model.dino) =
+let draw_caml (caml : Model.caml) =
   match !renderer with
   | None -> ()
   | Some r ->
-      let x, y, w, h = compute_draw_coords dino in
+      let x, y, w, h = compute_draw_coords caml in
       let rect = Sdl.Rect.create ~x ~y ~w ~h in
       begin
         match !texture with
@@ -181,11 +181,11 @@ let draw_dino (dino : Model.dino) =
             ignore (Sdl.render_fill_rect r (Some rect))
       end
 
-let draw_dino_with_input ~input (dino : Model.dino) =
+let draw_caml_with_input ~input (caml : Model.caml) =
   match !renderer with
   | None -> ()
   | Some r ->
-      let x, y, w, h = compute_draw_coords dino in
+      let x, y, w, h = compute_draw_coords caml in
       let rect = Sdl.Rect.create ~x ~y ~w ~h in
       (* Select sprite: ducking if down arrow is held, else normal *)
       let current_texture =

@@ -34,7 +34,7 @@ let () =
   let draw state =
     let input = !last_input in
     Project3110.Render.clear ();
-    Project3110.Render.draw_dino_with_input ~input state.Project3110.Model.dino
+    Project3110.Render.draw_caml_with_input ~input state.Project3110.Model.caml
   in
   let present () = Project3110.Render.present () in
 
