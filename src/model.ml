@@ -39,6 +39,9 @@ let initial_speed = 200.0
 (* Rate the game increases at over time, in pixels/second^2. *)
 let growth_rate_of_speed = 0.5
 
+(* Score gained for hitting an obstacle *)
+let collision_bonus = 50
+
 (* Creates the initial game state .*)
 let initial () =
   (* Caml starts at x = 50 and y = 0. *)
@@ -47,20 +50,26 @@ let initial () =
 
 (* Delegate pure physics to Physics.update_caml which returns (y', vy'). *)
 
-(* [update_obstacles] moves each obstacle to the left based on the game
-   speed. *)
+(* TODO: Sana and Nadia will implement actual collision logic *)
+let detect_collision (_c : caml) (_obs : obstacle list) : bool = false
+
+(* TODO: Sana and Nadia will implement obstacle movement *)
 let update_obstacles obstacles ~dt = obstacles
 
 (* [update_score] increases the speed as the time goes on and adds to the
    score. *)
-let update_score score speed dt = score + int_of_float (speed *. dt)
+let update_score score speed dt collided =
+  let time_points = int_of_float (speed *. dt) in
+  let collision_points = if collided then collision_bonus else 0 in
+  score + time_points + collision_points
 
 (* [update state ~jump ~dt] computes the next game state. *)
 let update state ~jump ~dt =
   let y, vy = Physics.update_caml ~y:state.caml.y ~vy:state.caml.vy ~jump ~dt in
   let caml = { state.caml with y; vy } in
   let speed = state.speed +. (growth_rate_of_speed *. dt) in
-  let score = update_score state.score speed dt in
+  let collided = detect_collision caml state.obstacles in
+  let score = update_score state.score speed dt collided in
   let obstacles = update_obstacles state.obstacles ~dt in
   { caml; obstacles; speed; score }
 

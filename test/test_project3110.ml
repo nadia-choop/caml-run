@@ -34,6 +34,14 @@ let test_speed_increases _ =
   assert_bool "speed should increase after update"
     (s'.Model.speed > s.Model.speed)
 
+let test_score_increases _ =
+  let s = Model.initial () in
+  let dt = 1.0 in
+  let s' = Model.update s ~jump:false ~dt in
+  let expected = int_of_float (Model.initial_speed *. dt) in
+
+  assert_equal expected s'.Model.score ~printer:string_of_int
+
 let suite =
   "Model tests"
   >::: [
@@ -41,6 +49,7 @@ let suite =
          "jump" >:: test_jump_from_ground;
          "landing" >:: test_landing;
          "speed increases" >:: test_speed_increases;
+         "score increases" >:: test_score_increases;
        ]
 
 let () = run_test_tt_main suite
