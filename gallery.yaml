@@ -31,6 +31,9 @@ desc: >
   world scrolls from right to left. The game includes simple physics (gravity
   and jump velocity), collision detection, scoring, and a rendering
   layer built on SDL2. 
+
+  The score starts at 0 and it slowly increases over time in a proportional way 
+  to speed. When a collision happens, the score freezes and the game ends.
   
   Build and run instructions are provided in INSTALL.md;
   the project is cross platform (macOS and WSL/Ubuntu) and intended as a

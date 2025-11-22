@@ -15,6 +15,9 @@ val clear : unit -> unit
    responsibility. *)
 val draw_caml : Model.caml -> unit
 
+(* Draw the score in the top left corner of the window. *)
+val draw_score : int -> unit
+
 (* Draw the given caml with input state (for state-dependent sprites like
    ducking). *)
 val draw_caml_with_input : input:Input.t -> Model.caml -> unit

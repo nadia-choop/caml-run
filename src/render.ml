@@ -4,6 +4,7 @@
    `compute_draw_coords` are available and tested. *)
 
 open Tsdl
+open Tsdl_ttf
 open Unix
 
 let window : Sdl.window option ref = ref None
@@ -17,6 +18,7 @@ let bg_tex_h : int ref = ref 0
 let bg_offset : float ref = ref 0.0
 let bg_speed = 80.0 (* pixels per second *)
 let bg_last_time : float ref = ref 0.0
+let font : Ttf.font option ref = ref None
 
 let bg_ground_offset : int ref =
   ref 0 (* pixels above bottom where ground sits; 0==bottom *)
@@ -98,7 +100,21 @@ let create () =
               (* Use the window size for tiling destination to keep things
                  simple. *)
               bg_tex_w := width;
-              bg_tex_h := height
+              bg_tex_h := height;
+
+              (* Load the font used for text. *)
+              begin
+                match Ttf.init () with
+                | Error (`Msg e) ->
+                    prerr_endline ("TTF init error: " ^ e);
+                    font := None
+                | Ok () -> (
+                    match Ttf.open_font "assets/fonts/Roboto.ttf" 24 with
+                    | Ok f -> font := Some f
+                    | Error (`Msg e) ->
+                        prerr_endline ("Failed to load font: " ^ e);
+                        font := None)
+              end
         end
     end
 
@@ -198,6 +214,33 @@ let draw_caml_with_input ~input (caml : Model.caml) =
             let _ = Sdl.set_render_draw_color r 0 0 0 255 in
             ignore (Sdl.render_fill_rect r (Some rect))
       end
+
+(* [draw_text text x y] renders the given string at position (x,y). *)
+(* [draw_text text x y] renders the given string at position (x,y). *)
+let draw_text text x y =
+  match (!renderer, !font) with
+  | Some r, Some f -> (
+      match
+        Ttf.render_text_solid f text (Sdl.Color.create ~r:0 ~g:0 ~b:0 ~a:255)
+      with
+      | Error (`Msg e) -> prerr_endline ("Text render error: " ^ e)
+      | Ok surface -> (
+          let w, h = Sdl.get_surface_size surface in
+          match Sdl.create_texture_from_surface r surface with
+          | Error (`Msg e) ->
+              prerr_endline ("Failed to create texture from text surface: " ^ e);
+              Sdl.free_surface surface
+          | Ok tex ->
+              let dst = Sdl.Rect.create ~x ~y ~w ~h in
+              ignore (Sdl.render_copy r tex ~dst);
+              Sdl.destroy_texture tex;
+              Sdl.free_surface surface))
+  | _ -> ()
+
+(* Draw the score in the top-left corner of the window. *)
+let draw_score (score : int) =
+  let text = "Score: " ^ string_of_int score in
+  draw_text text 20 20
 
 let present () =
   match !renderer with

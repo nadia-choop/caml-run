@@ -34,7 +34,9 @@ let () =
   let draw state =
     let input = !last_input in
     Project3110.Render.clear ();
-    Project3110.Render.draw_caml_with_input ~input state.Project3110.Model.caml
+    Project3110.Render.draw_caml_with_input ~input state.Project3110.Model.caml;
+    (* Draws the score in the corner. *)
+    Project3110.Render.draw_score state.Project3110.Model.score
   in
   let present () = Project3110.Render.present () in
 
@@ -53,6 +55,7 @@ let () =
       last_time := now;
       let state = Project3110.Game.step ~state ~input ~dt in
       draw state;
+
       present ();
       incr frames;
       let sleep_t = target -. dt in
