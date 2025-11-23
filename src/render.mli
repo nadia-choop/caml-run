@@ -10,6 +10,9 @@ val create : unit -> unit
 (* Clear the current render target (prepare to draw a new frame). *)
 val clear : unit -> unit
 
+(* Update the background scrolling speed to match the game speed. *)
+val set_bg_speed : float -> unit
+
 (* Draw the given caml to the currently configured renderer. Only the caml
    rectangle or sprite is drawn; higher-level scene composition is the caller's
    responsibility. *)

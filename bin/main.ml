@@ -54,6 +54,8 @@ let () =
       let dt = now -. !last_time in
       last_time := now;
       let state = Project3110.Game.step ~state ~input ~dt in
+      Project3110.Render.set_bg_speed state.speed;
+
       draw state;
 
       present ();

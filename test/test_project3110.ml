@@ -38,7 +38,8 @@ let test_score_increases _ =
   let s = Model.initial () in
   let dt = 1.0 in
   let s' = Model.update s ~jump:false ~dt in
-  let expected = int_of_float (Model.initial_speed *. dt) in
+
+  let expected = int_of_float ((Model.initial_speed +. (5.0 *. dt)) *. dt) in
 
   assert_equal expected s'.Model.score ~printer:string_of_int
 

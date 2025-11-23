@@ -16,7 +16,7 @@ let bg_texture2 : Sdl.texture option ref = ref None
 let bg_tex_w : int ref = ref 0
 let bg_tex_h : int ref = ref 0
 let bg_offset : float ref = ref 0.0
-let bg_speed = 80.0 (* pixels per second *)
+let bg_speed : float ref = ref 80.0 (* pixels per second *)
 let bg_last_time : float ref = ref 0.0
 let font : Ttf.font option ref = ref None
 
@@ -30,6 +30,9 @@ let height = 300
    this consistent so collision bounds match whether texture is used. *)
 let sprite_w = 64
 let sprite_h = 64
+
+(** [set_bg_speed] allows the game to change the background speed. *)
+let set_bg_speed v = bg_speed := v
 
 let create () =
   match Sdl.init Sdl.Init.video with
@@ -150,10 +153,13 @@ let clear () =
             let now = Unix.gettimeofday () in
             let dt = now -. !bg_last_time in
             bg_last_time := now;
+
+            (* Uses the changed background speed *)
+            let o = !bg_offset +. (!bg_speed *. dt) in
+
             (* Advance offset and wrap around texture width. *)
             let w = !bg_tex_w in
             if w > 0 then begin
-              let o = !bg_offset +. (bg_speed *. dt) in
               let o =
                 if o >= float_of_int w then
                   let r = mod_float o (float_of_int w) in
@@ -216,31 +222,29 @@ let draw_caml_with_input ~input (caml : Model.caml) =
       end
 
 (* [draw_text text x y] renders the given string at position (x,y). *)
-(* [draw_text text x y] renders the given string at position (x,y). *)
 let draw_text text x y =
   match (!renderer, !font) with
-  | Some r, Some f -> (
+  | Some r, Some f -> begin
       match
         Ttf.render_text_solid f text (Sdl.Color.create ~r:0 ~g:0 ~b:0 ~a:255)
       with
-      | Error (`Msg e) -> prerr_endline ("Text render error: " ^ e)
-      | Ok surface -> (
+      | Error _ -> ()
+      | Ok surface ->
           let w, h = Sdl.get_surface_size surface in
-          match Sdl.create_texture_from_surface r surface with
-          | Error (`Msg e) ->
-              prerr_endline ("Failed to create texture from text surface: " ^ e);
-              Sdl.free_surface surface
-          | Ok tex ->
-              let dst = Sdl.Rect.create ~x ~y ~w ~h in
-              ignore (Sdl.render_copy r tex ~dst);
-              Sdl.destroy_texture tex;
-              Sdl.free_surface surface))
+          begin
+            match Sdl.create_texture_from_surface r surface with
+            | Ok tex ->
+                let dst = Sdl.Rect.create ~x ~y ~w ~h in
+                Sdl.render_copy r tex ~dst |> ignore;
+                Sdl.destroy_texture tex
+            | Error _ -> ()
+          end;
+          Sdl.free_surface surface
+    end
   | _ -> ()
 
 (* Draw the score in the top-left corner of the window. *)
-let draw_score (score : int) =
-  let text = "Score: " ^ string_of_int score in
-  draw_text text 20 20
+let draw_score (score : int) = draw_text ("Score: " ^ string_of_int score) 20 20
 
 let present () =
   match !renderer with

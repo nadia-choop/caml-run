@@ -34,10 +34,7 @@ type game_state = {
 let ground_y = 0.0
 
 (* Speed the caml has at the start in pixels/second. *)
-let initial_speed = 200.0
-
-(* Rate the game increases at over time, in pixels/second^2. *)
-let growth_rate_of_speed = 0.1
+let initial_speed = 80.0
 
 (* Creates the initial game state .*)
 let initial () =
@@ -63,11 +60,9 @@ let update_score score speed dt collided =
 let update state ~jump ~dt =
   let y, vy = Physics.update_caml ~y:state.caml.y ~vy:state.caml.vy ~jump ~dt in
   let caml = { state.caml with y; vy } in
-  let speed = state.speed +. (growth_rate_of_speed *. dt) in
+  let speed = state.speed +. (5.0 *. dt) in
   let collided = detect_collision caml state.obstacles in
-  let score =
-    if collided then state.score else update_score state.score speed dt collided
-  in
+  let score = update_score state.score speed dt collided in
   let obstacles = update_obstacles state.obstacles ~dt in
   { caml; obstacles; speed; score }
 
