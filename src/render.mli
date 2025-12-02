@@ -21,6 +21,14 @@ val draw_caml : Model.caml -> unit
 (* Draw the score in the top left corner of the window. *)
 val draw_score : int -> unit
 
+(* Draw a centered banner showing [text] on the first line and the [num] below
+   it. *)
+val draw_banner : string -> int -> unit
+
+(* Draw the default banner for when the game ends, showing [text] on the first
+   line and the [score] below it. *)
+val draw_game_over : int -> unit
+
 (* Draw the given caml with input state (for state-dependent sprites like
    ducking). *)
 val draw_caml_with_input : input:Input.t -> Model.caml -> unit
@@ -29,6 +37,14 @@ val draw_caml_with_input : input:Input.t -> Model.caml -> unit
    in integer pixels suitable for SDL rendering. [y] is computed from model y
    (height above ground) and renderer window geometry. *)
 val compute_draw_coords : Model.caml -> int * int * int * int
+
+(* Compute the destination rectangle for drawing the obstacle. Returns (x, y, w,
+   h) in integer pixels suitable for SDL rendering. [y] is computed from model y
+   (height above ground) and renderer window geometry. *)
+val compute_draw_coords_obs : Model.obstacle -> int * int * int * int
+
+(* Draw a single obstacle. *)
+val draw_obstacle : Model.obstacle -> unit
 
 (* Present the current backbuffer to the screen. *)
 val present : unit -> unit
