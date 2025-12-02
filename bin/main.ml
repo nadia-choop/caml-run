@@ -34,6 +34,7 @@ let () =
   let draw state =
     let input = !last_input in
     Project3110.Render.clear ();
+    List.iter Project3110.Render.draw_obstacle state.Project3110.Model.obstacles;
     Project3110.Render.draw_caml_with_input ~input state.Project3110.Model.caml;
     (* Draws the score in the corner. *)
     Project3110.Render.draw_score state.Project3110.Model.score
@@ -53,16 +54,23 @@ let () =
       let now = Unix.gettimeofday () in
       let dt = now -. !last_time in
       last_time := now;
-      let state = Project3110.Game.step ~state ~input ~dt in
-      Project3110.Render.set_bg_speed state.speed;
-
-      draw state;
-
+      let next_state =
+        if Project3110.Game.is_game_over state then state
+        else Project3110.Game.step ~state ~input ~dt
+      in
+      let bg_speed =
+        if Project3110.Game.is_game_over next_state then 0.0
+        else next_state.Project3110.Model.speed
+      in
+      Project3110.Render.set_bg_speed bg_speed;
+      draw next_state;
+      if Project3110.Game.is_game_over next_state then
+        Project3110.Render.draw_game_over next_state.Project3110.Model.score;
       present ();
       incr frames;
       let sleep_t = target -. dt in
       if sleep_t > 0. then Unix.sleepf sleep_t;
-      loop state
+      loop next_state
   in
   loop (Project3110.Game.init_game ());
 
