@@ -9,15 +9,16 @@ type caml = {
   vy : float; (* vertical velocity *)
 }
 
-(* [obstacle] is a single ostacle that the caml needs to avoid at (x,y).
+(* [obstacle] is a single obstacle that the caml needs to avoid at (x,y).
 
    RI: x >= 0.0 when it is on the screen and x < 0.0 when it is off the screen,
    y >= 0.0
 
    AF: Record {x; y} represents a hazardous obstacle at (x, y) *)
 type obstacle = {
+  (* TODO: Sana can change this to accommodate for multiple obstacles*)
   x : float;
-  y : float;
+  y : float; (* maybe enum type addition here for what the obstacle is?*)
 }
 
 (* [game_state] is the game state at a single frame. *)
@@ -26,6 +27,8 @@ type game_state = {
   obstacles : obstacle list;
   score : int;
   speed : float;
+  obs_cooldown : float;
+  game_over : bool;
 }
 
 (* CREATING THE INTIAL GAME STATE *)
@@ -40,15 +43,45 @@ let initial_speed = 80.0
 let initial () =
   (* Caml starts at x = 50 and y = 0. *)
   let d = { x = 50.0; y = 0.0; vy = 0.0 } in
-  { caml = d; obstacles = []; score = 0; speed = initial_speed }
+  {
+    caml = d;
+    obstacles = [];
+    score = 0;
+    speed = initial_speed;
+    obs_cooldown = Random.float 2.0 +. 0.15;
+    game_over = false;
+  }
 
 (* Delegate pure physics to Physics.update_caml which returns (y', vy'). *)
 
-(* TODO: Sana and Nadia will implement actual collision logic!! YAY *)
-let detect_collision (_c : caml) (_obs : obstacle list) : bool = false
+(* Helper for detect_collisions, checking for overlap between caml [c] and
+   obstacle [o].*)
+let detect_overlap (c : caml) (o : obstacle) : bool =
+  let camel_box (c : caml) = (c.x, c.y, Constants.camel_w, Constants.camel_h) in
+  let obstacle_box (o : obstacle) =
+    (o.x, o.y, Constants.obstacle_w, Constants.obstacle_h)
+  in
+  let boxes_overlap (x1, y1, w1, h1) (x2, y2, w2, h2) =
+    not (x1 +. w1 < x2 || x2 +. w2 < x1 || y1 +. h1 < y2 || y2 +. h2 < y1)
+  in
+  boxes_overlap (camel_box c) (obstacle_box o)
 
-(* TODO: Sana and Nadia will implement obstacle movement *)
-let update_obstacles obstacles ~dt = obstacles
+(* Detects collisions with input caml [_c] and obstacle list [_obs]*)
+let detect_collision (_c : caml) (_obs : obstacle list) : bool =
+  List.exists (detect_overlap _c) _obs
+
+(* Facilitates movement of obstacles in obstacle list with regard to [~speed]
+   and [~dt]*)
+let update_obstacles obstacles ~speed ~dt =
+  let in_frame (obs : obstacle) = obs.x +. Constants.obstacle_w >= 0.0 in
+  let moved =
+    List.map
+      (fun ob ->
+        let new_ob = { x = ob.x -. (speed *. dt); y = ob.y } in
+        new_ob)
+      obstacles
+  in
+  List.filter in_frame moved
 
 (* [update_score] increases the speed as the time goes on and adds to the
    score. *)
@@ -58,13 +91,25 @@ let update_score score speed dt collided =
 
 (* [update state ~jump ~dt] computes the next game state. *)
 let update state ~jump ~dt =
-  let y, vy = Physics.update_caml ~y:state.caml.y ~vy:state.caml.vy ~jump ~dt in
-  let caml = { state.caml with y; vy } in
-  let speed = state.speed +. (5.0 *. dt) in
-  let collided = detect_collision caml state.obstacles in
-  let score = update_score state.score speed dt collided in
-  let obstacles = update_obstacles state.obstacles ~dt in
-  { caml; obstacles; speed; score }
+  if state.game_over then state
+  else
+    let y, vy =
+      Physics.update_caml ~y:state.caml.y ~vy:state.caml.vy ~jump ~dt
+    in
+    let caml = { state.caml with y; vy } in
+    let speed = state.speed +. (5.0 *. dt) in
+    let collided = detect_collision caml state.obstacles in
+    let score = update_score state.score speed dt collided in
+    let obstacles = update_obstacles state.obstacles ~speed ~dt in
+    let obs_cooldown = state.obs_cooldown -. dt in
+    let obstacles, obs_cooldown =
+      if obs_cooldown <= 0.0 then
+        let new_ob = { x = 1024.0; y = 0.0 } in
+        (new_ob :: obstacles, Random.float 2.0 +. 0.15)
+      else (obstacles, obs_cooldown)
+    in
+    let game_over = collided in
+    { caml; obstacles; speed; score; obs_cooldown; game_over }
 
 (* Represents the ending of the game. *)
-let is_game_over _ = false
+let is_game_over state = state.game_over

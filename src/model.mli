@@ -22,12 +22,15 @@ type obstacle = {
 
 (* [game_state] is the game state at a specific frame, with information about
    the player character [caml], currently active obstacles [obstacles], current
-   score [score], and current game speed [speed]. *)
+   score [score], current game speed [speed], time left until next obstacle
+   appears [obs_cooldown], and whether the game is over or not [game_over]. *)
 type game_state = {
   caml : caml;
   obstacles : obstacle list;
   score : int;
   speed : float;
+  obs_cooldown : float;
+  game_over : bool;
 }
 
 (* [initial ()] creates and return the initial game state.
@@ -56,7 +59,7 @@ val update : game_state -> jump:bool -> dt:float -> game_state
    Returns: [true] if the supplied model indicates the player has lost or
    [false] otherwise.
 
-   Requires: nothing.
+   Requires: reads the game_over flag from [game_state].
 
    Raises: nothing. *)
 val is_game_over : game_state -> bool
