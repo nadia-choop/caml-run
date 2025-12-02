@@ -48,7 +48,7 @@ let initial () =
     obstacles = [];
     score = 0;
     speed = initial_speed;
-    obs_cooldown = Random.float 2.0 +. 0.15;
+    obs_cooldown = Random.float 3.0 +. 1.5;
     game_over = false;
   }
 
@@ -57,9 +57,20 @@ let initial () =
 (* Helper for detect_collisions, checking for overlap between caml [c] and
    obstacle [o].*)
 let detect_overlap (c : caml) (o : obstacle) : bool =
-  let camel_box (c : caml) = (c.x, c.y, Constants.camel_w, Constants.camel_h) in
+  (* Modify camel_inset and obs_inset to reduce borders for obstacle and camel*)
+  let camel_inset = 15.0 in
+  let obs_inset = 22.0 in
+  let camel_box (c : caml) =
+    ( c.x +. camel_inset,
+      c.y +. camel_inset,
+      Constants.camel_w -. (2. *. camel_inset),
+      Constants.camel_h -. (2. *. camel_inset) )
+  in
   let obstacle_box (o : obstacle) =
-    (o.x, o.y, Constants.obstacle_w, Constants.obstacle_h)
+    ( o.x +. obs_inset,
+      o.y +. obs_inset,
+      Constants.obstacle_w -. (2. *. obs_inset),
+      Constants.obstacle_h -. (2. *. obs_inset) )
   in
   let boxes_overlap (x1, y1, w1, h1) (x2, y2, w2, h2) =
     not (x1 +. w1 < x2 || x2 +. w2 < x1 || y1 +. h1 < y2 || y2 +. h2 < y1)
@@ -105,7 +116,7 @@ let update state ~jump ~dt =
     let obstacles, obs_cooldown =
       if obs_cooldown <= 0.0 then
         let new_ob = { x = 1024.0; y = 0.0 } in
-        (new_ob :: obstacles, Random.float 2.0 +. 0.15)
+        (new_ob :: obstacles, Random.float 3.0 +. 1.5)
       else (obstacles, obs_cooldown)
     in
     let game_over = collided in
