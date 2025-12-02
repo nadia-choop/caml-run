@@ -16,9 +16,9 @@ type caml = {
 
    AF: Record {x; y} represents a hazardous obstacle at (x, y) *)
 type obstacle = {
-  (* TODO: Sana can change this to accommodate for multiple obstacles*)
   x : float;
-  y : float; (* maybe enum type addition here for what the obstacle is?*)
+  y : float; 
+  variant : int;  (* 0, 1, or 2 for cactus type *)
 }
 
 (* [game_state] is the game state at a single frame. *)
@@ -67,10 +67,10 @@ let detect_overlap (c : caml) (o : obstacle) : bool =
       Constants.camel_h -. (2. *. camel_inset) )
   in
   let obstacle_box (o : obstacle) =
-    ( o.x +. obs_inset,
-      o.y +. obs_inset,
-      Constants.obstacle_w -. (2. *. obs_inset),
-      Constants.obstacle_h -. (2. *. obs_inset) )
+  ( o.x +. obs_inset,
+    o.y +. obs_inset,
+    Constants.obstacle_w -. (2. *. obs_inset),
+    Constants.obstacle_h -. (2. *. obs_inset) )
   in
   let boxes_overlap (x1, y1, w1, h1) (x2, y2, w2, h2) =
     not (x1 +. w1 < x2 || x2 +. w2 < x1 || y1 +. h1 < y2 || y2 +. h2 < y1)
@@ -88,7 +88,11 @@ let update_obstacles obstacles ~speed ~dt =
   let moved =
     List.map
       (fun ob ->
-        let new_ob = { x = ob.x -. (speed *. dt); y = ob.y } in
+        let new_ob = { 
+          x = ob.x -. (speed *. dt); 
+          y = ob.y;
+          variant = ob.variant  (* Preserve the variant! *)
+        } in
         new_ob)
       obstacles
   in
@@ -115,7 +119,11 @@ let update state ~jump ~dt =
     let obs_cooldown = state.obs_cooldown -. dt in
     let obstacles, obs_cooldown =
       if obs_cooldown <= 0.0 then
-        let new_ob = { x = 1024.0; y = 0.0 } in
+        let new_ob = { 
+          x = 1024.0; 
+          y = 0.0; 
+          variant = (Random.bits () land 3)   (* Random cactus type *)
+        } in
         (new_ob :: obstacles, Random.float 3.0 +. 1.5)
       else (obstacles, obs_cooldown)
     in
@@ -124,3 +132,7 @@ let update state ~jump ~dt =
 
 (* Represents the ending of the game. *)
 let is_game_over state = state.game_over
+
+
+
+

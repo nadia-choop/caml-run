@@ -18,6 +18,7 @@ val initial_speed : float
 type obstacle = {
   x : float;
   y : float;
+  variant : int;
 }
 
 (* [game_state] is the game state at a specific frame, with information about

@@ -15,7 +15,12 @@ let window : Sdl.window option ref = ref None
 let renderer : Sdl.renderer option ref = ref None
 let texture : Sdl.texture option ref = ref None
 let texture_duck : Sdl.texture option ref = ref None
-let texture_cactus : Sdl.texture option ref = ref None
+
+let texture_cactus1 : Sdl.texture option ref = ref None
+let texture_cactus2 : Sdl.texture option ref = ref None
+let texture_cactus3 : Sdl.texture option ref = ref None
+let obstacle_variants : (int, int) Hashtbl.t = Hashtbl.create 10
+
 let bg_texture : Sdl.texture option ref = ref None
 let bg_texture2 : Sdl.texture option ref = ref None
 let bg_tex_w : int ref = ref 0
@@ -80,13 +85,40 @@ let create () =
               | Ok tex -> texture_duck := Some tex
               end;
               (* Load obstacle texture (cactus). *)
-              begin match
+              (*begin match
                 Tsdl_image.Image.load_texture r "assets/images/cactus_1.png"
               with
               | Error (`Msg e) ->
                   prerr_endline ("warning: failed to load cactus_1: " ^ e);
                   texture_cactus := None
               | Ok tex -> texture_cactus := Some tex
+              end;*)
+              (* Load obstacle texture (cactus1). *)
+              begin match
+                Tsdl_image.Image.load_texture r "assets/images/cactus_1.png"
+              with
+              | Error (`Msg e) ->
+                prerr_endline ("warning: failed to load cactus_1: " ^ e);
+                texture_cactus1 := None
+              | Ok tex -> texture_cactus1 := Some tex
+              end;
+              (* Load obstacle texture (cactus2). *)
+              begin match
+                Tsdl_image.Image.load_texture r "assets/images/cactus_2.png"
+              with
+              | Error (`Msg e) ->
+                  prerr_endline ("warning: failed to load cactus_2: " ^ e);
+                  texture_cactus2 := None
+              | Ok tex -> texture_cactus2 := Some tex
+              end;
+              (* Load obstacle texture (cactus3). *)
+              begin match
+                Tsdl_image.Image.load_texture r "assets/images/cactus_3.png"
+              with
+              | Error (`Msg e) ->
+                  prerr_endline ("warning: failed to load cactus_3: " ^ e);
+                  texture_cactus3 := None
+              | Ok tex -> texture_cactus3 := Some tex
               end;
               (* Try to load background textures (optional). Keep game working
                  if missing.) *)
@@ -250,7 +282,16 @@ let draw_obstacle (obs : Model.obstacle) =
   | Some r ->
       let x, y, w, h = compute_draw_coords_obs obs in
       let rect = Sdl.Rect.create ~x ~y ~w ~h in
-      begin match !texture_cactus with
+      
+      (* Use the obstacle's stored variant field *)
+      let chosen_texture =
+        match obs.variant with
+        | 0 -> !texture_cactus1
+        | 1 -> !texture_cactus2
+        | _ -> !texture_cactus3  (* for variant 2 or any other value *)
+      in
+      
+      begin match chosen_texture with
       | Some t -> ignore (Sdl.render_copy r t ~dst:rect)
       | None ->
           let _ = Sdl.set_render_draw_color r 0 0 0 255 in
