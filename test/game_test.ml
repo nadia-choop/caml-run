@@ -33,3 +33,81 @@ let test_run_loop _ =
 
 let suite2 = "Game run tests" >::: [ "run_loop" >:: test_run_loop ]
 let () = run_test_tt_main suite2
+
+let test_obstacle_moves_left _ =
+  let s =
+    Project3110.Model.
+      {
+        caml = { x = 0.0; y = 0.0; vy = 0.0 };
+        obstacles = [ { x = 100.0; y = 0.0 } ];
+        score = 0;
+        speed = 100.0;
+        obs_cooldown = 1.0;
+        game_over = false;
+      }
+  in
+  let input = Project3110.Input.{ quit = false; jump = false; duck = false } in
+  let s' = Project3110.Game.step ~state:s ~input ~dt:0.1 in
+  let x' = (List.hd s'.Project3110.Model.obstacles).x in
+  assert_bool "obstacle moves left" (x' < 100.0)
+
+let test_obstacle_pruned_offscreen _ =
+  let off_left = -. (Project3110.Constants.obstacle_w +. 1.0) in
+  let s =
+    Project3110.Model.
+      {
+        caml = { x = 0.0; y = 0.0; vy = 0.0 };
+        obstacles = [ { x = off_left; y = 0.0 } ];
+        score = 0;
+        speed = 0.0;
+        obs_cooldown = 1.0;
+        game_over = false;
+      }
+  in
+  let input = Project3110.Input.{ quit = false; jump = false; duck = false } in
+  let s' = Project3110.Game.step ~state:s ~input ~dt:0.1 in
+  assert_equal 0 (List.length s'.Project3110.Model.obstacles)
+
+let test_collision_triggers_game_over _ =
+  let s =
+    Project3110.Model.
+      {
+        caml = { x = 50.0; y = 0.0; vy = 0.0 };
+        obstacles = [ { x = 50.0; y = 0.0 } ];
+        score = 0;
+        speed = 0.0;
+        obs_cooldown = 1.0;
+        game_over = false;
+      }
+  in
+  let input = Project3110.Input.{ quit = false; jump = false; duck = false } in
+  let s' = Project3110.Game.step ~state:s ~input ~dt:0.0 in
+  assert_bool "collision marks game over" s'.Project3110.Model.game_over
+
+let test_spawns_when_cooldown_elapsed _ =
+  Random.init 42;
+  let s =
+    Project3110.Model.
+      {
+        caml = { x = 0.0; y = 0.0; vy = 0.0 };
+        obstacles = [];
+        score = 0;
+        speed = Project3110.Model.initial_speed;
+        obs_cooldown = 0.0;
+        game_over = false;
+      }
+  in
+  let input = Project3110.Input.{ quit = false; jump = false; duck = false } in
+  let s' = Project3110.Game.step ~state:s ~input ~dt:0.1 in
+  assert_bool "obstacle spawned" (List.length s'.Project3110.Model.obstacles >= 1)
+
+let suite3 =
+  "Obstacle tests"
+  >::: [
+         "obstacle_moves_left" >:: test_obstacle_moves_left;
+         "obstacle_pruned_offscreen" >:: test_obstacle_pruned_offscreen;
+         "collision_triggers_game_over" >:: test_collision_triggers_game_over;
+         "spawns_when_cooldown_elapsed" >:: test_spawns_when_cooldown_elapsed;
+       ]
+
+let () = run_test_tt_main suite3
