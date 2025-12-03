@@ -8,17 +8,21 @@ type caml = {
   x : float;
   y : float;
   vy : float; (* vertical velocity *)
+  inset : float;
 }
 
 (* [initial_speed] is the starting horizontal game speed in pixels/second. *)
 val initial_speed : float
 
 (* [obstacle] is a single ostacle that the caml needs to avoid, where [x] is the
-   horizontal position and [y] is the vertical position.*)
+   horizontal position, [y] is the vertical position, [variant] is the type of
+   obstacle, and [inset] is for frame overlap allowance in obstacle
+   detection. *)
 type obstacle = {
   x : float;
   y : float;
   variant : int;
+  inset : float;
 }
 
 (* [game_state] is the game state at a specific frame, with information about
