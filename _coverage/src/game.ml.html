@@ -112,7 +112,7 @@ let init_game () = <span data-count="1">M</span>odel.initial ()
 
 let step ~(state : Model.game_state) ~(input : Input.t) ~dt =
   (* delegate to Model.update; input.jump is the flag we care about *)
-  <span data-count="2">M</span>odel.update state ~jump:input.Input.jump ~dt
+  <span data-count="3">M</span>odel.update state ~jump:input.Input.jump ~dt
 
 let is_game_over = Model.is_game_over
 

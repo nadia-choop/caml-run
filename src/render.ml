@@ -7,10 +7,6 @@ open Tsdl
 open Tsdl_ttf
 open Unix
 
-(* These functions are not unit testable, so coverage for bisect is turned
-   off. *)
-[@@@coverage off]
-
 let window : Sdl.window option ref = ref None
 let renderer : Sdl.renderer option ref = ref None
 let texture : Sdl.texture option ref = ref None
@@ -68,23 +64,25 @@ let create () =
                  textures *)
               ignore (Tsdl_image.Image.init Tsdl_image.Image.Init.png);
               (* Load sprite texture (fallback to rectangle if it fails). *)
-              begin match
-                Tsdl_image.Image.load_texture r "assets/images/camel.png"
-              with
-              | Error (`Msg e) ->
-                  prerr_endline ("warning: failed to load texture: " ^ e);
-                  texture := None
-              | Ok tex -> texture := Some tex
+              begin
+                match
+                  Tsdl_image.Image.load_texture r "assets/images/camel.png"
+                with
+                | Error (`Msg e) ->
+                    prerr_endline ("warning: failed to load texture: " ^ e);
+                    texture := None
+                | Ok tex -> texture := Some tex
               end;
               (* Load ducking sprite texture. *)
-              begin match
-                Tsdl_image.Image.load_texture r
-                  "assets/images/camel_ducking.png"
-              with
-              | Error (`Msg e) ->
-                  prerr_endline ("warning: failed to load camel_ducking: " ^ e);
-                  texture_duck := None
-              | Ok tex -> texture_duck := Some tex
+              begin
+                match
+                  Tsdl_image.Image.load_texture r
+                    "assets/images/camel_ducking.png"
+                with
+                | Error (`Msg e) ->
+                    prerr_endline ("warning: failed to load camel_ducking: " ^ e);
+                    texture_duck := None
+                | Ok tex -> texture_duck := Some tex
               end;
               (* Load obstacle texture (cactus). *)
               (*begin match
@@ -96,88 +94,99 @@ let create () =
               | Ok tex -> texture_cactus := Some tex
               end;*)
               (* Load obstacle texture (cactus1). *)
-              begin match
-                Tsdl_image.Image.load_texture r "assets/images/cactus_1.png"
-              with
-              | Error (`Msg e) ->
-                  prerr_endline ("warning: failed to load cactus_1: " ^ e);
-                  texture_cactus1 := None
-              | Ok tex -> texture_cactus1 := Some tex
+              begin
+                match
+                  Tsdl_image.Image.load_texture r "assets/images/cactus_1.png"
+                with
+                | Error (`Msg e) ->
+                    prerr_endline ("warning: failed to load cactus_1: " ^ e);
+                    texture_cactus1 := None
+                | Ok tex -> texture_cactus1 := Some tex
               end;
               (* Load obstacle texture (cactus2). *)
-              begin match
-                Tsdl_image.Image.load_texture r "assets/images/cactus_2.png"
-              with
-              | Error (`Msg e) ->
-                  prerr_endline ("warning: failed to load cactus_2: " ^ e);
-                  texture_cactus2 := None
-              | Ok tex -> texture_cactus2 := Some tex
+              begin
+                match
+                  Tsdl_image.Image.load_texture r "assets/images/cactus_2.png"
+                with
+                | Error (`Msg e) ->
+                    prerr_endline ("warning: failed to load cactus_2: " ^ e);
+                    texture_cactus2 := None
+                | Ok tex -> texture_cactus2 := Some tex
               end;
               (* Load obstacle texture (cactus3). *)
-              begin match
-                Tsdl_image.Image.load_texture r "assets/images/cactus_3.png"
-              with
-              | Error (`Msg e) ->
-                  prerr_endline ("warning: failed to load cactus_3: " ^ e);
-                  texture_cactus3 := None
-              | Ok tex -> texture_cactus3 := Some tex
+              begin
+                match
+                  Tsdl_image.Image.load_texture r "assets/images/cactus_3.png"
+                with
+                | Error (`Msg e) ->
+                    prerr_endline ("warning: failed to load cactus_3: " ^ e);
+                    texture_cactus3 := None
+                | Ok tex -> texture_cactus3 := Some tex
               end;
               (* Load obstacle texture (vulture). *)
-              begin match
-                Tsdl_image.Image.load_texture r "assets/images/vulture.png"
-              with
-              | Error (`Msg e) ->
-                  prerr_endline ("warning: failed to load vulture: " ^ e);
-                  texture_vulture := None
-              | Ok tex -> texture_vulture := Some tex
+              begin
+                match
+                  Tsdl_image.Image.load_texture r "assets/images/vulture.png"
+                with
+                | Error (`Msg e) ->
+                    prerr_endline ("warning: failed to load vulture: " ^ e);
+                    texture_vulture := None
+                | Ok tex -> texture_vulture := Some tex
               end;
               (* Try to load background textures (optional). Keep game working
                  if missing.) *)
-              begin match
-                Tsdl_image.Image.load_texture r "assets/images/background1.png"
-              with
-              | Error (`Msg e) ->
-                  prerr_endline ("warning: failed to load background1: " ^ e);
-                  bg_texture := None
-              | Ok btex ->
-                  bg_texture := Some btex;
-                  prerr_endline "info: loaded background1.png"
+              begin
+                match
+                  Tsdl_image.Image.load_texture r
+                    "assets/images/background1.png"
+                with
+                | Error (`Msg e) ->
+                    prerr_endline ("warning: failed to load background1: " ^ e);
+                    bg_texture := None
+                | Ok btex ->
+                    bg_texture := Some btex;
+                    prerr_endline "info: loaded background1.png"
               end;
               (* Load start screen images (optional). *)
-              begin match
-                Tsdl_image.Image.load_texture r "assets/images/startgame.png"
-              with
-              | Error (`Msg e) ->
-                  prerr_endline ("warning: failed to load startgame: " ^ e);
-                  texture_start := None
-              | Ok tex -> texture_start := Some tex
+              begin
+                match
+                  Tsdl_image.Image.load_texture r "assets/images/startgame.png"
+                with
+                | Error (`Msg e) ->
+                    prerr_endline ("warning: failed to load startgame: " ^ e);
+                    texture_start := None
+                | Ok tex -> texture_start := Some tex
               end;
-              begin match
-                Tsdl_image.Image.load_texture r "assets/images/pressspace.png"
-              with
-              | Error (`Msg e) ->
-                  prerr_endline ("warning: failed to load pressspace: " ^ e);
-                  texture_press := None
-              | Ok tex -> texture_press := Some tex
+              begin
+                match
+                  Tsdl_image.Image.load_texture r "assets/images/pressspace.png"
+                with
+                | Error (`Msg e) ->
+                    prerr_endline ("warning: failed to load pressspace: " ^ e);
+                    texture_press := None
+                | Ok tex -> texture_press := Some tex
               end;
               (* Load game over screen images (optional). *)
-              begin match
-                Tsdl_image.Image.load_texture r "assets/images/game_over.png"
-              with
-              | Error (`Msg e) ->
-                  prerr_endline ("warning: failed to load game_over: " ^ e);
-                  texture_game_over := None
-              | Ok tex -> texture_game_over := Some tex
+              begin
+                match
+                  Tsdl_image.Image.load_texture r "assets/images/game_over.png"
+                with
+                | Error (`Msg e) ->
+                    prerr_endline ("warning: failed to load game_over: " ^ e);
+                    texture_game_over := None
+                | Ok tex -> texture_game_over := Some tex
               end;
-              begin match
-                Tsdl_image.Image.load_texture r "assets/images/background1.png"
-              with
-              | Error (`Msg e) ->
-                  prerr_endline ("warning: failed to load background1: " ^ e);
-                  bg_texture2 := None
-              | Ok btex ->
-                  bg_texture2 := Some btex;
-                  prerr_endline "info: loaded background1.png"
+              begin
+                match
+                  Tsdl_image.Image.load_texture r
+                    "assets/images/background1.png"
+                with
+                | Error (`Msg e) ->
+                    prerr_endline ("warning: failed to load background1: " ^ e);
+                    bg_texture2 := None
+                | Ok btex ->
+                    bg_texture2 := Some btex;
+                    prerr_endline "info: loaded background1.png"
               end;
               (* Use the window size for tiling destination to keep things
                  simple. *)
@@ -185,16 +194,17 @@ let create () =
               bg_tex_h := height;
 
               (* Load the font used for text. *)
-              begin match Ttf.init () with
-              | Error (`Msg e) ->
-                  prerr_endline ("TTF init error: " ^ e);
-                  font := None
-              | Ok () -> (
-                  match Ttf.open_font "assets/fonts/Roboto.ttf" 24 with
-                  | Ok f -> font := Some f
-                  | Error (`Msg e) ->
-                      prerr_endline ("Failed to load font: " ^ e);
-                      font := None)
+              begin
+                match Ttf.init () with
+                | Error (`Msg e) ->
+                    prerr_endline ("TTF init error: " ^ e);
+                    font := None
+                | Ok () -> (
+                    match Ttf.open_font "assets/fonts/Roboto.ttf" 24 with
+                    | Ok f -> font := Some f
+                    | Error (`Msg e) ->
+                        prerr_endline ("Failed to load font: " ^ e);
+                        font := None)
               end
         end
     end
@@ -204,13 +214,15 @@ let create () =
 let set_bg_ground_offset n = bg_ground_offset := n
 
 let close () =
-  begin match !renderer with
-  | Some r -> Sdl.destroy_renderer r
-  | None -> ()
+  begin
+    match !renderer with
+    | Some r -> Sdl.destroy_renderer r
+    | None -> ()
   end;
-  begin match !window with
-  | Some w -> Sdl.destroy_window w
-  | None -> ()
+  begin
+    match !window with
+    | Some w -> Sdl.destroy_window w
+    | None -> ()
   end;
   Sdl.quit ()
 
@@ -222,38 +234,36 @@ let clear () =
       ignore (Sdl.render_clear r);
       (* Draw scrolling background (if available). Update offset by elapsed time
          so scrolling is frame-rate independent. *)
-      begin match !bg_texture with
-      | None -> ()
-      | Some btex ->
-          let now = Unix.gettimeofday () in
-          let dt = now -. !bg_last_time in
-          bg_last_time := now;
+      begin
+        match !bg_texture with
+        | None -> ()
+        | Some btex ->
+            let now = Unix.gettimeofday () in
+            let dt = now -. !bg_last_time in
+            bg_last_time := now;
 
-          (* Uses the changed background speed *)
-          let o = !bg_offset +. (!bg_speed *. dt) in
+            (* Uses the changed background speed *)
+            let o = !bg_offset +. (!bg_speed *. dt) in
 
-          (* Advance offset and wrap around texture width. *)
-          let w = !bg_tex_w in
-          if w > 0 then begin
-            let o =
-              if o >= float_of_int w then
-                let r = mod_float o (float_of_int w) in
-                r
-              else o
-            in
-            bg_offset := o;
-            let start_x = -int_of_float o in
-            let x = ref start_x in
-            while !x < width do
-              let dst = Sdl.Rect.create ~x:!x ~y:0 ~w ~h:height in
-              ignore (Sdl.render_copy r btex ~dst);
-              x := !x + w
-            done
-          end
+            (* Advance offset and wrap around texture width. *)
+            let w = !bg_tex_w in
+            if w > 0 then begin
+              let o =
+                if o >= float_of_int w then
+                  let r = mod_float o (float_of_int w) in
+                  r
+                else o
+              in
+              bg_offset := o;
+              let start_x = -int_of_float o in
+              let x = ref start_x in
+              while !x < width do
+                let dst = Sdl.Rect.create ~x:!x ~y:0 ~w ~h:height in
+                ignore (Sdl.render_copy r btex ~dst);
+                x := !x + w
+              done
+            end
       end
-
-(* Coverage can be tested again after this. *)
-[@@@coverage on]
 
 (* compute_draw_coords: given model caml (x: float, y: float height above
    ground) compute destination rectangle (x, y, w, h) in integer pixels suitable
@@ -267,8 +277,6 @@ let compute_draw_coords (caml : Model.caml) : int * int * int * int =
   let draw_y = ground_y - int_of_float caml.y - sprite_h in
   (draw_x, draw_y, sprite_w, sprite_h)
 
-[@@@coverage off]
-
 (* compute_draw_coords: given model obstacle (x: float, y: float height above
    ground) compute destination rectangle (x, y, w, h) in integer pixels suitable
    for SDL rendering. ground is at bottom of window (height), model y is height
@@ -281,19 +289,18 @@ let compute_draw_coords_obs (obs : Model.obstacle) : int * int * int * int =
   let draw_y = ground_y - int_of_float obs.y - sprite_h in
   (draw_x, draw_y, sprite_w, sprite_h)
 
-[@@@coverage off]
-
 let draw_caml (caml : Model.caml) =
   match !renderer with
   | None -> ()
   | Some r ->
       let x, y, w, h = compute_draw_coords caml in
       let rect = Sdl.Rect.create ~x ~y ~w ~h in
-      begin match !texture with
-      | Some t -> ignore (Sdl.render_copy r t ~dst:rect)
-      | None ->
-          let _ = Sdl.set_render_draw_color r 0 0 0 255 in
-          ignore (Sdl.render_fill_rect r (Some rect))
+      begin
+        match !texture with
+        | Some t -> ignore (Sdl.render_copy r t ~dst:rect)
+        | None ->
+            let _ = Sdl.set_render_draw_color r 0 0 0 255 in
+            ignore (Sdl.render_fill_rect r (Some rect))
       end
 
 let draw_caml_with_input ~input (caml : Model.caml) =
@@ -306,11 +313,12 @@ let draw_caml_with_input ~input (caml : Model.caml) =
       let current_texture =
         if input.Input.duck then !texture_duck else !texture
       in
-      begin match current_texture with
-      | Some t -> ignore (Sdl.render_copy r t ~dst:rect)
-      | None ->
-          let _ = Sdl.set_render_draw_color r 0 0 0 255 in
-          ignore (Sdl.render_fill_rect r (Some rect))
+      begin
+        match current_texture with
+        | Some t -> ignore (Sdl.render_copy r t ~dst:rect)
+        | None ->
+            let _ = Sdl.set_render_draw_color r 0 0 0 255 in
+            ignore (Sdl.render_fill_rect r (Some rect))
       end
 
 let draw_obstacle (obs : Model.obstacle) =
@@ -332,11 +340,12 @@ let draw_obstacle (obs : Model.obstacle) =
         | _ -> !texture_cactus3 (* fallback to cactus3 for any other value *)
       in
 
-      begin match chosen_texture with
-      | Some t -> ignore (Sdl.render_copy r t ~dst:rect)
-      | None ->
-          let _ = Sdl.set_render_draw_color r 0 0 0 255 in
-          ignore (Sdl.render_fill_rect r (Some rect))
+      begin
+        match chosen_texture with
+        | Some t -> ignore (Sdl.render_copy r t ~dst:rect)
+        | None ->
+            let _ = Sdl.set_render_draw_color r 0 0 0 255 in
+            ignore (Sdl.render_fill_rect r (Some rect))
       end
 
 (* [draw_text text x y] renders the given string at position (x,y). *)
@@ -349,12 +358,13 @@ let draw_text text x y =
       | Error _ -> ()
       | Ok surface ->
           let w, h = Sdl.get_surface_size surface in
-          begin match Sdl.create_texture_from_surface r surface with
-          | Ok tex ->
-              let dst = Sdl.Rect.create ~x ~y ~w ~h in
-              Sdl.render_copy r tex ~dst |> ignore;
-              Sdl.destroy_texture tex
-          | Error _ -> ()
+          begin
+            match Sdl.create_texture_from_surface r surface with
+            | Ok tex ->
+                let dst = Sdl.Rect.create ~x ~y ~w ~h in
+                Sdl.render_copy r tex ~dst |> ignore;
+                Sdl.destroy_texture tex
+            | Error _ -> ()
           end;
           Sdl.free_surface surface
     end
@@ -410,8 +420,6 @@ let present () =
   match !renderer with
   | None -> ()
   | Some r -> Sdl.render_present r
-
-[@@@coverage on]
 
 (* Draw start screen images (title and press prompt) centered. This computes
    target sizes on the fly from the texture native size and preserves the aspect
