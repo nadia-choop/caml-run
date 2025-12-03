@@ -68,7 +68,7 @@ let detect_overlap (c : caml) (o : obstacle) : bool =
   in
   let obstacle_box (o : obstacle) =
     (* Apply y-offset for vultures to match rendering offset *)
-    let y_offset = if o.variant = 3 then -20.0 else 0.0 in
+    let y_offset = if o.variant = 3 then -36.0 else 0.0 in
     ( o.x +. obs_inset,
       o.y +. obs_inset +. y_offset,
       Constants.obstacle_w -. (2. *. obs_inset),
