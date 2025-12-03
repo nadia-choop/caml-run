@@ -29,6 +29,7 @@ type game_state = {
   speed : float;
   obs_cooldown : float;
   game_over : bool;
+  elapsed_secs : float;
 }
 
 (* CREATING THE INTIAL GAME STATE *)
@@ -50,9 +51,21 @@ let initial () =
     speed = initial_speed;
     obs_cooldown = Random.float 3.0 +. 1.5;
     game_over = false;
+    elapsed_secs = 0.0;
   }
 
 (* Delegate pure physics to Physics.update_caml which returns (y', vy'). *)
+
+(* Helper for calculating obs_cooldown to make obstacles appear more rapidly
+   with faster scrolling background*)
+let get_obstacle_speed elapsed_secs =
+  let time_to_cap =
+    20.0
+    (* seconds until we hit 1.3 minimum *)
+  in
+  let initial_avg = 3.0 in
+  let k = (initial_avg -. 1.3) /. time_to_cap in
+  max 0.7 (Random.float 3.0 +. 2.0 -. (k *. elapsed_secs))
 
 (* Helper for detect_collisions, checking for overlap between caml [c] and
    obstacle [o].*)
@@ -123,6 +136,8 @@ let update state ~jump ~dt =
     let obs_cooldown = state.obs_cooldown -. dt in
     let obstacles, obs_cooldown =
       if obs_cooldown <= 0.0 then
+        let obs_speed = get_obstacle_speed state.elapsed_secs in
+        (* Obstacle generation speed also increases as background speeds up *)
         let new_ob =
           {
             x = 1024.0;
@@ -130,11 +145,12 @@ let update state ~jump ~dt =
             variant = Random.bits () land 3 (* Random cactus type *);
           }
         in
-        (new_ob :: obstacles, Random.float 3.0 +. 1.5)
+        (new_ob :: obstacles, obs_speed)
       else (obstacles, obs_cooldown)
     in
     let game_over = collided in
-    { caml; obstacles; speed; score; obs_cooldown; game_over }
+    let elapsed_secs = state.elapsed_secs +. dt in
+    { caml; obstacles; speed; score; obs_cooldown; game_over; elapsed_secs }
 
 (* Represents the ending of the game. *)
 let is_game_over state = state.game_over

@@ -24,7 +24,8 @@ type obstacle = {
 (* [game_state] is the game state at a specific frame, with information about
    the player character [caml], currently active obstacles [obstacles], current
    score [score], current game speed [speed], time left until next obstacle
-   appears [obs_cooldown], and whether the game is over or not [game_over]. *)
+   appears [obs_cooldown], whether the game is over or not [game_over], and the
+   amount of time the game has been running for in seconds [elapsed_secs]. *)
 type game_state = {
   caml : caml;
   obstacles : obstacle list;
@@ -32,6 +33,7 @@ type game_state = {
   speed : float;
   obs_cooldown : float;
   game_over : bool;
+  elapsed_secs : float;
 }
 
 (* [initial ()] creates and return the initial game state.

@@ -44,6 +44,7 @@ let test_obstacle_moves_left _ =
         speed = 100.0;
         obs_cooldown = 1.0;
         game_over = false;
+        elapsed_secs = 0.0;
       }
   in
   let input = Project3110.Input.{ quit = false; jump = false; duck = false } in
@@ -62,6 +63,7 @@ let test_obstacle_pruned_offscreen _ =
         speed = 0.0;
         obs_cooldown = 1.0;
         game_over = false;
+        elapsed_secs = 0.0;
       }
   in
   let input = Project3110.Input.{ quit = false; jump = false; duck = false } in
@@ -78,6 +80,7 @@ let test_collision_triggers_game_over _ =
         speed = 0.0;
         obs_cooldown = 1.0;
         game_over = false;
+        elapsed_secs = 0.0;
       }
   in
   let input = Project3110.Input.{ quit = false; jump = false; duck = false } in
@@ -95,6 +98,7 @@ let test_spawns_when_cooldown_elapsed _ =
         speed = Project3110.Model.initial_speed;
         obs_cooldown = 0.0;
         game_over = false;
+        elapsed_secs = 0.0;
       }
   in
   let input = Project3110.Input.{ quit = false; jump = false; duck = false } in
