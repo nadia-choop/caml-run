@@ -33,6 +33,14 @@ val draw_game_over : int -> unit
    ducking). *)
 val draw_caml_with_input : input:Input.t -> Model.caml -> unit
 
+(* Draw the starter title and press prompt centered on screen. Used by the
+   start-screen loop in the main entrypoint. *)
+val draw_start_images : unit -> unit
+
+(* Draw the game over screen and reset prompt centered on screen. Used by the
+   game-over loop in the main entrypoint. *)
+val draw_game_over_images : unit -> unit
+
 (* Compute the destination rectangle for drawing the caml. Returns (x, y, w, h)
    in integer pixels suitable for SDL rendering. [y] is computed from model y
    (height above ground) and renderer window geometry. *)

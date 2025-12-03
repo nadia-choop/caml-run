@@ -41,37 +41,78 @@ let () =
   in
   let present () = Project3110.Render.present () in
 
+  (* Show start screen images until Space (jump) is pressed. While on the start
+     screen the background should not move (speed = 0). *)
+  let rec start_screen_loop () =
+    let input = poll () in
+    if input.Project3110.Input.quit then ()
+    else (
+      Project3110.Render.set_bg_speed 0.0;
+      Project3110.Render.clear ();
+      Project3110.Render.draw_start_images ();
+      present ();
+      if input.Project3110.Input.jump then ()
+      else (
+        (* cap framerate to avoid busy loop *)
+        Unix.sleepf (1.0 /. 60.0);
+        start_screen_loop ()))
+  in
+
+  start_screen_loop ();
+
   (* Wrap the game loop to capture input for rendering *)
   let cap_fps = 60.0 in
   let target = 1.0 /. cap_fps in
-  let last_time = ref (Unix.gettimeofday ()) in
-  let frames = ref 0 in
-  let rec loop state =
+  
+  (* Show game over screen until Space (jump) is pressed to restart. *)
+  let rec game_over_loop final_state =
     let input = poll () in
-    last_input := input;
     if input.Project3110.Input.quit then ()
-    else
-      let now = Unix.gettimeofday () in
-      let dt = now -. !last_time in
-      last_time := now;
-      let next_state =
-        if Project3110.Game.is_game_over state then state
-        else Project3110.Game.step ~state ~input ~dt
-      in
-      let bg_speed =
-        if Project3110.Game.is_game_over next_state then 0.0
-        else next_state.Project3110.Model.speed
-      in
-      Project3110.Render.set_bg_speed bg_speed;
-      draw next_state;
-      if Project3110.Game.is_game_over next_state then
-        Project3110.Render.draw_game_over next_state.Project3110.Model.score;
+    else (
+      Project3110.Render.set_bg_speed 0.0;
+      Project3110.Render.clear ();
+      Project3110.Render.draw_game_over_images ();
       present ();
-      incr frames;
-      let sleep_t = target -. dt in
-      if sleep_t > 0. then Unix.sleepf sleep_t;
-      loop next_state
+      if input.Project3110.Input.jump then
+        (* Immediately restart the game, skip start screen *)
+        game_loop (Project3110.Game.init_game ())
+      else (
+        (* cap framerate to avoid busy loop *)
+        Unix.sleepf (1.0 /. 60.0);
+        game_over_loop final_state))
+  
+  and game_loop state =
+    let last_time = ref (Unix.gettimeofday ()) in
+    let frames = ref 0 in
+    let rec loop state =
+      let input = poll () in
+      last_input := input;
+      if input.Project3110.Input.quit then ()
+      else
+        let now = Unix.gettimeofday () in
+        let dt = now -. !last_time in
+        last_time := now;
+        let next_state =
+          if Project3110.Game.is_game_over state then state
+          else Project3110.Game.step ~state ~input ~dt
+        in
+        let bg_speed =
+          if Project3110.Game.is_game_over next_state then 0.0
+          else next_state.Project3110.Model.speed
+        in
+        Project3110.Render.set_bg_speed bg_speed;
+        draw next_state;
+        present ();
+        incr frames;
+        let sleep_t = target -. dt in
+        if sleep_t > 0. then Unix.sleepf sleep_t;
+        if Project3110.Game.is_game_over next_state then
+          game_over_loop next_state
+        else loop next_state
+    in
+    loop state
   in
-  loop (Project3110.Game.init_game ());
+  
+  game_loop (Project3110.Game.init_game ());
 
   Project3110.Render.close ()

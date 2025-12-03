@@ -15,12 +15,14 @@ let window : Sdl.window option ref = ref None
 let renderer : Sdl.renderer option ref = ref None
 let texture : Sdl.texture option ref = ref None
 let texture_duck : Sdl.texture option ref = ref None
-
+let texture_start : Sdl.texture option ref = ref None
+let texture_press : Sdl.texture option ref = ref None
+let texture_game_over : Sdl.texture option ref = ref None
 let texture_cactus1 : Sdl.texture option ref = ref None
 let texture_cactus2 : Sdl.texture option ref = ref None
 let texture_cactus3 : Sdl.texture option ref = ref None
+let texture_vulture : Sdl.texture option ref = ref None
 let obstacle_variants : (int, int) Hashtbl.t = Hashtbl.create 10
-
 let bg_texture : Sdl.texture option ref = ref None
 let bg_texture2 : Sdl.texture option ref = ref None
 let bg_tex_w : int ref = ref 0
@@ -98,8 +100,8 @@ let create () =
                 Tsdl_image.Image.load_texture r "assets/images/cactus_1.png"
               with
               | Error (`Msg e) ->
-                prerr_endline ("warning: failed to load cactus_1: " ^ e);
-                texture_cactus1 := None
+                  prerr_endline ("warning: failed to load cactus_1: " ^ e);
+                  texture_cactus1 := None
               | Ok tex -> texture_cactus1 := Some tex
               end;
               (* Load obstacle texture (cactus2). *)
@@ -120,6 +122,15 @@ let create () =
                   texture_cactus3 := None
               | Ok tex -> texture_cactus3 := Some tex
               end;
+              (* Load obstacle texture (vulture). *)
+              begin match
+                Tsdl_image.Image.load_texture r "assets/images/vulture.png"
+              with
+              | Error (`Msg e) ->
+                  prerr_endline ("warning: failed to load vulture: " ^ e);
+                  texture_vulture := None
+              | Ok tex -> texture_vulture := Some tex
+              end;
               (* Try to load background textures (optional). Keep game working
                  if missing.) *)
               begin match
@@ -131,6 +142,32 @@ let create () =
               | Ok btex ->
                   bg_texture := Some btex;
                   prerr_endline "info: loaded background1.png"
+              end;
+              (* Load start screen images (optional). *)
+              begin match
+                Tsdl_image.Image.load_texture r "assets/images/startgame.png"
+              with
+              | Error (`Msg e) ->
+                  prerr_endline ("warning: failed to load startgame: " ^ e);
+                  texture_start := None
+              | Ok tex -> texture_start := Some tex
+              end;
+              begin match
+                Tsdl_image.Image.load_texture r "assets/images/pressspace.png"
+              with
+              | Error (`Msg e) ->
+                  prerr_endline ("warning: failed to load pressspace: " ^ e);
+                  texture_press := None
+              | Ok tex -> texture_press := Some tex
+              end;
+              (* Load game over screen images (optional). *)
+              begin match
+                Tsdl_image.Image.load_texture r "assets/images/game_over.png"
+              with
+              | Error (`Msg e) ->
+                  prerr_endline ("warning: failed to load game_over: " ^ e);
+                  texture_game_over := None
+              | Ok tex -> texture_game_over := Some tex
               end;
               begin match
                 Tsdl_image.Image.load_texture r "assets/images/background1.png"
@@ -281,16 +318,20 @@ let draw_obstacle (obs : Model.obstacle) =
   | None -> ()
   | Some r ->
       let x, y, w, h = compute_draw_coords_obs obs in
+      (* Vultures (variant 3) should be positioned higher in the air *)
+      let y = if obs.variant = 3 then y - 30 else y in
       let rect = Sdl.Rect.create ~x ~y ~w ~h in
-      
+
       (* Use the obstacle's stored variant field *)
       let chosen_texture =
         match obs.variant with
         | 0 -> !texture_cactus1
         | 1 -> !texture_cactus2
-        | _ -> !texture_cactus3  (* for variant 2 or any other value *)
+        | 2 -> !texture_cactus3
+        | 3 -> !texture_vulture
+        | _ -> !texture_cactus3 (* fallback to cactus3 for any other value *)
       in
-      
+
       begin match chosen_texture with
       | Some t -> ignore (Sdl.render_copy r t ~dst:rect)
       | None ->
@@ -371,3 +412,118 @@ let present () =
   | Some r -> Sdl.render_present r
 
 [@@@coverage on]
+
+(* Draw start screen images (title and press prompt) centered. This computes
+   target sizes on the fly from the texture native size and preserves the aspect
+   ratio (fits inside a max box). Centers both images towards the middle with
+   title on top and prompt below. *)
+let draw_start_images () =
+  match !renderer with
+  | None -> ()
+  | Some r -> (
+      (* Compute target sizes for both textures, preserving aspect ratio. *)
+      let compute_size tex max_w max_h fallback_w fallback_h =
+        match Sdl.query_texture tex with
+        | Ok (_, _, (tw, th)) ->
+            let fw = float_of_int tw in
+            let fh = float_of_int th in
+            let scale_w = float_of_int max_w /. fw in
+            let scale_h = float_of_int max_h /. fh in
+            let scale = min scale_w scale_h in
+            let scale = if scale <= 0. then 1. else scale in
+            (int_of_float (fw *. scale), int_of_float (fh *. scale))
+        | Error _ -> (fallback_w, fallback_h)
+      in
+
+      match (!texture_start, !texture_press) with
+      | Some t1, Some t2 ->
+          (* Make both images very large *)
+          let max_w1 = width * 120 / 100 in
+          let max_h1 = height * 80 / 100 in
+          let max_w2 = width * 105 / 100 in
+          let max_h2 = height * 60 / 100 in
+          let fw1, fh1 = compute_size t1 max_w1 max_h1 max_w1 max_h1 in
+          let fw2, fh2 = compute_size t2 max_w2 max_h2 max_w2 max_h2 in
+          (* Position title fixed, and move press prompt upward by reducing
+             gap *)
+          let gap = -120 in
+          let x1 = (width - fw1) / 2 in
+          let y1 = ((height - fh1) / 2) + 20 in
+          let x2 = (width - fw2) / 2 in
+          let y2 = y1 + fh1 + gap in
+          ignore
+            (Sdl.render_copy r t1
+               ~dst:(Sdl.Rect.create ~x:x1 ~y:y1 ~w:fw1 ~h:fh1));
+          ignore
+            (Sdl.render_copy r t2
+               ~dst:(Sdl.Rect.create ~x:x2 ~y:y2 ~w:fw2 ~h:fh2))
+      | Some t1, None ->
+          let max_w1 = width * 90 / 100 in
+          let max_h1 = height * 50 / 100 in
+          let w1, h1 = compute_size t1 max_w1 max_h1 max_w1 max_h1 in
+          let x = (width - w1) / 2 in
+          let y = (height - h1) / 2 in
+          ignore (Sdl.render_copy r t1 ~dst:(Sdl.Rect.create ~x ~y ~w:w1 ~h:h1))
+      | None, Some t2 ->
+          let max_w2 = width * 85 / 100 in
+          let max_h2 = height * 40 / 100 in
+          let w2, h2 = compute_size t2 max_w2 max_h2 max_w2 max_h2 in
+          let x = (width - w2) / 2 in
+          let y = (height - h2) / 2 in
+          ignore (Sdl.render_copy r t2 ~dst:(Sdl.Rect.create ~x ~y ~w:w2 ~h:h2))
+      | None, None -> ())
+
+let draw_game_over_images () =
+  match !renderer with
+  | None -> ()
+  | Some r -> (
+      (* Compute target sizes for both textures, preserving aspect ratio. *)
+      let compute_size tex max_w max_h fallback_w fallback_h =
+        match Sdl.query_texture tex with
+        | Ok (_, _, (tw, th)) ->
+            let fw = float_of_int tw in
+            let fh = float_of_int th in
+            let scale_w = float_of_int max_w /. fw in
+            let scale_h = float_of_int max_h /. fh in
+            let scale = min scale_w scale_h in
+            let scale = if scale <= 0. then 1. else scale in
+            (int_of_float (fw *. scale), int_of_float (fh *. scale))
+        | Error _ -> (fallback_w, fallback_h)
+      in
+
+      match (!texture_game_over, !texture_press) with
+      | Some t1, Some t2 ->
+          (* Make both images large, similar to start screen *)
+          let max_w1 = width * 120 / 100 in
+          let max_h1 = height * 80 / 100 in
+          let max_w2 = width * 105 / 100 in
+          let max_h2 = height * 60 / 100 in
+          let fw1, fh1 = compute_size t1 max_w1 max_h1 max_w1 max_h1 in
+          let fw2, fh2 = compute_size t2 max_w2 max_h2 max_w2 max_h2 in
+          (* Position game_over and pressspace with gap, move both upwards *)
+          let gap = -120 in
+          let x1 = (width - fw1) / 2 in
+          let y1 = ((height - fh1) / 2) - 40 in
+          let x2 = (width - fw2) / 2 in
+          let y2 = y1 + fh1 + gap in
+          ignore
+            (Sdl.render_copy r t1
+               ~dst:(Sdl.Rect.create ~x:x1 ~y:y1 ~w:fw1 ~h:fh1));
+          ignore
+            (Sdl.render_copy r t2
+               ~dst:(Sdl.Rect.create ~x:x2 ~y:y2 ~w:fw2 ~h:fh2))
+      | Some t1, None ->
+          let max_w1 = width * 90 / 100 in
+          let max_h1 = height * 50 / 100 in
+          let w1, h1 = compute_size t1 max_w1 max_h1 max_w1 max_h1 in
+          let x = (width - w1) / 2 in
+          let y = (height - h1) / 2 in
+          ignore (Sdl.render_copy r t1 ~dst:(Sdl.Rect.create ~x ~y ~w:w1 ~h:h1))
+      | None, Some t2 ->
+          let max_w2 = width * 85 / 100 in
+          let max_h2 = height * 40 / 100 in
+          let w2, h2 = compute_size t2 max_w2 max_h2 max_w2 max_h2 in
+          let x = (width - w2) / 2 in
+          let y = (height - h2) / 2 in
+          ignore (Sdl.render_copy r t2 ~dst:(Sdl.Rect.create ~x ~y ~w:w2 ~h:h2))
+      | None, None -> ())
