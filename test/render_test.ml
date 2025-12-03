@@ -5,14 +5,18 @@ module M = Project3110.Model
 (* We test the pure helper compute_draw_coords in Render. Use the wrapped module
    path. This test does not require initializing SDL. I turned*)
 let test_coords _ =
-  let dino = Project3110.Model.{ x = 100.0; y = 0.0; vy = 0.0 } in
+  let dino =
+    Project3110.Model.{ x = 100.0; y = 0.0; vy = 0.0; inset = 10.0 }
+  in
   let x, y, w, h = Project3110.Render.compute_draw_coords dino in
   assert_equal 100 x;
   assert_equal Project3110.Render.sprite_w w;
   assert_equal Project3110.Render.sprite_h h
 
 let test_coords_air _ =
-  let c = Project3110.Model.{ x = 50.0; y = 40.0; vy = 0.0 } in
+  let c =
+    Project3110.Model.{ x = 50.0; y = 40.0; vy = 0.0; inset = 10.0 }
+  in
   let x, y, w, h = Project3110.Render.compute_draw_coords c in
   assert_equal 50 x;
   assert_equal Project3110.Render.sprite_w w;
@@ -24,7 +28,9 @@ let test_coords_air _ =
 
 let test_coords_with_offset _ =
   Project3110.Render.set_bg_ground_offset (-12);
-  let c = Project3110.Model.{ x = 10.0; y = 20.0; vy = 0.0 } in
+  let c =
+    Project3110.Model.{ x = 10.0; y = 20.0; vy = 0.0; inset = 10.0 }
+  in
   let x, y, _, _ = Project3110.Render.compute_draw_coords c in
 
   let ground_y = 300 - 40 - 12 in

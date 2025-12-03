@@ -38,8 +38,8 @@ let test_obstacle_moves_left _ =
   let s =
     Project3110.Model.
       {
-        caml = { x = 0.0; y = 0.0; vy = 0.0 };
-        obstacles = [ { x = 100.0; y = 0.0; variant = 0 } ];
+        caml = { x = 0.0; y = 0.0; vy = 0.0; inset = 10.0 };
+        obstacles = [ { x = 100.0; y = 0.0; variant = 0; inset = 10.0 } ];
         score = 0;
         speed = 100.0;
         obs_cooldown = 1.0;
@@ -57,8 +57,8 @@ let test_obstacle_pruned_offscreen _ =
   let s =
     Project3110.Model.
       {
-        caml = { x = 0.0; y = 0.0; vy = 0.0 };
-        obstacles = [ { x = off_left; y = 0.0; variant = 0;} ];
+        caml = { x = 0.0; y = 0.0; vy = 0.0; inset = 10.0 };
+        obstacles = [ { x = off_left; y = 0.0; variant = 0; inset = 10.0 } ];
         score = 0;
         speed = 0.0;
         obs_cooldown = 1.0;
@@ -74,8 +74,8 @@ let test_collision_triggers_game_over _ =
   let s =
     Project3110.Model.
       {
-        caml = { x = 50.0; y = 0.0; vy = 0.0 };
-        obstacles = [ { x = 50.0; y = 0.0; variant = 0; } ];
+        caml = { x = 50.0; y = 0.0; vy = 0.0; inset = 10.0 };
+        obstacles = [ { x = 50.0; y = 0.0; variant = 0; inset = 10.0 } ];
         score = 0;
         speed = 0.0;
         obs_cooldown = 1.0;
@@ -92,7 +92,7 @@ let test_spawns_when_cooldown_elapsed _ =
   let s =
     Project3110.Model.
       {
-        caml = { x = 0.0; y = 0.0; vy = 0.0 };
+        caml = { x = 0.0; y = 0.0; vy = 0.0; inset = 10.0 };
         obstacles = [];
         score = 0;
         speed = Project3110.Model.initial_speed;

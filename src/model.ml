@@ -7,6 +7,7 @@ type caml = {
   x : float;
   y : float;
   vy : float; (* vertical velocity *)
+  inset : float; (* inset for collision detection *)
 }
 
 (* [obstacle] is a single obstacle that the caml needs to avoid at (x,y).
@@ -19,6 +20,7 @@ type obstacle = {
   x : float;
   y : float;
   variant : int; (* 0, 1, or 2 for cactus type *)
+  inset : float; (* inset for collision detection, dependent on obstacle size *)
 }
 
 (* [game_state] is the game state at a single frame. *)
@@ -43,7 +45,7 @@ let initial_speed = 80.0
 (* Creates the initial game state .*)
 let initial () =
   (* Caml starts at x = 50 and y = 0. *)
-  let d = { x = 50.0; y = 0.0; vy = 0.0 } in
+  let d = { x = 50.0; y = 0.0; vy = 0.0; inset = 10.0 } in
   {
     caml = d;
     obstacles = [];
@@ -71,21 +73,19 @@ let get_obstacle_speed elapsed_secs =
    obstacle [o].*)
 let detect_overlap (c : caml) (o : obstacle) : bool =
   (* Modify camel_inset and obs_inset to reduce borders for obstacle and camel*)
-  let camel_inset = 15.0 in
-  let obs_inset = 22.0 in
   let camel_box (c : caml) =
-    ( c.x +. camel_inset,
-      c.y +. camel_inset,
-      Constants.camel_w -. (2. *. camel_inset),
-      Constants.camel_h -. (2. *. camel_inset) )
+    ( c.x +. c.inset,
+      c.y +. c.inset,
+      Constants.camel_w -. (2. *. c.inset),
+      Constants.camel_h -. (2. *. c.inset) )
   in
   let obstacle_box (o : obstacle) =
     (* Apply y-offset for vultures to match rendering offset *)
     let y_offset = if o.variant = 3 then -36.0 else 0.0 in
-    ( o.x +. obs_inset,
-      o.y +. obs_inset +. y_offset,
-      Constants.obstacle_w -. (2. *. obs_inset),
-      Constants.obstacle_h -. (2. *. obs_inset) )
+    ( o.x +. o.inset,
+      o.y +. o.inset +. y_offset,
+      Constants.obstacle_w -. (2. *. o.inset),
+      Constants.obstacle_h -. (2. *. o.inset) )
   in
   let boxes_overlap (x1, y1, w1, h1) (x2, y2, w2, h2) =
     not (x1 +. w1 < x2 || x2 +. w2 < x1 || y1 +. h1 < y2 || y2 +. h2 < y1)
@@ -108,6 +108,7 @@ let update_obstacles obstacles ~speed ~dt =
             x = ob.x -. (speed *. dt);
             y = ob.y;
             variant = ob.variant (* Preserve the variant! *);
+            inset = ob.inset;
           }
         in
         new_ob)
@@ -136,13 +137,16 @@ let update state ~jump ~dt =
     let obs_cooldown = state.obs_cooldown -. dt in
     let obstacles, obs_cooldown =
       if obs_cooldown <= 0.0 then
-        let obs_speed = get_obstacle_speed state.elapsed_secs in
         (* Obstacle generation speed also increases as background speeds up *)
+        let obs_speed = get_obstacle_speed state.elapsed_secs in
+        let variant_value = Random.bits () land 3 in
         let new_ob =
           {
             x = 1024.0;
             y = 0.0;
-            variant = Random.bits () land 3 (* Random cactus type *);
+            variant = variant_value;
+            (* inset is dependent on the size of the obstacle *)
+            inset = (if variant_value = 3 then 8.0 else 22.0);
           }
         in
         (new_ob :: obstacles, obs_speed)
