@@ -42,13 +42,37 @@ let ground_y = 0.0
 (* Speed the caml has at the start in pixels/second. *)
 let initial_speed = 80.0
 
+(* Generates a random obstacle at position ([x], [y]) with given [speed] and
+   [dt]. *)
+let generate_random_obstacle (x : float) (y : float) (speed : float)
+    (dt : float) : obstacle =
+  let variant = Random.bits () land 3 in
+  let inset = if variant = 3 then 8.0 else 22.0 in
+  { x = x -. (speed *. dt); y; variant; inset }
+
+(* Generates a list of starting obstacles to fill the initial frame with given
+   [min_distance] between each obstacle and [variance] of the distance for
+   spacing randomization. *)
+let generate_start_obstacles (min_distance : float) (variance : float)
+    (frame_w : float) : obstacle list =
+  let frame_width = ref frame_w in
+  let lst = ref [] in
+  while !frame_width > 0.0 do
+    let gap = Random.float variance +. min_distance in
+    frame_width := !frame_width -. gap;
+    let new_ob = generate_random_obstacle (1024. -. !frame_width) 0.0 0.0 0.0 in
+    lst := new_ob :: !lst
+  done;
+  !lst
+
 (* Creates the initial game state .*)
 let initial () =
   (* Caml starts at x = 50 and y = 0. *)
   let d = { x = 50.0; y = 0.0; vy = 0.0; inset = 10.0 } in
+  let obs = generate_start_obstacles 150.0 100.0 650.0 in
   {
     caml = d;
-    obstacles = [];
+    obstacles = obs;
     score = 0;
     speed = initial_speed;
     obs_cooldown = Random.float 3.0 +. 1.5;
@@ -139,16 +163,7 @@ let update state ~jump ~dt =
       if obs_cooldown <= 0.0 then
         (* Obstacle generation speed also increases as background speeds up *)
         let obs_speed = get_obstacle_speed state.elapsed_secs in
-        let variant_value = Random.bits () land 3 in
-        let new_ob =
-          {
-            x = 1024.0;
-            y = 0.0;
-            variant = variant_value;
-            (* inset is dependent on the size of the obstacle *)
-            inset = (if variant_value = 3 then 8.0 else 22.0);
-          }
-        in
+        let new_ob = generate_random_obstacle 1024.0 0.0 speed dt in
         (new_ob :: obstacles, obs_speed)
       else (obstacles, obs_cooldown)
     in
