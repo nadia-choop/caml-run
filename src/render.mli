@@ -39,7 +39,7 @@ val draw_start_images : unit -> unit
 
 (* Draw the game over screen and reset prompt centered on screen. Used by the
    game-over loop in the main entrypoint. *)
-val draw_game_over_images : unit -> unit
+val draw_game_over_images : int -> unit
 
 (* Compute the destination rectangle for drawing the caml. Returns (x, y, w, h)
    in integer pixels suitable for SDL rendering. [y] is computed from model y

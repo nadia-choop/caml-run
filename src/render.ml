@@ -473,7 +473,7 @@ let draw_start_images () =
           ignore (Sdl.render_copy r t2 ~dst:(Sdl.Rect.create ~x ~y ~w:w2 ~h:h2))
       | None, None -> ())
 
-let draw_game_over_images () =
+let draw_game_over_images score =
   match !renderer with
   | None -> ()
   | Some r -> (
@@ -511,19 +511,23 @@ let draw_game_over_images () =
                ~dst:(Sdl.Rect.create ~x:x1 ~y:y1 ~w:fw1 ~h:fh1));
           ignore
             (Sdl.render_copy r t2
-               ~dst:(Sdl.Rect.create ~x:x2 ~y:y2 ~w:fw2 ~h:fh2))
+               ~dst:(Sdl.Rect.create ~x:x2 ~y:y2 ~w:fw2 ~h:fh2));
+          (* Draw the score in the top right corner *)
+          draw_score score
       | Some t1, None ->
           let max_w1 = width * 90 / 100 in
           let max_h1 = height * 50 / 100 in
           let w1, h1 = compute_size t1 max_w1 max_h1 max_w1 max_h1 in
           let x = (width - w1) / 2 in
           let y = (height - h1) / 2 in
-          ignore (Sdl.render_copy r t1 ~dst:(Sdl.Rect.create ~x ~y ~w:w1 ~h:h1))
+          ignore (Sdl.render_copy r t1 ~dst:(Sdl.Rect.create ~x ~y ~w:w1 ~h:h1));
+          draw_score score
       | None, Some t2 ->
           let max_w2 = width * 85 / 100 in
           let max_h2 = height * 40 / 100 in
           let w2, h2 = compute_size t2 max_w2 max_h2 max_w2 max_h2 in
           let x = (width - w2) / 2 in
           let y = (height - h2) / 2 in
-          ignore (Sdl.render_copy r t2 ~dst:(Sdl.Rect.create ~x ~y ~w:w2 ~h:h2))
-      | None, None -> ())
+          ignore (Sdl.render_copy r t2 ~dst:(Sdl.Rect.create ~x ~y ~w:w2 ~h:h2));
+          draw_score score
+      | None, None -> draw_score score)

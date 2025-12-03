@@ -67,11 +67,12 @@ let () =
   (* Show game over screen until Space (jump) is pressed to restart. *)
   let rec game_over_loop final_state =
     let input = poll () in
+    let score = final_state.Project3110.Model.score in
     if input.Project3110.Input.quit then ()
     else (
       Project3110.Render.set_bg_speed 0.0;
       Project3110.Render.clear ();
-      Project3110.Render.draw_game_over_images ();
+      Project3110.Render.draw_game_over_images score;
       present ();
       if input.Project3110.Input.jump then
         (* Immediately restart the game, skip start screen *)
