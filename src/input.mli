@@ -14,3 +14,6 @@ val empty : t
    example, polling SDL events). It should return a fresh [t] describing which
    controls were active during the current frame. *)
 val poll : unit -> t
+
+(* [process_command cmd] returns the same input state [cmd]. *)
+val process_command : t -> t

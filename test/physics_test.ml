@@ -1,0 +1,47 @@
+open OUnit2
+module P = Project3110.Physics
+
+let eps = 1e-6
+let float_eq a b = abs_float (a -. b) < eps
+
+(* Check that gravity and jump_speed are positive constants *)
+let test_constants_positive _ =
+  assert_bool "gravity > 0" (P.gravity > 0.);
+  assert_bool "jump_speed > 0" (P.jump_speed > 0.)
+
+(* Jumping from the ground should create upward velocity and increase height *)
+let test_jump_from_ground _ =
+  let y = 0.0 in
+  let vy = 0.0 in
+  let dt = 0.016 in
+  let y', vy' = P.update_caml ~y ~vy ~jump:true ~dt in
+  assert_bool "vy becomes upward" (vy' > 0.);
+  assert_bool "y increases after jump" (y' > 0.)
+
+(* Gravity should pull the jumper downward when in the air *)
+let test_gravity_effect _ =
+  let y = 50.0 in
+  let vy = 0.0 in
+  let dt = 0.016 in
+  let _, vy' = P.update_caml ~y ~vy ~jump:false ~dt in
+  assert_bool "gravity pulls velocity downward" (vy' < 0.)
+
+(* Landing should clamp y=0 and vy=0 *)
+let test_landing_clamp _ =
+  let y = 1.0 in
+  let vy = -500.0 in
+  let dt = 0.1 in
+  let y', vy' = P.update_caml ~y ~vy ~jump:false ~dt in
+  assert_bool "y=0 after landing" (float_eq y' 0.0);
+  assert_bool "vy=0 after landing" (float_eq vy' 0.0)
+
+let suite =
+  "Physics tests"
+  >::: [
+         "constants_positive" >:: test_constants_positive;
+         "jump_from_ground" >:: test_jump_from_ground;
+         "gravity_effect" >:: test_gravity_effect;
+         "landing_clamp" >:: test_landing_clamp;
+       ]
+
+let () = run_test_tt_main suite
