@@ -319,7 +319,7 @@ let draw_obstacle (obs : Model.obstacle) =
   | Some r ->
       let x, y, w, h = compute_draw_coords_obs obs in
       (* Vultures (variant 3) should be positioned higher in the air *)
-      let y = if obs.variant = 3 then y - 30 else y in
+      let y = if obs.variant = 3 then y - 32 else y in
       let rect = Sdl.Rect.create ~x ~y ~w ~h in
 
       (* Use the obstacle's stored variant field *)

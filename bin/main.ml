@@ -63,7 +63,7 @@ let () =
   (* Wrap the game loop to capture input for rendering *)
   let cap_fps = 60.0 in
   let target = 1.0 /. cap_fps in
-  
+
   (* Show game over screen until Space (jump) is pressed to restart. *)
   let rec game_over_loop final_state =
     let input = poll () in
@@ -81,7 +81,6 @@ let () =
         (* cap framerate to avoid busy loop *)
         Unix.sleepf (1.0 /. 60.0);
         game_over_loop final_state))
-  
   and game_loop state =
     let last_time = ref (Unix.gettimeofday ()) in
     let frames = ref 0 in
@@ -113,7 +112,7 @@ let () =
     in
     loop state
   in
-  
+
   game_loop (Project3110.Game.init_game ());
 
   Project3110.Render.close ()
