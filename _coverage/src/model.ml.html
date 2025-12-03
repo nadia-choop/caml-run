@@ -480,37 +480,37 @@ let get_obstacle_speed elapsed_secs =
    obstacle [o].*)
 let detect_overlap (c : caml) (o : obstacle) : bool =
   (* Modify camel_inset and obs_inset to reduce borders for obstacle and camel*)
-  <span data-count="900">l</span>et camel_box (c : caml) =
-    <span data-count="900">(</span> c.x +. c.inset,
+  <span data-count="902">l</span>et camel_box (c : caml) =
+    <span data-count="902">(</span> c.x +. c.inset,
       c.y +. c.inset,
       Constants.camel_w -. (2. *. c.inset),
       Constants.camel_h -. (2. *. c.inset) )
   in
   let obstacle_box (o : obstacle) =
     (* Apply y-offset for vultures to match rendering offset *)
-    <span data-count="900">l</span>et y_offset = if o.variant = 3 then <span data-count="0">-</span>36.0 else <span data-count="900">0</span>.0 in
+    <span data-count="902">l</span>et y_offset = if o.variant = 3 then <span data-count="0">-</span>36.0 else <span data-count="902">0</span>.0 in
     ( o.x +. o.inset,
       o.y +. o.inset +. y_offset,
       Constants.obstacle_w -. (2. *. o.inset),
       Constants.obstacle_h -. (2. *. o.inset) )
   in
   let boxes_overlap (x1, y1, w1, h1) (x2, y2, w2, h2) =
-    <span data-count="900">n</span>ot (x1 +. w1 &lt; x<span data-count="898">2</span> || x2 +. w2 &lt; x<span data-count="1">1</span> || y1 +. h1 &lt; y<span data-count="0">2</span> || y2 +. h2 &lt; y<span data-count="0">1</span>)
+    <span data-count="902">n</span>ot (x1 +. w1 &lt; x<span data-count="899">2</span> || x2 +. w2 &lt; x<span data-count="1">1</span> || y1 +. h1 &lt; y<span data-count="0">2</span> || y2 +. h2 &lt; y<span data-count="0">1</span>)
   in
-  boxes_overlap (camel_bo<span data-count="900">x</span> c) (obstacle_bo<span data-count="900">x</span> o)
+  boxes_overlap (camel_bo<span data-count="902">x</span> c) (obstacle_bo<span data-count="902">x</span> o)
 
 (* Detects collisions with input caml [_c] and obstacle list [_obs]*)
 let detect_collision (_c : caml) (_obs : obstacle list) : bool =
-  <span data-count="211">L</span>ist.exists (detect_overla<span data-count="211">p</span> _c) _obs
+  <span data-count="213">L</span>ist.exists (detect_overla<span data-count="213">p</span> _c) _obs
 
 (* Facilitates movement of obstacles in obstacle list with regard to [~speed]
    and [~dt]*)
 let update_obstacles obstacles ~speed ~dt =
-  <span data-count="211">l</span>et in_frame (obs : obstacle) = <span data-count="900">o</span>bs.x +. Constants.obstacle_w &gt;= 0.0 in
+  <span data-count="213">l</span>et in_frame (obs : obstacle) = <span data-count="902">o</span>bs.x +. Constants.obstacle_w &gt;= 0.0 in
   let moved =
     List.map
       (fun ob -&gt;
-        <span data-count="900">l</span>et new_ob =
+        <span data-count="902">l</span>et new_ob =
           {
             x = ob.x -. (speed *. dt);
             y = ob.y;
@@ -521,34 +521,34 @@ let update_obstacles obstacles ~speed ~dt =
         new_ob)
       obstacles
   in
-  <span data-count="211">L</span>ist.filter in_frame moved
+  <span data-count="213">L</span>ist.filter in_frame moved
 
 (* [update_score] increases the speed as the time goes on and adds to the
    score. *)
 let update_score score speed dt collided =
-  <span data-count="211">l</span>et time_points = int_of_float (speed *. dt) in
-  <span data-count="211">s</span>core + time_points
+  <span data-count="213">l</span>et time_points = int_of_float (speed *. dt) in
+  <span data-count="213">s</span>core + time_points
 
 (* [update state ~jump ~dt] computes the next game state. *)
 let update state ~jump ~dt =
-  <span data-count="211">i</span>f state.game_over then <span data-count="0">s</span>tate
+  <span data-count="213">i</span>f state.game_over then <span data-count="0">s</span>tate
   else
-    <span data-count="211">l</span>et y, vy =
+    <span data-count="213">l</span>et y, vy =
       Physics.update_caml ~y:state.caml.y ~vy:state.caml.vy ~jump ~dt
     in
     let caml = { state.caml with y; vy } in
     let speed = state.speed +. (5.0 *. dt) in
     let collided = detect_collision caml state.obstacles in
-    <span data-count="211">l</span>et score = update_score state.score speed dt collided in
-    <span data-count="211">l</span>et obstacles = update_obstacles state.obstacles ~speed ~dt in
-    <span data-count="211">l</span>et obs_cooldown = state.obs_cooldown -. dt in
+    <span data-count="213">l</span>et score = update_score state.score speed dt collided in
+    <span data-count="213">l</span>et obstacles = update_obstacles state.obstacles ~speed ~dt in
+    <span data-count="213">l</span>et obs_cooldown = state.obs_cooldown -. dt in
     let obstacles, obs_cooldown =
       if obs_cooldown &lt;= 0.0 then
         (* Obstacle generation speed also increases as background speeds up *)
         <span data-count="2">l</span>et obs_speed = get_obstacle_speed state.elapsed_secs in
         <span data-count="2">l</span>et new_ob = generate_random_obstacle 1024.0 0.0 speed dt in
         <span data-count="2">(</span>new_ob :: obstacles, obs_speed)
-      else <span data-count="209">(</span>obstacles, obs_cooldown)
+      else <span data-count="211">(</span>obstacles, obs_cooldown)
     in
     let game_over = collided in
     let elapsed_secs = state.elapsed_secs +. dt in
