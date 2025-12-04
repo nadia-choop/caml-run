@@ -67,8 +67,11 @@ let () =
   (* 3. Initialize game with chosen sprite *)
   let init_state =
     let st = Project3110.Game.init_game () in
-    { st with Project3110.Model.caml =
-      { st.Project3110.Model.caml with sprite_index = selected_sprite } }
+    {
+      st with
+      Project3110.Model.caml =
+        { st.Project3110.Model.caml with sprite_index = selected_sprite };
+    }
   in
 
   let draw state =

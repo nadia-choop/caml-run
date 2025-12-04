@@ -367,23 +367,21 @@ let draw_caml (caml : Model.caml) =
 let draw_caml_with_input ~input (caml : Model.caml) =
   match !renderer with
   | None -> ()
-  | Some r ->
+  | Some r -> (
       let x, y, w, h = compute_draw_coords caml in
       let rect = Sdl.Rect.create ~x ~y ~w ~h in
 
       (* NEW: choose correct texture based on selected sprite and ducking *)
       let tex =
-        if input.Input.duck
-        then get_camel_texture caml.sprite_index true
+        if input.Input.duck then get_camel_texture caml.sprite_index true
         else get_camel_texture caml.sprite_index false
       in
 
-      (match tex with
+      match tex with
       | Some t -> ignore (Sdl.render_copy r t ~dst:rect)
       | None ->
           Sdl.set_render_draw_color r 0 0 0 255 |> ignore;
           Sdl.render_fill_rect r (Some rect) |> ignore)
-
 
 (* Draw a preview of a sprite during selection screen *)
 let draw_sprite_preview ~index ~sprite =
@@ -399,10 +397,13 @@ let draw_sprite_preview ~index ~sprite =
         | Skater -> !tex_skater
         | Super -> !tex_super
       in
-      let x = 200 in
-      let y = 50 + (index * 70) in
-      let w = 64 in
-      let h = 64 in
+
+      (* Center the preview on the screen *)
+      let w = 128 in
+      let h = 128 in
+      let x = ((1024 - w) / 2) - 320 in
+      let y = (300 - h) / 2 in
+
       let rect = Sdl.Rect.create ~x ~y ~w ~h in
       match tex with
       | Some t -> ignore (Sdl.render_copy r t ~dst:rect)
