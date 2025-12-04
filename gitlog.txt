@@ -1,3 +1,55 @@
+* 68807af 2025-12-04 14:07 EST Readjusted the text box locations for the sprite picking| 
+|  highscore.txt | 2 +-
+|  src/sprite.ml | 8 ++++----
+|  2 files changed, 5 insertions(+), 5 deletions(-)
+
+* 74aaa08 2025-12-04 14:03 EST Update README.md| 
+|  README.md | 2 ++
+|  1 file changed, 2 insertions(+)
+
+* 33dba3e 2025-12-04 14:02 EST Update README.md| 
+|  README.md | 1 +
+|  1 file changed, 1 insertion(+)
+
+* 3e9f69b 2025-12-04 13:55 EST Added a persistent high score| 
+|  bin/main.ml         |   5 +-
+|  highscore.txt       |   1 +
+|  src/model.ml        |  36 ++++++++
+|  src/model.mli       |   1 +
+|  src/render.ml       | 232 ++++++++++++++++++++------------------------------
+|  src/render.mli      |   2 +-
+|  test/game_test.ml   |  11 ++-
+|  test/render_test.ml |   2 +-
+|  8 files changed, 142 insertions(+), 148 deletions(-)
+
+* 47e1c18 2025-12-04 12:46 EST Recentered the sprite label| 
+|  src/sprite.ml | 2 +-
+|  1 file changed, 1 insertion(+), 1 deletion(-)
+
+* bb6d610 2025-12-04 00:20 EST Update README.md| 
+|  README.md | 2 +-
+|  1 file changed, 1 insertion(+), 1 deletion(-)
+
+* 6cc4156 2025-12-04 00:19 EST Update README.md| 
+|  README.md | 13 +++++++------
+|  1 file changed, 7 insertions(+), 6 deletions(-)
+
+* e93d9b6 2025-12-04 00:19 EST Update README.md| 
+|  README.md | 2 +-
+|  1 file changed, 1 insertion(+), 1 deletion(-)
+
+* e6b4f34 2025-12-04 00:18 EST Update README.md| 
+|  README.md | 40 ++++++++++++++--------------------------
+|  1 file changed, 14 insertions(+), 26 deletions(-)
+
+* f3c2eda 2025-12-04 00:16 EST Update README.md| 
+|  README.md | 38 +++++++++++++++++++++++++++++++++++++-
+|  1 file changed, 37 insertions(+), 1 deletion(-)
+
+* 8ce92f3 2025-12-04 00:07 EST Added the git log| 
+|  gitlog.txt | 407 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+|  1 file changed, 407 insertions(+)
+
 * 03834fb 2025-12-03 23:48 EST Added tests for the sprite and changed the instructions on the sprite picking.| 
 |  _coverage/index.html         |   21 +-
 |  _coverage/src/game.ml.html   |  141 ++++-
