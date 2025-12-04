@@ -49,13 +49,13 @@ let run ~(renderer : (module RENDERER)) ~(poll : unit -> Input.t) : t =
       if inp.jump then finished := true;
 
       R.clear ();
-      R.draw_text "Choose Your Camel Skin" 340 40;
-      R.draw_text "Use LEFT / RIGHT arrows to scroll" 300 100;
-      R.draw_text "Press SPACE to confirm and start" 300 160;
+      R.draw_text "Choose Your Camel Skin" 340 100;
+      R.draw_text "Use LEFT / RIGHT arrows to scroll" 300 140;
+      R.draw_text "Press SPACE to confirm and start" 300 180;
 
       R.draw_caml_sprite_preview ~sprite:!index;
 
-      R.draw_text sprites.(!index) 435 240;
+      R.draw_text sprites.(!index) 145 200;
 
       R.present ();
 
