@@ -35,6 +35,15 @@ let test_landing_clamp _ =
   assert_bool "y=0 after landing" (float_eq y' 0.0);
   assert_bool "vy=0 after landing" (float_eq vy' 0.0)
 
+(* Jumping while in the air should be ignored (no double jump) *)
+let test_jump_in_air _ =
+  let y = 50.0 in
+  let vy = 0.0 in
+  let dt = 0.016 in
+  let _, vy' = P.update_caml ~y ~vy ~jump:true ~dt in
+  (* Should only have gravity applied, not jump speed *)
+  assert_bool "no jump in air" (vy' < 0.)
+
 let suite =
   "Physics tests"
   >::: [
@@ -42,6 +51,7 @@ let suite =
          "jump_from_ground" >:: test_jump_from_ground;
          "gravity_effect" >:: test_gravity_effect;
          "landing_clamp" >:: test_landing_clamp;
+         "jump_in_air" >:: test_jump_in_air;
        ]
 
 let () = run_test_tt_main suite

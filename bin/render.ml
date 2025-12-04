@@ -3,6 +3,7 @@
    will be added later; for now rectangle and the pure helper
    `compute_draw_coords` are available and tested. *)
 
+open Project3110
 open Tsdl
 open Tsdl_ttf
 open Unix

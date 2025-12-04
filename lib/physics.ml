@@ -15,7 +15,4 @@ let update_caml ~y ~vy ~jump ~dt =
   let vy = vy -. (gravity *. dt) in
   let y = y +. (vy *. dt) in
   if y <= 0.0 then (0.0, 0.0) else (y, vy)
-(* Physics module - physics calculations and simulations *)
 
-let apply_gravity () = ()
-let update_position () = ()

@@ -51,13 +51,13 @@ type game_state = {
 
 (* SCORE KEEPING *)
 (* Name of the file that stores the highest score. *)
-let high_score_file = "highscore.txt"
+let high_score_file = ref "highscore.txt"
 
 (* [load_high_score ()] tries to load the high score from disk. If the file does
    not exist or is corrupted, we safely return 0. *)
 let load_high_score () =
   try
-    let ic = open_in high_score_file in
+    let ic = open_in !high_score_file in
     let n = int_of_string (input_line ic) in
     close_in ic;
     n
@@ -69,7 +69,7 @@ let load_high_score () =
    ignored so the game never crashes due to filesystem issues. *)
 let save_high_score n =
   try
-    let oc = open_out high_score_file in
+    let oc = open_out !high_score_file in
     Printf.fprintf oc "%d\n" n;
     close_out oc
   with _ -> ()

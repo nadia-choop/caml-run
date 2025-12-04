@@ -1,5 +1,6 @@
 (* Game module - main game loop and logic *)
 
+open Project3110
 open Model
 
 let init_game () = Model.initial ()

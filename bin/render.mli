@@ -3,6 +3,8 @@
    return an explicit renderer value. Expose the unit-based API and the draw
    helper that exists in the implementation. *)
 
+open Project3110
+
 (* Initialize the rendering subsystem; creates the window/renderer and attempts
    to load sprites. Uses module-level refs in the current implementation. *)
 val create : unit -> unit

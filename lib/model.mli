@@ -27,6 +27,9 @@ val all_sprites : sprite_variant list
 val initial_speed : float
 (** [initial_speed] is the starting horizontal game speed in pixels/second. *)
 
+val high_score_file : string ref
+(** [high_score_file] is the name of the file used to persist the high score. *)
+
 type obstacle = {
   x : float;
   y : float;

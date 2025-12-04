@@ -1,5 +1,8 @@
 (* Game interface *)
 
+open Project3110
+open Input
+
 (* Create the initial game state. Returns a fresh [Model.game_state] with the
    dino, obstacles, and initial score. *)
 val init_game : unit -> Model.game_state

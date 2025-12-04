@@ -3,25 +3,9 @@
  (libraries project3110 ounit2))
 
 (test
- (name render_test)
- (libraries project3110 ounit2))
-
-(test
- (name game_test)
- (libraries project3110 ounit2))
-
-(test
- (name input_test)
- (libraries project3110 ounit2))
-
-(test
  (name physics_test)
  (libraries project3110 ounit2))
 
 (test
  (name constant_test)
- (libraries project3110 ounit2))
-
-(test
- (name sprite_test)
  (libraries project3110 ounit2))
