@@ -1,0 +1,407 @@
+* 03834fb 2025-12-03 23:48 EST Added tests for the sprite and changed the instructions on the sprite picking.| 
+|  _coverage/index.html         |   21 +-
+|  _coverage/src/game.ml.html   |  141 ++++-
+|  _coverage/src/model.ml.html  |  168 ++++--
+|  _coverage/src/render.ml.html | 1160 +++++++++++++++++++++++++---------------
+|  _coverage/src/sprite.ml.html |  238 +++++++++
+|  bin/main.ml                  |    7 +-
+|  src/render.ml                |   19 +-
+|  src/sprite.ml                |   28 +-
+|  test/dune                    |    4 +
+|  test/sprite_test.ml          |   35 ++
+|  10 files changed, 1301 insertions(+), 520 deletions(-)
+
+* 899b14f 2025-12-03 23:33 EST The game now runs with the chosen sprite.| 
+|  bin/main.ml         | 44 +++++++++++++++-------------------
+|  src/constants.mli   |  8 +++----
+|  src/dune            |  2 +-
+|  src/game.ml         | 30 ++++++++++-------------
+|  src/game.mli        |  5 ++--
+|  src/input.mli       |  2 +-
+|  src/model.ml        | 17 +++++++++----
+|  src/model.mli       | 58 ++++++++++++++++++++++----------------------
+|  src/render.ml       | 66 ++++++++++++++++++++++++++-------------------------
+|  src/render.mli      |  7 ++----
+|  src/sprite.ml       | 34 ++++++++++----------------
+|  src/sprite.mli      |  5 +---
+|  test/game_test.ml   |  9 +++----
+|  test/render_test.ml | 31 +++++++-----------------
+|  14 files changed, 143 insertions(+), 175 deletions(-)
+
+* 8ba88dc 2025-12-03 23:14 EST Added the ability to choose a camel skin.| 
+|  assets/images/hacker_camel_ducking.png    | Bin 0 -> 1670290 bytes
+|  assets/images/neon_camel_ducking.png      | Bin 0 -> 2381284 bytes
+|  assets/images/santa_camel_ducking.png     | Bin 0 -> 1480836 bytes
+|  assets/images/skater_camel_ducking.png    | Bin 0 -> 1514229 bytes
+|  assets/images/superhero_camel_ducking.png | Bin 0 -> 1579760 bytes
+|  bin/main.ml                               |  91 ++++++++++++++++++----------
+|  src/dune                                  |   2 +-
+|  src/game.ml                               |  53 +++++++++++++---
+|  src/game.mli                              |   5 ++
+|  src/model.ml                              |  21 ++++++-
+|  src/model.mli                             |  28 ++++++---
+|  src/render.ml                             |  86 ++++++++++++++++++++++++++
+|  src/render.mli                            |   9 +++
+|  src/sprite.ml                             |  62 +++++++++++++++++++
+|  src/sprite.mli                            |  13 ++++
+|  test/game_test.ml                         |  23 ++++---
+|  test/render_test.ml                       |  31 +++++++---
+|  17 files changed, 355 insertions(+), 69 deletions(-)
+
+* 187c069 2025-12-03 22:09 EST Added the png for the different camel sprites.| 
+|  _coverage/src/model.ml.html       |  34 +++++++++++++++++-----------------
+|  _coverage/src/physics.ml.html     |   4 ++--
+|  assets/images/hacker_camel.png    | Bin 0 -> 1576163 bytes
+|  assets/images/neon_camel.png      | Bin 0 -> 1542864 bytes
+|  assets/images/santa_camel.png     | Bin 0 -> 1582103 bytes
+|  assets/images/skater_camel.png    | Bin 0 -> 1579646 bytes
+|  assets/images/superhero_camel.png | Bin 0 -> 1603213 bytes
+|  bin/main.ml                       |   4 ++--
+|  src/dune                          |   2 +-
+|  src/render.ml                     |   1 +
+|  10 files changed, 23 insertions(+), 22 deletions(-)
+
+* 1685b7e 2025-12-03 18:56 EST Adds comments to the model tests.| 
+|  _coverage/src/model.ml.html   | 34 +++++++++++++++++-----------------
+|  _coverage/src/physics.ml.html |  4 ++--
+|  test/model_test.ml            |  5 +++++
+|  3 files changed, 24 insertions(+), 19 deletions(-)
+
+* 57abbc8 2025-12-03 18:47 EST Added test files for all of the files in src.| 
+|  .vscode/settings.json                       |   3 +
+|  _coverage/index.html                        |  17 ++-
+|  _coverage/src/input.ml.html                 | 168 +++++++++++++++++++++++
+|  _coverage/src/model.ml.html                 | 186 ++++++++++++++++----------
+|  _coverage/src/physics.ml.html               |   4 +-
+|  src/input.mli                               |   3 +
+|  test/dune                                   |  14 +-
+|  test/input_test.ml                          |  55 ++++++++
+|  test/{test_project3110.ml => model_test.ml} |   0
+|  test/physics_test.ml                        |  47 +++++++
+|  10 files changed, 419 insertions(+), 78 deletions(-)
+
+* 3d01baf 2025-12-03 18:17 EST Added as much coverage over the render file as I could.| 
+|  _coverage/index.html         |   8 +--
+|  _coverage/src/render.ml.html | 104 +++++++++++++++---------------------
+|  test/render_test.ml          | 118 ++++++++++++++++++++++++++++-------------
+|  3 files changed, 129 insertions(+), 101 deletions(-)
+
+* b30350f 2025-12-03 16:46 EST Added obstacle generation at game start so obstacles take less time to appear.| 
+|  src/model.ml | 37 ++++++++++++++++++++++++++-----------
+|  1 file changed, 26 insertions(+), 11 deletions(-)
+
+* f9add1c 2025-12-03 16:34 EST Changed the name of the test file for constant test| 
+|  test/{test_constants.ml => constant_test.ml} | 0
+|  1 file changed, 0 insertions(+), 0 deletions(-)
+
+* 891e139 2025-12-03 16:32 EST Updated game_tests so that it reaches 100% bisect coverage.| 
+|  _coverage/index.html          |  12 ++--
+|  _coverage/src/game.ml.html    |  41 ++++++------
+|  _coverage/src/model.ml.html   | 141 ++++++++++++++++++++++------------------
+|  _coverage/src/physics.ml.html |   4 +-
+|  test/game_test.ml             |  30 +++++++--
+|  5 files changed, 128 insertions(+), 100 deletions(-)
+
+*   7f6e608 2025-12-03 16:16 EST Merge branch 'main' of github.coecis.cornell.edu:avd42/3110project
+|\  
+| * 81206ff 2025-12-03 15:49 EST Added variable inset dependent on obstacle size to fix issue with failing bird collision| | 
+| |  src/model.ml        | 30 +++++++++++++++++-------------
+| |  src/model.mli       |  6 +++++-
+| |  test/game_test.ml   | 14 +++++++-------
+| |  test/render_test.ml | 12 +++++++++---
+| |  4 files changed, 38 insertions(+), 24 deletions(-)
+
+* | 9bffb43 2025-12-03 16:11 EST Added a test file for the constants
+|/  |   
+|    _coverage/index.html            |   21 +-
+|    _coverage/src/constants.ml.html |   47 ++
+|    _coverage/src/game.ml.html      |    2 +-
+|    _coverage/src/model.ml.html     |  465 +++++++++---
+|    _coverage/src/physics.ml.html   |    4 +-
+|    _coverage/src/render.ml.html    | 1340 ++++++++++++++++++++++++++++++-----
+|    src/render.ml                   |  328 ++++-----
+|    test/game_test.ml               |    9 +-
+|    test/test_constants.ml          |   11 +
+|    9 files changed, 1784 insertions(+), 443 deletions(-)
+
+* 5ab34c2 2025-12-03 15:19 EST Fixed obstacle speed generation to match increasing speed of background.| 
+|  src/model.ml      | 20 ++++++++++++++++++--
+|  src/model.mli     |  4 +++-
+|  test/game_test.ml |  4 ++++
+|  3 files changed, 25 insertions(+), 3 deletions(-)
+
+*   c794570 2025-12-02 19:21 EST edited comments
+|\  
+| * 5d12ba0 2025-12-02 19:19 EST Moved vulture up slightly so ducking camel doesn't hit the vulture| | 
+| |  bin/main.ml   | 5 ++---
+| |  src/model.ml  | 2 +-
+| |  src/render.ml | 2 +-
+| |  3 files changed, 4 insertions(+), 5 deletions(-)
+
+* | bdf0fac 2025-12-02 19:20 EST editing comments
+|/  |   
+|    src/constants.mli | 11 ++++++++++-
+|    1 file changed, 10 insertions(+), 1 deletion(-)
+
+* c6682b8 2025-12-02 19:13 EST Ensured score in top left remains until game is reset| 
+|  bin/main.ml    |  3 ++-
+|  src/render.ml  | 14 +++++++++-----
+|  src/render.mli |  2 +-
+|  3 files changed, 12 insertions(+), 7 deletions(-)
+
+* 36e4038 2025-12-02 19:09 EST Finished game functionality, added vultures for air obstacles, added start and end game screens, and added reset game.| 
+|  bin/main.ml    |  91 +++++++++++++++++++++--------
+|  src/model.ml   |  42 +++++++-------
+|  src/render.ml  | 170 ++++++++++++++++++++++++++++++++++++++++++++++++++++---
+|  src/render.mli |   8 +++
+|  4 files changed, 259 insertions(+), 52 deletions(-)
+
+* edc3e27 2025-12-02 18:11 EST Fixed cactus 2 rendering we a new sprite| 
+|  assets/images/cactus_2.png   | Bin 1471405 -> 1418229 bytes
+|  assets/images/pressspace.png | Bin 0 -> 1467961 bytes
+|  assets/images/startgame.png  | Bin 0 -> 1688933 bytes
+|  3 files changed, 0 insertions(+), 0 deletions(-)
+
+* df6a5f1 2025-12-02 18:01 EST Add multiple cactus types with random assignment| 
+|  src/model.ml      | 28 ++++++++++++++++++++--------
+|  src/model.mli     |  1 +
+|  src/render.ml     | 47 ++++++++++++++++++++++++++++++++++++++++++++---
+|  test/game_test.ml |  6 +++---
+|  4 files changed, 68 insertions(+), 14 deletions(-)
+
+* 6dab5d8 2025-12-02 06:41 EST Added inset for obstacle and camel collision| 
+|  src/model.ml | 19 +++++++++++++++----
+|  1 file changed, 15 insertions(+), 4 deletions(-)
+
+* a1def96 2025-12-02 06:25 EST Added testing for obstacle functionality| 
+|  test/game_test.ml | 78 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+|  1 file changed, 78 insertions(+)
+
+* ebc4d40 2025-12-02 06:25 EST Added rendering functionality for obstacles, drawing banners, and game over banner| 
+|  src/render.ml  | 277 ++++++++++++++++++++++++++++++++++---------------------
+|  src/render.mli |  16 ++++
+|  2 files changed, 189 insertions(+), 104 deletions(-)
+
+* 0ae1162 2025-12-02 06:25 EST Integrated obstacle functionality into main.ml| 
+|  bin/main.ml | 20 ++++++++++++++------
+|  1 file changed, 14 insertions(+), 6 deletions(-)
+
+* d8f3108 2025-12-02 06:24 EST Added obstacle functionality; odified game_state to include obstacle cooldown time and game over flag| 
+|  src/model.ml  | 77 +++++++++++++++++++++++++++++++++++++++++++++------------
+|  src/model.mli |  7 ++++--
+|  2 files changed, 66 insertions(+), 18 deletions(-)
+
+* e316c2b 2025-12-02 06:22 EST Added constants.ml and constants.mli files for common constants| 
+|  src/constants.ml  | 4 ++++
+|  src/constants.mli | 4 ++++
+|  2 files changed, 8 insertions(+)
+
+* ca12580 2025-12-02 06:21 EST Add constants module to library dune file| 
+|  src/dune | 2 +-
+|  1 file changed, 1 insertion(+), 1 deletion(-)
+
+* c9c5f8a 2025-11-23 00:59 EST Added bisect testing and turned coverage off for respective SDL functions.| 
+|  _coverage/coverage.css        | 500 ++++++++++++++++++++++++
+|  _coverage/coverage.js         | 164 ++++++++
+|  _coverage/highlight.pack.js   |   2 +
+|  _coverage/index.html          |  53 +++
+|  _coverage/src/game.ml.html    | 150 ++++++++
+|  _coverage/src/model.ml.html   | 246 ++++++++++++
+|  _coverage/src/physics.ml.html |  97 +++++
+|  _coverage/src/render.ml.html  | 824 ++++++++++++++++++++++++++++++++++++++++
+|  dune                          |   5 +-
+|  src/dune                      |   4 +-
+|  src/render.ml                 |  11 +
+|  test/render_test.ml           |  55 ++-
+|  12 files changed, 2101 insertions(+), 10 deletions(-)
+
+* 32142fe 2025-11-22 23:16 EST Connected the background speed to the score and added test cases.| 
+|  bin/main.ml              |  2 ++
+|  src/model.ml             | 11 +++--------
+|  src/render.ml            | 40 ++++++++++++++++++++++------------------
+|  src/render.mli           |  3 +++
+|  test/test_project3110.ml |  3 ++-
+|  5 files changed, 32 insertions(+), 27 deletions(-)
+
+* 3bb8c4f 2025-11-22 15:01 EST Added the score to the upper left hand side of the screen so that it constantly updates.| 
+|  assets/fonts/Roboto.ttf | Bin 0 -> 468308 bytes
+|  bin/main.ml             |   5 ++++-
+|  gallery.yaml            |   3 +++
+|  src/model.ml            |  14 ++++++--------
+|  src/render.ml           |  45 ++++++++++++++++++++++++++++++++++++++++++++-
+|  src/render.mli          |   3 +++
+|  6 files changed, 60 insertions(+), 10 deletions(-)
+
+* 28fc4a7 2025-11-22 14:01 EST Added the score increase functionality and tests| 
+|  src/model.ml             | 17 +++++++++++++----
+|  test/test_project3110.ml |  9 +++++++++
+|  2 files changed, 22 insertions(+), 4 deletions(-)
+
+* ddff80b 2025-11-22 13:52 EST Added speed implementation in preperation for score.| 
+|  bin/main.ml              |  2 +-
+|  src/game.ml              |  2 +-
+|  src/game.mli             | 15 +++++++------
+|  src/model.ml             | 47 ++++++++++++++++++++++++++++++++--------
+|  src/model.mli            | 54 +++++++++++++++++++++++++++++++++++-----------
+|  src/physics.ml           | 19 ++++++----------
+|  src/physics.mli          |  6 +++---
+|  src/render.ml            | 22 +++++++++----------
+|  src/render.mli           | 14 ++++++------
+|  test/game_test.ml        |  2 +-
+|  test/test_project3110.ml | 32 ++++++++++++++++-----------
+|  11 files changed, 138 insertions(+), 77 deletions(-)
+
+* 37a9851 2025-11-19 14:50 EST Update INSTALL.md to include mac instructions| 
+|  INSTALL.md | 3 +++
+|  1 file changed, 3 insertions(+)
+
+* 57e61ea 2025-11-18 22:59 EST Removed the mentions of background2 that were causing errors| 
+|  src/dune      |   2 +-
+|  src/render.ml | 159 ++++++++++++++++++++++++++++++--------------------------
+|  2 files changed, 86 insertions(+), 75 deletions(-)
+
+* 3cc9439 2025-11-18 22:30 EST Added the MS2 demo video and opam to the gitignore file| 
+|  .gitignore   | 1 +
+|  gallery.yaml | 4 ++--
+|  2 files changed, 3 insertions(+), 2 deletions(-)
+
+* d17bec5 2025-11-18 12:17 EST Add RepoURL.txt| 
+|  RepoURL.txt | 1 +
+|  1 file changed, 1 insertion(+)
+
+* 0b841cc 2025-11-18 12:15 EST Update Gallery.yaml| 
+|  gallery.yaml | 44 +++++++++++++++++++++++++-------------------
+|  1 file changed, 25 insertions(+), 19 deletions(-)
+
+* 2ee6349 2025-11-16 15:26 EST Added scrolling fucntionality to the background as well as ducking functionality| 
+|  assets/images/background.png  | Bin 621891 -> 0 bytes
+|  assets/images/background1.png | Bin 0 -> 142783 bytes
+|  assets/images/camel1.png      | Bin 0 -> 1177365 bytes
+|  assets/images/camel2.png      | Bin 0 -> 1264949 bytes
+|  bin/main.ml                   |  30 +++++++++-
+|  src/input.ml                  |  30 +++++++---
+|  src/input.mli                 |   1 +
+|  src/render.ml                 | 125 ++++++++++++++++++++++++++++++++++++----
+|  src/render.mli                |   9 +++
+|  test/game_test.ml             |  10 ++--
+|  10 files changed, 179 insertions(+), 26 deletions(-)
+
+* b506cc2 2025-11-16 14:49 EST Added game over and reset images| 
+|  assets/images/game_over.png | Bin 0 -> 1417132 bytes
+|  assets/images/reset.png     | Bin 0 -> 2016234 bytes
+|  2 files changed, 0 insertions(+), 0 deletions(-)
+
+*   e04af11 2025-11-16 14:37 EST Merge branch 'main' of github.coecis.cornell.edu:avd42/3110project
+|\  
+| * c3100fa 2025-11-16 14:24 EST Update .mli files| | 
+| |  INSTALL.md           |  84 +++++++++++++++++++++++++++++++
+| |  bin/dune             |   3 ++
+| |  bin/main.ml          |  33 ++++--------
+| |  src/dune             |   5 --
+| |  src/game.ml          |  38 +++++++++++++-
+| |  src/game.mli         |  29 +++++++++++
+| |  src/game.mli.temp    |   7 ---
+| |  src/input.mli        |  15 ++++++
+| |  src/input.mli.temp   |  13 -----
+| |  src/model.mli        |  32 ++++++++++++
+| |  src/model.mli.temp   |  32 ------------
+| |  src/physics.mli      |  14 ++++++
+| |  src/physics.mli.temp |  10 ----
+| |  src/render.ml        | 127 +++++++++++++++++++++++++----------------------
+| |  src/render.mli       |  32 ++++++++++++
+| |  src/render.mli.temp  |  18 -------
+| |  test/dune            |   8 +++
+| |  test/game_test.ml    |  33 ++++++++++++
+| |  test/render_dune     |   3 --
+| |  19 files changed, 366 insertions(+), 170 deletions(-)
+
+* | 714d749 2025-11-16 14:20 EST Added all finished sprites and assets for game functionality| | 
+| |  assets/images/cactus_1.png      | Bin 0 -> 1472670 bytes
+| |  assets/images/cactus_2.png      | Bin 0 -> 1471405 bytes
+| |  assets/images/cactus_3.png      | Bin 0 -> 1376924 bytes
+| |  assets/images/camel_ducking.png | Bin 0 -> 1419173 bytes
+| |  assets/images/vulture.png       | Bin 0 -> 461782 bytes
+| |  5 files changed, 0 insertions(+), 0 deletions(-)
+
+* | 8e9d506 2025-11-16 13:51 EST updated camel and background images
+|\| 
+| * b6afdfa 2025-11-16 13:39 EST Add Camel Sprite| | 
+| |  {src => bin}/main.ml |  0
+| |  src/render.ml        | 21 ++++++++++++++++++---
+| |  2 files changed, 18 insertions(+), 3 deletions(-)
+
+| * 3872579 2025-11-16 13:34 EST Add Image and Jump  Functionality| | 
+| |  .gitignore               |   6 ++++
+| |  INSTALL.md               |   0
+| |  RepoURL.txt              |   0
+| |  assets/images/camel.png  | Bin 0 -> 762553 bytes
+| |  gallery.yaml             |  32 +++++++++++++++++++++
+| |  src/dune                 |   4 +--
+| |  src/input.ml             |  28 ++++++++++++++++--
+| |  src/main.ml              |  34 +++++++++++++++++++++-
+| |  src/model.ml             |  21 +++++++++-----
+| |  src/physics.ml           |  20 +++++++++++++
+| |  src/render.ml            |  66 +++++++++++++++++++++++++++++++++++++++++--
+| |  test/render_dune         |   3 ++
+| |  test/render_test.ml      |  15 ++++++++++
+| |  test/test_project3110.ml |  39 +++++++++++++++++++++++--
+| |  14 files changed, 250 insertions(+), 18 deletions(-)
+
+* | 38fb31b 2025-11-16 13:47 EST Added camel pixel image to assets| | 
+| |  assets/camel.png | Bin 0 -> 1539106 bytes
+| |  1 file changed, 0 insertions(+), 0 deletions(-)
+
+* | a8baa7a 2025-11-16 13:46 EST Added dessert background to assets
+|/  |   
+|    assets/background.png | Bin 0 -> 621891 bytes
+|    1 file changed, 0 insertions(+), 0 deletions(-)
+
+* fc6cb0a 2025-11-15 10:35 EST Set up Dune build system with SDL2 and module structure| 
+|  .gitignore               | 24 ++++++++++++++++++++++++
+|  .ocamlformat             |  6 ++++++
+|  dune                     |  1 +
+|  dune-project             | 20 ++++++++++++++++++++
+|  project3110.opam         | 34 ++++++++++++++++++++++++++++++++++
+|  src/dune                 | 10 ++++++++++
+|  src/game.ml              |  4 ++++
+|  src/game.mli.temp        |  7 +++++++
+|  src/input.ml             |  5 +++++
+|  src/input.mli.temp       | 13 +++++++++++++
+|  src/main.ml              | 17 +++++++++++++++++
+|  src/model.ml             | 32 ++++++++++++++++++++++++++++++++
+|  src/model.mli.temp       | 32 ++++++++++++++++++++++++++++++++
+|  src/physics.ml           |  5 +++++
+|  src/physics.mli.temp     | 10 ++++++++++
+|  src/render.ml            |  5 +++++
+|  src/render.mli.temp      | 18 ++++++++++++++++++
+|  test/dune                |  3 +++
+|  test/test_project3110.ml |  7 +++++++
+|  19 files changed, 253 insertions(+)
+
+* cff0f08 2025-10-28 21:49 EDT Update README.md| 
+|  README.md | 1 +
+|  1 file changed, 1 insertion(+)
+
+* bfa8b44 2025-10-28 21:48 EDT Update README.md| 
+|  README.md | 1 +
+|  1 file changed, 1 insertion(+)
+
+* 9868633 2025-10-28 21:48 EDT Update README.md| 
+|  README.md | 1 +
+|  1 file changed, 1 insertion(+)
+
+* c142e29 2025-10-28 21:47 EDT Update README.md| 
+|  README.md | 3 ---
+|  1 file changed, 3 deletions(-)
+
+* 297282e 2025-10-28 21:46 EDT Update README.md| 
+|  README.md | 4 ++++
+|  1 file changed, 4 insertions(+)
+
+* 7aee332 2025-10-28 21:41 EDT Update README.md with Arya| 
+|  README.md | 4 +++-
+|  1 file changed, 3 insertions(+), 1 deletion(-)
+
+* 6ef4282 2025-10-28 21:40 EDT Initial commit  
+   README.md | 1 +
+   1 file changed, 1 insertion(+)
