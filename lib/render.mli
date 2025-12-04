@@ -19,7 +19,7 @@ val set_bg_speed : float -> unit
 val draw_caml : Model.caml -> unit
 
 (* Draw the score in the top left corner of the window. *)
-val draw_score : int -> unit
+val draw_score : int -> int -> unit
 
 (* Draw a centered banner showing [text] on the first line and the [num] below
    it. *)
@@ -69,3 +69,9 @@ val sprite_h : int
    window the ground line is). This helps align the caml to the background
    artwork. *)
 val set_bg_ground_offset : int -> unit
+
+val draw_sprite_preview : index:int -> sprite:Model.sprite_variant -> unit
+(** Draw the camel in sprite select mode, which only shows the chosen one. *)
+
+val draw_text : string -> int -> int -> unit
+(** Draw the text to say use up/down to choose camel. *)

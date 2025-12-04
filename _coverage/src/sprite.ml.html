@@ -215,13 +215,13 @@ let run ~(renderer : (module RENDERER)) ~(poll : unit -&gt; Input.t) : t =
       <span data-count="1">i</span>f inp.jump then <span data-count="1">f</span>inished := true;
 
       <span data-count="1">R</span>.clear ();
-      <span data-count="1">R</span>.draw_text "Choose Your Camel Skin" 340 40;
-      <span data-count="1">R</span>.draw_text "Use LEFT / RIGHT arrows to scroll" 300 100;
-      <span data-count="1">R</span>.draw_text "Press SPACE to confirm" 360 140;
+      <span data-count="1">R</span>.draw_text "Choose Your Camel Skin" 340 100;
+      <span data-count="1">R</span>.draw_text "Use LEFT / RIGHT arrows to scroll" 300 140;
+      <span data-count="1">R</span>.draw_text "Press SPACE to confirm and start" 300 180;
 
       <span data-count="1">R</span>.draw_caml_sprite_preview ~sprite:!index;
 
-      R.draw_text sprites.(!index) 450 240;
+      R.draw_text sprites.(!index) 145 200;
 
       <span data-count="1">R</span>.present ();
 
