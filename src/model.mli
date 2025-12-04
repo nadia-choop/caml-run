@@ -2,19 +2,32 @@
 
 (* Types for game objects *)
 
-(* [caml] is the character that the player controls that has a horizontal
+(** [caml] is the character that the player controls that has a horizontal
    position [x], vertical position [y], and vertical velocity [vy]. *)
 type caml = {
   x : float;
   y : float;
   vy : float; (* vertical velocity *)
   inset : float;
+  sprite_index : int;
 }
 
-(* [initial_speed] is the starting horizontal game speed in pixels/second. *)
+(** [sprite_variant] to choose which camel skin to use. *)
+type sprite_variant =
+  | Og
+  | Hacker
+  | Neon
+  | Santa
+  | Skater
+  | Super
+
+(** List of all sprite variants in fixed order. *)
+val all_sprites : sprite_variant list
+
+(** [initial_speed] is the starting horizontal game speed in pixels/second. *)
 val initial_speed : float
 
-(* [obstacle] is a single ostacle that the caml needs to avoid, where [x] is the
+(** [obstacle] is a single ostacle that the caml needs to avoid, where [x] is the
    horizontal position, [y] is the vertical position, [variant] is the type of
    obstacle, and [inset] is for frame overlap allowance in obstacle
    detection. *)
@@ -25,7 +38,7 @@ type obstacle = {
   inset : float;
 }
 
-(* [game_state] is the game state at a specific frame, with information about
+(** [game_state] is the game state at a specific frame, with information about
    the player character [caml], currently active obstacles [obstacles], current
    score [score], current game speed [speed], time left until next obstacle
    appears [obs_cooldown], whether the game is over or not [game_over], and the
@@ -38,9 +51,10 @@ type game_state = {
   obs_cooldown : float;
   game_over : bool;
   elapsed_secs : float;
+  sprite_index : int;
 }
 
-(* [initial ()] creates and return the initial game state.
+(** [initial ()] creates and return the initial game state.
 
    Returns: A state where the camel is at the starting position, no obstacles, a
    score of 0, and a game speed that is the initial speed.
@@ -50,7 +64,7 @@ type game_state = {
    Raises: nothing. *)
 val initial : unit -> game_state
 
-(* [update gs ~jump ~dt] updates the game state [gs] by [dt] seconds of time.
+(** [update gs ~jump ~dt] updates the game state [gs] by [dt] seconds of time.
 
    Returns: The next game state that include the position and velocity of the
    caml according to the gracity and [jump], the updated obstacles according to
@@ -61,7 +75,7 @@ val initial : unit -> game_state
    Raises: nothing. *)
 val update : game_state -> jump:bool -> dt:float -> game_state
 
-(* [is_game_over gs] is whether the game state [gs] has ended or not.
+(** [is_game_over gs] is whether the game state [gs] has ended or not.
 
    Returns: [true] if the supplied model indicates the player has lost or
    [false] otherwise.

@@ -28,6 +28,21 @@ let bg_speed : float ref = ref 80.0 (* pixels per second *)
 let bg_last_time : float ref = ref 0.0
 let font : Ttf.font option ref = ref None
 
+(* Custom camel sprites *)
+(* Custom camel sprites + ducking versions *)
+let tex_default       : Sdl.texture option ref = ref None
+let tex_default_duck  : Sdl.texture option ref = ref None
+let tex_hacker        : Sdl.texture option ref = ref None
+let tex_hacker_duck   : Sdl.texture option ref = ref None
+let tex_neon          : Sdl.texture option ref = ref None
+let tex_neon_duck     : Sdl.texture option ref = ref None
+let tex_santa         : Sdl.texture option ref = ref None
+let tex_santa_duck    : Sdl.texture option ref = ref None
+let tex_skater        : Sdl.texture option ref = ref None
+let tex_skater_duck   : Sdl.texture option ref = ref None
+let tex_super         : Sdl.texture option ref = ref None
+let tex_super_duck    : Sdl.texture option ref = ref None
+
 let bg_ground_offset : int ref =
   ref 0 (* pixels above bottom where ground sits; 0==bottom *)
 
@@ -43,6 +58,51 @@ let obs_h = 64
 
 (** [set_bg_speed] allows the game to change the background speed. *)
 let set_bg_speed v = bg_speed := v
+
+(* Helper function to load textures gracefully. *)
+let load_opt r path ref_tex =
+  match Tsdl_image.Image.load_texture r path with
+  | Ok t -> ref_tex := Some t
+  | Error (`Msg e) ->
+      prerr_endline ("warning: failed to load " ^ path ^ ": " ^ e);
+      ref_tex := None
+
+(* Load all the camel skins. *)
+let load_all_camels r =
+  load_opt r "assets/images/camel.png" tex_default;
+  load_opt r "assets/images/camel_ducking.png" tex_default_duck;
+
+  load_opt r "assets/images/hacker_camel.png" tex_hacker;
+  load_opt r "assets/images/hacker_camel_ducking.png" tex_hacker_duck;
+
+  load_opt r "assets/images/neon_camel.png" tex_neon;
+  load_opt r "assets/images/neon_camel_ducking.png" tex_neon_duck;
+
+  load_opt r "assets/images/santa_camel.png" tex_santa;
+  load_opt r "assets/images/santa_camel_ducking.png" tex_santa_duck;
+
+  load_opt r "assets/images/skater_camel.png" tex_skater;
+  load_opt r "assets/images/skater_camel_ducking.png" tex_skater_duck;
+
+  load_opt r "assets/images/superhero_camel.png" tex_super;
+  load_opt r "assets/images/superhero_camel_ducking.png" tex_super_duck
+
+(* Pick the sprite using the variant and whether its ducking. *)
+let get_camel_texture sprite duck =
+  match sprite, duck with
+  | 0, false -> !tex_default
+  | 0, true  -> !tex_default_duck
+  | 1, false -> !tex_hacker
+  | 1, true  -> !tex_hacker_duck
+  | 2, false -> !tex_neon
+  | 2, true  -> !tex_neon_duck
+  | 3, false -> !tex_santa
+  | 3, true  -> !tex_santa_duck
+  | 4, false -> !tex_skater
+  | 4, true  -> !tex_skater_duck
+  | 5, false -> !tex_super
+  | 5, true  -> !tex_super_duck
+  | _ -> !tex_default
 
 let create () =
   match Sdl.init Sdl.Init.video with
@@ -63,6 +123,7 @@ let create () =
               (* Initialize SDL_image for PNG support and try loading
                  textures *)
               ignore (Tsdl_image.Image.init Tsdl_image.Image.Init.png);
+              load_all_camels r;
               (* Load sprite texture (fallback to rectangle if it fails). *)
               begin
                 match
@@ -321,6 +382,31 @@ let draw_caml_with_input ~input (caml : Model.caml) =
             let _ = Sdl.set_render_draw_color r 0 0 0 255 in
             ignore (Sdl.render_fill_rect r (Some rect))
       end
+
+(* Draw a preview of a sprite during selection screen *)
+let draw_sprite_preview ~index ~sprite =
+  match !renderer with
+  | None -> ()
+  | Some r ->
+      let tex =
+        match sprite with
+        | Model.Og -> !tex_default
+        | Hacker -> !tex_hacker
+        | Neon -> !tex_neon
+        | Santa -> !tex_santa
+        | Skater -> !tex_skater
+        | Super -> !tex_super
+      in
+      let x = 200 in
+      let y = 50 + (index * 70) in
+      let w = 64 in
+      let h = 64 in
+      let rect = Sdl.Rect.create ~x ~y ~w ~h in
+      match tex with
+      | Some t -> ignore (Sdl.render_copy r t ~dst:rect)
+      | None ->
+          Sdl.set_render_draw_color r 0 0 0 255 |> ignore;
+          Sdl.render_fill_rect r (Some rect) |> ignore
 
 let draw_obstacle (obs : Model.obstacle) =
   match !renderer with

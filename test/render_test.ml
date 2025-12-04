@@ -4,7 +4,9 @@ module M = Project3110.Model
 
 (* Coordinate tests. *)
 let test_coords_ground _ =
-  let c = M.{ x = 100.0; y = 0.0; vy = 0.0; inset = 0.0 } in
+  let c = 
+    { M.x = 100.0; y = 0.0; vy = 0.0; inset = 0.0; sprite_index = 0 } 
+  in
   let x, y, w, h = R.compute_draw_coords c in
   assert_equal 100 x;
   assert_equal R.sprite_w w;
@@ -13,7 +15,9 @@ let test_coords_ground _ =
   assert_equal expected_y y
 
 let test_coords_air _ =
-  let c = M.{ x = 50.0; y = 30.0; vy = 0.0; inset = 0.0 } in
+  let c = 
+    { M.x = 50.0; y = 30.0; vy = 0.0; inset = 0.0; sprite_index = 0 }
+  in
   let x, y, _, _ = R.compute_draw_coords c in
   assert_equal 50 x;
   let expected_y = 300 - 40 - 30 - R.sprite_h in
@@ -21,7 +25,9 @@ let test_coords_air _ =
 
 let test_coords_with_offset _ =
   R.set_bg_ground_offset 20;
-  let c = M.{ x = 10.0; y = 20.0; vy = 0.0; inset = 0.0 } in
+  let c = 
+    { M.x = 10.0; y = 20.0; vy = 0.0; inset = 0.0; sprite_index = 0 }
+  in
   let x, y, _, _ = R.compute_draw_coords c in
   assert_equal 10 x;
   let expected_y = 300 - 40 + 20 - 20 - R.sprite_h in
@@ -29,7 +35,9 @@ let test_coords_with_offset _ =
 
 (* Obstacle coordinate helper test. *)
 let test_coords_obs _ =
-  let o = M.{ x = 80.0; y = 10.0; variant = 0; inset = 0.0 } in
+  let o = 
+    { M.x = 80.0; y = 10.0; variant = 0; inset = 0.0 } 
+  in
   let x, y, w, h = R.compute_draw_coords_obs o in
   assert_equal 80 x;
   assert_equal w R.sprite_w;
@@ -37,24 +45,31 @@ let test_coords_obs _ =
 
 (* Draw functions with no renderer. *)
 let test_draw_caml_no_renderer _ =
-  let c = M.{ x = 0.0; y = 0.0; vy = 0.0; inset = 0.0 } in
+  let c = 
+    { M.x = 0.0; y = 0.0; vy = 0.0; inset = 0.0; sprite_index = 0 }
+  in
   R.draw_caml c;
   assert_bool "draw_caml returned safely" true
 
 let test_draw_caml_duck _ =
-  let c = M.{ x = 0.0; y = 0.0; vy = 0.0; inset = 0.0 } in
+  let c = 
+    { M.x = 0.0; y = 0.0; vy = 0.0; inset = 0.0; sprite_index = 0 }
+  in
   let input = Project3110.Input.{ quit = false; jump = false; duck = true } in
   R.draw_caml_with_input ~input c;
   assert_bool "duck path executed" true
 
 let test_draw_caml_normal _ =
-  let c = M.{ x = 0.0; y = 0.0; vy = 0.0; inset = 0.0 } in
+  let c = 
+    { M.x = 0.0; y = 0.0; vy = 0.0; inset = 0.0; sprite_index = 0 }
+  in
   let input = Project3110.Input.{ quit = false; jump = false; duck = false } in
   R.draw_caml_with_input ~input c;
   assert_bool "normal path executed" true
 
 (* Making obstacles with different variants. *)
-let make_obs var = M.{ x = 0.0; y = 0.0; variant = var; inset = 0.0 }
+let make_obs var = 
+  { M.x = 0.0; y = 0.0; variant = var; inset = 0.0 }
 
 let test_draw_obstacle _ =
   R.draw_obstacle (make_obs 0);

@@ -24,25 +24,20 @@ let cap_frame dt =
 let () =
   (* Initialize renderer *)
   Project3110.Render.create ();
-  (* Tune ground alignment so the camel sits on the background ground line. *)
-  (* Move up a bit: small negative offset shifts the camel upward. *)
   Project3110.Render.set_bg_ground_offset (-12);
 
-  (* Use Game.run with injected I/O functions so logic lives in Game module *)
   let poll = Project3110.Input.poll in
   let last_input = ref Project3110.Input.empty in
-  let draw state =
-    let input = !last_input in
-    Project3110.Render.clear ();
-    List.iter Project3110.Render.draw_obstacle state.Project3110.Model.obstacles;
-    Project3110.Render.draw_caml_with_input ~input state.Project3110.Model.caml;
-    (* Draws the score in the corner. *)
-    Project3110.Render.draw_score state.Project3110.Model.score
-  in
-  let present () = Project3110.Render.present () in
 
-  (* Show start screen images until Space (jump) is pressed. While on the start
-     screen the background should not move (speed = 0). *)
+  (* Wrapper needed because Render expects a sprite_variant, not an int *)
+  let draw_caml_sprite_preview ~sprite =
+    let variant = List.nth Project3110.Model.all_sprites sprite in
+    Project3110.Render.draw_sprite_preview
+      ~index:sprite
+      ~sprite:variant
+  in
+
+  (* 1. Start screen *)
   let rec start_screen_loop () =
     let input = poll () in
     if input.Project3110.Input.quit then ()
@@ -50,21 +45,46 @@ let () =
       Project3110.Render.set_bg_speed 0.0;
       Project3110.Render.clear ();
       Project3110.Render.draw_start_images ();
-      present ();
+      Project3110.Render.present ();
       if input.Project3110.Input.jump then ()
       else (
-        (* cap framerate to avoid busy loop *)
         Unix.sleepf (1.0 /. 60.0);
-        start_screen_loop ()))
+        start_screen_loop ()
+      )
+    )
   in
-
   start_screen_loop ();
 
-  (* Wrap the game loop to capture input for rendering *)
-  let cap_fps = 60.0 in
-  let target = 1.0 /. cap_fps in
+  (* 2. Sprite selection using your Sprite module *)
+  let selected_sprite =
+    Project3110.Sprite.run
+      ~renderer:(module struct
+        let clear = Project3110.Render.clear
+        let present = Project3110.Render.present
+        let draw_text = Project3110.Render.draw_text
+        let draw_caml_sprite_preview = draw_caml_sprite_preview
+      end)
+      ~poll
+  in
 
-  (* Show game over screen until Space (jump) is pressed to restart. *)
+  (* 3. Initialize game with chosen sprite *)
+  let init_state =
+    let st = Project3110.Game.init_game () in
+    { st with Project3110.Model.caml =
+        { st.Project3110.Model.caml with sprite_index = selected_sprite } }
+  in
+
+  let draw state =
+    let input = !last_input in
+    Project3110.Render.clear ();
+    List.iter Project3110.Render.draw_obstacle state.Project3110.Model.obstacles;
+    Project3110.Render.draw_caml_with_input ~input state.Project3110.Model.caml;
+    Project3110.Render.draw_score state.Project3110.Model.score
+  in
+
+  let present () = Project3110.Render.present () in
+
+  (* 4. Game over loop (restart preserves chosen skin) *)
   let rec game_over_loop final_state =
     let input = poll () in
     let score = final_state.Project3110.Model.score in
@@ -75,20 +95,28 @@ let () =
       Project3110.Render.draw_game_over_images score;
       present ();
       if input.Project3110.Input.jump then
-        (* Immediately restart the game, skip start screen. *)
-        game_loop (Project3110.Game.init_game ())
+        let st = Project3110.Game.init_game () in
+        let st =
+          { st with Project3110.Model.caml =
+              { st.Project3110.Model.caml with
+                sprite_index = selected_sprite } }
+        in
+        game_loop st
       else (
-        (* Cap framerate to avoid busy loop. *)
         Unix.sleepf (1.0 /. 60.0);
-        game_over_loop final_state))
+        game_over_loop final_state
+      )
+    )
+
   and game_loop state =
     let last_time = ref (Unix.gettimeofday ()) in
-    let frames = ref 0 in
+    let cap_fps = 60.0 in
+    let target = 1.0 /. cap_fps in
     let rec loop state =
       let input = poll () in
       last_input := input;
       if input.Project3110.Input.quit then ()
-      else
+      else (
         let now = Unix.gettimeofday () in
         let dt = now -. !last_time in
         last_time := now;
@@ -103,16 +131,17 @@ let () =
         Project3110.Render.set_bg_speed bg_speed;
         draw next_state;
         present ();
-        incr frames;
         let sleep_t = target -. dt in
         if sleep_t > 0. then Unix.sleepf sleep_t;
         if Project3110.Game.is_game_over next_state then
           game_over_loop next_state
-        else loop next_state
+        else
+          loop next_state
+      )
     in
     loop state
   in
 
-  game_loop (Project3110.Game.init_game ());
+  game_loop init_state;
 
   Project3110.Render.close ()
