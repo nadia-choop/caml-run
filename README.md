@@ -26,6 +26,7 @@ Gameplay
  - Obstacle spawn rate and scroll speed scale with elapsed play time.
  - Collision detection ends the run immediately.
  - The score is displayed and increases with survival time and speed.
+ - Highest Score Ever is the persistent high score
 
 Game Over
  - Dedicated game-over screen showing an image and the final score.
