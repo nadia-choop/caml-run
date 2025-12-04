@@ -7,6 +7,8 @@ Authors:
  - Shannon Lin (sl3454)
  - Soham Goswami (sbg226)
 
+Goal: Beat the Highest Score Ever
+
 Overview of the Game:
 Camel Runner is an endless-runner game written in OCaml using SDL2. The player controls a camel running across a scrolling desert landscape, avoiding the generated obstacles. The game gradually increases speed, rewarding longer survival with higher scores. The experience includes a start screen, a sprite selection interface, core gameplay, and a restartable game-over screen.
 
