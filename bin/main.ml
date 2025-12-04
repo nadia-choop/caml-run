@@ -75,10 +75,10 @@ let () =
       Project3110.Render.draw_game_over_images score;
       present ();
       if input.Project3110.Input.jump then
-        (* Immediately restart the game, skip start screen *)
+        (* Immediately restart the game, skip start screen. *)
         game_loop (Project3110.Game.init_game ())
       else (
-        (* cap framerate to avoid busy loop *)
+        (* Cap framerate to avoid busy loop. *)
         Unix.sleepf (1.0 /. 60.0);
         game_over_loop final_state))
   and game_loop state =

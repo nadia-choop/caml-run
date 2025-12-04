@@ -277,6 +277,7 @@ let compute_draw_coords (caml : Model.caml) : int * int * int * int =
   let draw_y = ground_y - int_of_float caml.y - sprite_h in
   (draw_x, draw_y, sprite_w, sprite_h)
 
+
 (* compute_draw_coords: given model obstacle (x: float, y: float height above
    ground) compute destination rectangle (x, y, w, h) in integer pixels suitable
    for SDL rendering. ground is at bottom of window (height), model y is height
