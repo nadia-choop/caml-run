@@ -1,12 +1,13 @@
 # Caml Runner
 
-Arya Datla (avd42)
-Nadia Choophungart (pc745)
-Sana Khan (sak368)
-Shannon Lin (sl3454)
-Soham Goswami (sbg226)
+Authors:
+ - Arya Datla (avd42)
+ - Nadia Choophungart (pc745)
+ - Sana Khan (sak368)
+ - Shannon Lin (sl3454)
+ - Soham Goswami (sbg226)
 
-## Overview of Game
+Overview of the Game:
 Camel Runner is an endless-runner game written in OCaml using SDL2. The player controls a camel running across a scrolling desert landscape, avoiding procedurally generated obstacles. The game gradually increases speed, rewarding longer survival with higher scores. The experience includes a start screen, a sprite-selection interface, core gameplay, and a restartable game-over screen.
 
 Start Screen
