@@ -55,7 +55,7 @@ let run ~(renderer : (module RENDERER)) ~(poll : unit -> Input.t) : t =
 
       R.draw_caml_sprite_preview ~sprite:!index;
 
-      R.draw_text sprites.(!index) 450 240;
+      R.draw_text sprites.(!index) 435 240;
 
       R.present ();
 
