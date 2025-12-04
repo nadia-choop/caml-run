@@ -79,7 +79,10 @@ let () =
     Project3110.Render.clear ();
     List.iter Project3110.Render.draw_obstacle state.Project3110.Model.obstacles;
     Project3110.Render.draw_caml_with_input ~input state.Project3110.Model.caml;
-    Project3110.Render.draw_score state.Project3110.Model.score
+    Project3110.Render.draw_score
+  state.Project3110.Model.score
+  state.Project3110.Model.high_score
+
   in
 
   let present () = Project3110.Render.present () in

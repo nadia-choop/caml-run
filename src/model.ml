@@ -46,7 +46,33 @@ type game_state = {
   game_over : bool;
   elapsed_secs : float;
   sprite_index : int;
+  high_score : int;
 }
+
+(* SCORE KEEPING *)
+(* Name of the file that stores the highest score. *)
+let high_score_file = "highscore.txt"
+
+(* [load_high_score ()] tries to load the high score from disk. If the file does
+   not exist or is corrupted, we safely return 0. *)
+let load_high_score () =
+  try
+    let ic = open_in high_score_file in
+    let n = int_of_string (input_line ic) in
+    close_in ic;
+    n
+  with _ ->
+    (* File missing or unreadable → treat as no high score *)
+    0
+
+(* [save_high_score n] writes the integer [n] to the high score file. Errors are
+   ignored so the game never crashes due to filesystem issues. *)
+let save_high_score n =
+  try
+    let oc = open_out high_score_file in
+    Printf.fprintf oc "%d\n" n;
+    close_out oc
+  with _ -> ()
 
 (* CREATING THE INTIAL GAME STATE *)
 
@@ -81,6 +107,7 @@ let generate_start_obstacles (min_distance : float) (variance : float)
 
 (* Creates the initial game state .*)
 let initial () =
+  let hs = load_high_score () in
   (* Caml starts at x = 50 and y = 0. *)
   let d = { x = 50.0; y = 0.0; vy = 0.0; inset = 10.0; sprite_index = 0 } in
   let obs = generate_start_obstacles 150.0 100.0 650.0 in
@@ -93,6 +120,7 @@ let initial () =
     game_over = false;
     elapsed_secs = 0.0;
     sprite_index = 0;
+    high_score = hs;
   }
 
 (* Delegate pure physics to Physics.update_caml which returns (y', vy'). *)
@@ -171,6 +199,7 @@ let update state ~jump ~dt =
     let caml = { state.caml with y; vy } in
     let speed = state.speed +. (5.0 *. dt) in
     let collided = detect_collision caml state.obstacles in
+
     let score = update_score state.score speed dt collided in
     let obstacles = update_obstacles state.obstacles ~speed ~dt in
     let obs_cooldown = state.obs_cooldown -. dt in
@@ -184,6 +213,12 @@ let update state ~jump ~dt =
     in
     let game_over = collided in
     let elapsed_secs = state.elapsed_secs +. dt in
+    let new_high =
+      if game_over && score > state.high_score then (
+        save_high_score score;
+        score)
+      else state.high_score
+    in
     {
       caml;
       obstacles;
@@ -193,6 +228,7 @@ let update state ~jump ~dt =
       game_over;
       elapsed_secs;
       sprite_index = state.sprite_index;
+      high_score = new_high;
     }
 
 (* Represents the ending of the game. *)

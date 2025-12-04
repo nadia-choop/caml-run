@@ -44,6 +44,7 @@ let test_obstacle_moves_left _ =
         game_over = false;
         elapsed_secs = 0.0;
         sprite_index = 0;
+        high_score = 0;
       }
   in
   let input = Project3110.Input.{ quit = false; jump = false; duck = false } in
@@ -65,14 +66,14 @@ let test_obstacle_pruned_offscreen _ =
         game_over = false;
         elapsed_secs = 0.0;
         sprite_index = 0;
+        high_score = 0;
       }
   in
   let input = Project3110.Input.{ quit = false; jump = false; duck = false } in
   let s' = Project3110.Game.step ~state:s ~input ~dt:0.1 in
   assert_equal 0 (List.length s'.Project3110.Model.obstacles)
 
-(* Once the camel has hit an obstacle, having overlap with it, then the game
-   should end. *)
+(* Once the camel hits an obstacle, the game should end. *)
 let test_collision_triggers_game_over _ =
   let s =
     Project3110.Model.
@@ -85,13 +86,14 @@ let test_collision_triggers_game_over _ =
         game_over = false;
         elapsed_secs = 0.0;
         sprite_index = 0;
+        high_score = 0;
       }
   in
   let input = Project3110.Input.{ quit = false; jump = false; duck = false } in
   let s' = Project3110.Game.step ~state:s ~input ~dt:0.0 in
   assert_bool "collision marks game over" s'.Project3110.Model.game_over
 
-(* The update should spawn at least one obstacle when the cooldown is zero. *)
+(* The update should spawn at least one obstacle when cooldown is zero. *)
 let test_spawns_when_cooldown_elapsed _ =
   Random.init 42;
   let s =
@@ -105,6 +107,7 @@ let test_spawns_when_cooldown_elapsed _ =
         game_over = false;
         elapsed_secs = 0.0;
         sprite_index = 0;
+        high_score = 0;
       }
   in
   let input = Project3110.Input.{ quit = false; jump = false; duck = false } in
@@ -112,7 +115,7 @@ let test_spawns_when_cooldown_elapsed _ =
   assert_bool "obstacle spawned"
     (List.length s'.Project3110.Model.obstacles >= 1)
 
-(* The run loop should be stopping when it hits max_frames. *)
+(* The run loop should stop when it hits max_frames. *)
 let test_run_max_frames_branch _ =
   let poll () =
     Project3110.Input.{ quit = false; jump = false; duck = false }

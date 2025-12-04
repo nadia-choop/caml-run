@@ -47,6 +47,7 @@ type game_state = {
   game_over : bool;
   elapsed_secs : float;
   sprite_index : int;
+  high_score : int;
 }
 (** [game_state] is the game state at a specific frame, with information about
     the player character [caml], currently active obstacles [obstacles], current

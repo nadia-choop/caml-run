@@ -28,7 +28,6 @@ let bg_speed : float ref = ref 80.0 (* pixels per second *)
 let bg_last_time : float ref = ref 0.0
 let font : Ttf.font option ref = ref None
 
-(* Custom camel sprites *)
 (* Custom camel sprites + ducking versions *)
 let tex_default : Sdl.texture option ref = ref None
 let tex_default_duck : Sdl.texture option ref = ref None
@@ -49,8 +48,7 @@ let bg_ground_offset : int ref =
 let width = 1024
 let height = 300
 
-(* Logical sprite size (width x height) used for both sprite and rectangle. Keep
-   this consistent so collision bounds match whether texture is used. *)
+(* Logical sprite size (width x height) used for both sprite and rectangle. *)
 let sprite_w = 64
 let sprite_h = 64
 let obs_w = 64
@@ -87,7 +85,7 @@ let load_all_camels r =
   load_opt r "assets/images/superhero_camel.png" tex_super;
   load_opt r "assets/images/superhero_camel_ducking.png" tex_super_duck
 
-(* Pick the sprite using the variant and whether its ducking. *)
+(* Pick the sprite using the variant and whether it’s ducking. *)
 let get_camel_texture sprite duck =
   match (sprite, duck) with
   | 0, false -> !tex_default
@@ -118,13 +116,12 @@ let create () =
           | Ok r ->
               window := Some w;
               renderer := Some r;
-              (* initialize background timing reference *)
               bg_last_time := Unix.gettimeofday ();
-              (* Initialize SDL_image for PNG support and try loading
-                 textures *)
+
               ignore (Tsdl_image.Image.init Tsdl_image.Image.Init.png);
               load_all_camels r;
-              (* Load sprite texture (fallback to rectangle if it fails). *)
+
+              (* Base camel *)
               begin
                 match
                   Tsdl_image.Image.load_texture r "assets/images/camel.png"
@@ -134,7 +131,8 @@ let create () =
                     texture := None
                 | Ok tex -> texture := Some tex
               end;
-              (* Load ducking sprite texture. *)
+
+              (* Ducking camel *)
               begin
                 match
                   Tsdl_image.Image.load_texture r
@@ -145,16 +143,8 @@ let create () =
                     texture_duck := None
                 | Ok tex -> texture_duck := Some tex
               end;
-              (* Load obstacle texture (cactus). *)
-              (*begin match
-                Tsdl_image.Image.load_texture r "assets/images/cactus_1.png"
-              with
-              | Error (`Msg e) ->
-                  prerr_endline ("warning: failed to load cactus_1: " ^ e);
-                  texture_cactus := None
-              | Ok tex -> texture_cactus := Some tex
-              end;*)
-              (* Load obstacle texture (cactus1). *)
+
+              (* Obstacles *)
               begin
                 match
                   Tsdl_image.Image.load_texture r "assets/images/cactus_1.png"
@@ -164,7 +154,6 @@ let create () =
                     texture_cactus1 := None
                 | Ok tex -> texture_cactus1 := Some tex
               end;
-              (* Load obstacle texture (cactus2). *)
               begin
                 match
                   Tsdl_image.Image.load_texture r "assets/images/cactus_2.png"
@@ -174,7 +163,6 @@ let create () =
                     texture_cactus2 := None
                 | Ok tex -> texture_cactus2 := Some tex
               end;
-              (* Load obstacle texture (cactus3). *)
               begin
                 match
                   Tsdl_image.Image.load_texture r "assets/images/cactus_3.png"
@@ -184,7 +172,6 @@ let create () =
                     texture_cactus3 := None
                 | Ok tex -> texture_cactus3 := Some tex
               end;
-              (* Load obstacle texture (vulture). *)
               begin
                 match
                   Tsdl_image.Image.load_texture r "assets/images/vulture.png"
@@ -194,8 +181,8 @@ let create () =
                     texture_vulture := None
                 | Ok tex -> texture_vulture := Some tex
               end;
-              (* Try to load background textures (optional). Keep game working
-                 if missing.) *)
+
+              (* Backgrounds *)
               begin
                 match
                   Tsdl_image.Image.load_texture r
@@ -208,7 +195,23 @@ let create () =
                     bg_texture := Some btex;
                     prerr_endline "info: loaded background1.png"
               end;
-              (* Load start screen images (optional). *)
+              begin
+                match
+                  Tsdl_image.Image.load_texture r
+                    "assets/images/background1.png"
+                with
+                | Error (`Msg e) ->
+                    prerr_endline ("warning: failed to load background1: " ^ e);
+                    bg_texture2 := None
+                | Ok btex ->
+                    bg_texture2 := Some btex;
+                    prerr_endline "info: loaded background1.png (2)"
+              end;
+
+              bg_tex_w := width;
+              bg_tex_h := height;
+
+              (* Start / press / game over *)
               begin
                 match
                   Tsdl_image.Image.load_texture r "assets/images/startgame.png"
@@ -227,34 +230,18 @@ let create () =
                     texture_press := None
                 | Ok tex -> texture_press := Some tex
               end;
-              (* Load game over screen images (optional). *)
               begin
                 match
-                  Tsdl_image.Image.load_texture r "assets/images/game_over.png"
+                  Tsdl_image.Image.load_texture r
+                    "assets/images/game_over.png"
                 with
                 | Error (`Msg e) ->
                     prerr_endline ("warning: failed to load game_over: " ^ e);
                     texture_game_over := None
                 | Ok tex -> texture_game_over := Some tex
               end;
-              begin
-                match
-                  Tsdl_image.Image.load_texture r
-                    "assets/images/background1.png"
-                with
-                | Error (`Msg e) ->
-                    prerr_endline ("warning: failed to load background1: " ^ e);
-                    bg_texture2 := None
-                | Ok btex ->
-                    bg_texture2 := Some btex;
-                    prerr_endline "info: loaded background1.png"
-              end;
-              (* Use the window size for tiling destination to keep things
-                 simple. *)
-              bg_tex_w := width;
-              bg_tex_h := height;
 
-              (* Load the font used for text. *)
+              (* Font *)
               begin
                 match Ttf.init () with
                 | Error (`Msg e) ->
@@ -270,8 +257,6 @@ let create () =
         end
     end
 
-(* Allow runtime adjustment of where the ground line is (pixels above bottom).
-   This helps align the caml with the ground drawn in background images. *)
 let set_bg_ground_offset n = bg_ground_offset := n
 
 let close () =
@@ -293,8 +278,8 @@ let clear () =
   | Some r ->
       let _ = Sdl.set_render_draw_color r 255 255 255 255 in
       ignore (Sdl.render_clear r);
-      (* Draw scrolling background (if available). Update offset by elapsed time
-         so scrolling is frame-rate independent. *)
+
+      (* Scroll background *)
       begin
         match !bg_texture with
         | None -> ()
@@ -303,16 +288,12 @@ let clear () =
             let dt = now -. !bg_last_time in
             bg_last_time := now;
 
-            (* Uses the changed background speed *)
             let o = !bg_offset +. (!bg_speed *. dt) in
-
-            (* Advance offset and wrap around texture width. *)
             let w = !bg_tex_w in
             if w > 0 then begin
               let o =
                 if o >= float_of_int w then
-                  let r = mod_float o (float_of_int w) in
-                  r
+                  mod_float o (float_of_int w)
                 else o
               in
               bg_offset := o;
@@ -327,24 +308,15 @@ let clear () =
       end
 
 (* compute_draw_coords: given model caml (x: float, y: float height above
-   ground) compute destination rectangle (x, y, w, h) in integer pixels suitable
-   for SDL rendering. ground is at bottom of window (height), model y is height
-   above ground. *)
+   ground) compute destination rectangle (x, y, w, h). *)
 let compute_draw_coords (caml : Model.caml) : int * int * int * int =
-  (* ground_y can be adjusted with set_bg_ground_offset to align with background
-     artwork; positive offset moves the ground (and camel) down. *)
   let ground_y = height - 40 + !bg_ground_offset in
   let draw_x = int_of_float caml.x in
   let draw_y = ground_y - int_of_float caml.y - sprite_h in
   (draw_x, draw_y, sprite_w, sprite_h)
 
-(* compute_draw_coords: given model obstacle (x: float, y: float height above
-   ground) compute destination rectangle (x, y, w, h) in integer pixels suitable
-   for SDL rendering. ground is at bottom of window (height), model y is height
-   above ground. *)
+(* compute_draw_coords_obs: same but for obstacles. *)
 let compute_draw_coords_obs (obs : Model.obstacle) : int * int * int * int =
-  (* ground_y can be adjusted with set_bg_ground_offset to align with background
-     artwork; positive offset moves the ground (and camel) down. *)
   let ground_y = height - 40 + !bg_ground_offset in
   let draw_x = int_of_float obs.x in
   let draw_y = ground_y - int_of_float obs.y - sprite_h in
@@ -356,87 +328,73 @@ let draw_caml (caml : Model.caml) =
   | Some r ->
       let x, y, w, h = compute_draw_coords caml in
       let rect = Sdl.Rect.create ~x ~y ~w ~h in
-      begin
-        match !texture with
-        | Some t -> ignore (Sdl.render_copy r t ~dst:rect)
-        | None ->
-            let _ = Sdl.set_render_draw_color r 0 0 0 255 in
-            ignore (Sdl.render_fill_rect r (Some rect))
-      end
+      match !texture with
+      | Some t -> ignore (Sdl.render_copy r t ~dst:rect)
+      | None ->
+          Sdl.set_render_draw_color r 0 0 0 255 |> ignore;
+          Sdl.render_fill_rect r (Some rect) |> ignore
 
 let draw_caml_with_input ~input (caml : Model.caml) =
   match !renderer with
   | None -> ()
-  | Some r -> (
+  | Some r ->
       let x, y, w, h = compute_draw_coords caml in
       let rect = Sdl.Rect.create ~x ~y ~w ~h in
-
-      (* NEW: choose correct texture based on selected sprite and ducking *)
       let tex =
         if input.Input.duck then get_camel_texture caml.sprite_index true
         else get_camel_texture caml.sprite_index false
       in
-
       match tex with
       | Some t -> ignore (Sdl.render_copy r t ~dst:rect)
       | None ->
           Sdl.set_render_draw_color r 0 0 0 255 |> ignore;
-          Sdl.render_fill_rect r (Some rect) |> ignore)
+          Sdl.render_fill_rect r (Some rect) |> ignore
 
 (* Draw a preview of a sprite during selection screen *)
-let draw_sprite_preview ~index ~sprite =
+let draw_sprite_preview ~index:_ ~sprite =
   match !renderer with
   | None -> ()
-  | Some r -> (
+  | Some r ->
       let tex =
         match sprite with
         | Model.Og -> !tex_default
-        | Hacker -> !tex_hacker
-        | Neon -> !tex_neon
-        | Santa -> !tex_santa
-        | Skater -> !tex_skater
-        | Super -> !tex_super
+        | Model.Hacker -> !tex_hacker
+        | Model.Neon -> !tex_neon
+        | Model.Santa -> !tex_santa
+        | Model.Skater -> !tex_skater
+        | Model.Super -> !tex_super
       in
-
-      (* Center the preview on the screen *)
       let w = 128 in
       let h = 128 in
-      let x = ((1024 - w) / 2) - 320 in
-      let y = (300 - h) / 2 in
-
+      let x = ((width - w) / 2) - 320 in
+      let y = (height - h) / 2 in
       let rect = Sdl.Rect.create ~x ~y ~w ~h in
       match tex with
       | Some t -> ignore (Sdl.render_copy r t ~dst:rect)
       | None ->
           Sdl.set_render_draw_color r 0 0 0 255 |> ignore;
-          Sdl.render_fill_rect r (Some rect) |> ignore)
+          Sdl.render_fill_rect r (Some rect) |> ignore
 
 let draw_obstacle (obs : Model.obstacle) =
   match !renderer with
   | None -> ()
   | Some r ->
-      let x, y, w, h = compute_draw_coords_obs obs in
-      (* Vultures (variant 3) should be positioned higher in the air *)
-      let y = if obs.variant = 3 then y - 32 else y in
+      let x, y0, w, h = compute_draw_coords_obs obs in
+      let y = if obs.variant = 3 then y0 - 32 else y0 in
       let rect = Sdl.Rect.create ~x ~y ~w ~h in
-
-      (* Use the obstacle's stored variant field *)
       let chosen_texture =
         match obs.variant with
         | 0 -> !texture_cactus1
         | 1 -> !texture_cactus2
         | 2 -> !texture_cactus3
         | 3 -> !texture_vulture
-        | _ -> !texture_cactus3 (* fallback to cactus3 for any other value *)
+        | _ -> !texture_cactus3
       in
-
-      begin
-        match chosen_texture with
-        | Some t -> ignore (Sdl.render_copy r t ~dst:rect)
-        | None ->
-            let _ = Sdl.set_render_draw_color r 0 0 0 255 in
-            ignore (Sdl.render_fill_rect r (Some rect))
-      end
+      match chosen_texture with
+      | Some t -> ignore (Sdl.render_copy r t ~dst:rect)
+      | None ->
+          Sdl.set_render_draw_color r 0 0 0 255 |> ignore;
+          Sdl.render_fill_rect r (Some rect) |> ignore
 
 (* [draw_text text x y] renders the given string at position (x,y). *)
 let draw_text text x y =
@@ -460,11 +418,12 @@ let draw_text text x y =
     end
   | _ -> ()
 
-(* Draw the score in the top-left corner of the window. *)
-let draw_score (score : int) = draw_text ("Score: " ^ string_of_int score) 20 20
+(* Draw the score + high score in the top-left corner. *)
+let draw_score (score : int) (high_score : int) =
+  draw_text ("Score: " ^ string_of_int score) 20 20;
+  draw_text (Printf.sprintf "Highest Score Ever: %d" high_score) 700 20
 
-(* Draw a centered banner with text and score, sized to roughly 1/4 of the
-   window. *)
+(* Draw a centered banner with text and score. *)
 let draw_banner text num =
   match (!renderer, !font) with
   | Some r, Some f ->
@@ -484,14 +443,11 @@ let draw_banner text num =
           ~w:(banner_w - (2 * border_thickness))
           ~h:(banner_h - (2 * border_thickness))
       in
-      (* Border *)
-      let _ = Sdl.set_render_draw_color r 0 0 0 255 in
-      ignore (Sdl.render_fill_rect r (Some outer));
-      (* Fill *)
-      let _ = Sdl.set_render_draw_color r 255 255 255 255 in
-      ignore (Sdl.render_fill_rect r (Some inner));
+      Sdl.set_render_draw_color r 0 0 0 255 |> ignore;
+      Sdl.render_fill_rect r (Some outer) |> ignore;
+      Sdl.set_render_draw_color r 255 255 255 255 |> ignore;
+      Sdl.render_fill_rect r (Some inner) |> ignore;
 
-      (* Center text and score inside the banner. *)
       let center_text_y offset str =
         match Ttf.size_text f str with
         | Ok (tw, th) ->
@@ -511,15 +467,11 @@ let present () =
   | None -> ()
   | Some r -> Sdl.render_present r
 
-(* Draw start screen images (title and press prompt) centered. This computes
-   target sizes on the fly from the texture native size and preserves the aspect
-   ratio (fits inside a max box). Centers both images towards the middle with
-   title on top and prompt below. *)
+(* Draw start screen images (title and press prompt). *)
 let draw_start_images () =
   match !renderer with
   | None -> ()
-  | Some r -> (
-      (* Compute target sizes for both textures, preserving aspect ratio. *)
+  | Some r ->
       let compute_size tex max_w max_h fallback_w fallback_h =
         match Sdl.query_texture tex with
         | Ok (_, _, (tw, th)) ->
@@ -532,18 +484,14 @@ let draw_start_images () =
             (int_of_float (fw *. scale), int_of_float (fh *. scale))
         | Error _ -> (fallback_w, fallback_h)
       in
-
       match (!texture_start, !texture_press) with
       | Some t1, Some t2 ->
-          (* Make both images very large *)
           let max_w1 = width * 120 / 100 in
           let max_h1 = height * 80 / 100 in
           let max_w2 = width * 105 / 100 in
           let max_h2 = height * 60 / 100 in
           let fw1, fh1 = compute_size t1 max_w1 max_h1 max_w1 max_h1 in
           let fw2, fh2 = compute_size t2 max_w2 max_h2 max_w2 max_h2 in
-          (* Position title fixed, and move press prompt upward by reducing
-             gap *)
           let gap = -120 in
           let x1 = (width - fw1) / 2 in
           let y1 = ((height - fh1) / 2) + 20 in
@@ -561,21 +509,24 @@ let draw_start_images () =
           let w1, h1 = compute_size t1 max_w1 max_h1 max_w1 max_h1 in
           let x = (width - w1) / 2 in
           let y = (height - h1) / 2 in
-          ignore (Sdl.render_copy r t1 ~dst:(Sdl.Rect.create ~x ~y ~w:w1 ~h:h1))
+          ignore
+            (Sdl.render_copy r t1 ~dst:(Sdl.Rect.create ~x ~y ~w:w1 ~h:h1))
       | None, Some t2 ->
           let max_w2 = width * 85 / 100 in
           let max_h2 = height * 40 / 100 in
           let w2, h2 = compute_size t2 max_w2 max_h2 max_w2 max_h2 in
           let x = (width - w2) / 2 in
           let y = (height - h2) / 2 in
-          ignore (Sdl.render_copy r t2 ~dst:(Sdl.Rect.create ~x ~y ~w:w2 ~h:h2))
-      | None, None -> ())
+          ignore
+            (Sdl.render_copy r t2 ~dst:(Sdl.Rect.create ~x ~y ~w:w2 ~h:h2))
+      | None, None -> ()
 
+(* Game-over screen. Only shows the *final score* here.
+   High score is shown during gameplay via [draw_score]. *)
 let draw_game_over_images score =
   match !renderer with
   | None -> ()
-  | Some r -> (
-      (* Compute target sizes for both textures, preserving aspect ratio. *)
+  | Some r ->
       let compute_size tex max_w max_h fallback_w fallback_h =
         match Sdl.query_texture tex with
         | Ok (_, _, (tw, th)) ->
@@ -588,17 +539,14 @@ let draw_game_over_images score =
             (int_of_float (fw *. scale), int_of_float (fh *. scale))
         | Error _ -> (fallback_w, fallback_h)
       in
-
-      match (!texture_game_over, !texture_press) with
+      (match (!texture_game_over, !texture_press) with
       | Some t1, Some t2 ->
-          (* Make both images large, similar to start screen *)
           let max_w1 = width * 120 / 100 in
           let max_h1 = height * 80 / 100 in
           let max_w2 = width * 105 / 100 in
           let max_h2 = height * 60 / 100 in
           let fw1, fh1 = compute_size t1 max_w1 max_h1 max_w1 max_h1 in
           let fw2, fh2 = compute_size t2 max_w2 max_h2 max_w2 max_h2 in
-          (* Position game_over and pressspace with gap, move both upwards *)
           let gap = -120 in
           let x1 = (width - fw1) / 2 in
           let y1 = ((height - fh1) / 2) - 40 in
@@ -609,23 +557,25 @@ let draw_game_over_images score =
                ~dst:(Sdl.Rect.create ~x:x1 ~y:y1 ~w:fw1 ~h:fh1));
           ignore
             (Sdl.render_copy r t2
-               ~dst:(Sdl.Rect.create ~x:x2 ~y:y2 ~w:fw2 ~h:fh2));
-          (* Draw the score in the top right corner *)
-          draw_score score
+               ~dst:(Sdl.Rect.create ~x:x2 ~y:y2 ~w:fw2 ~h:fh2))
       | Some t1, None ->
           let max_w1 = width * 90 / 100 in
           let max_h1 = height * 50 / 100 in
           let w1, h1 = compute_size t1 max_w1 max_h1 max_w1 max_h1 in
           let x = (width - w1) / 2 in
           let y = (height - h1) / 2 in
-          ignore (Sdl.render_copy r t1 ~dst:(Sdl.Rect.create ~x ~y ~w:w1 ~h:h1));
-          draw_score score
+          ignore
+            (Sdl.render_copy r t1 ~dst:(Sdl.Rect.create ~x ~y ~w:w1 ~h:h1))
       | None, Some t2 ->
           let max_w2 = width * 85 / 100 in
           let max_h2 = height * 40 / 100 in
           let w2, h2 = compute_size t2 max_w2 max_h2 max_w2 max_h2 in
           let x = (width - w2) / 2 in
           let y = (height - h2) / 2 in
-          ignore (Sdl.render_copy r t2 ~dst:(Sdl.Rect.create ~x ~y ~w:w2 ~h:h2));
-          draw_score score
-      | None, None -> draw_score score)
+          ignore
+            (Sdl.render_copy r t2 ~dst:(Sdl.Rect.create ~x ~y ~w:w2 ~h:h2))
+      | None, None -> ());
+
+      (* Show final score in the corner *)
+      let score_text = Printf.sprintf "Score: %d" score in
+      draw_text score_text (width - 200) 20

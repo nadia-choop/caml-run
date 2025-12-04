@@ -19,7 +19,7 @@ val set_bg_speed : float -> unit
 val draw_caml : Model.caml -> unit
 
 (* Draw the score in the top left corner of the window. *)
-val draw_score : int -> unit
+val draw_score : int -> int -> unit
 
 (* Draw a centered banner showing [text] on the first line and the [num] below
    it. *)

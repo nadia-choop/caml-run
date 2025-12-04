@@ -70,7 +70,7 @@ let test_present_no_renderer _ =
   assert_bool "present returned" true
 
 let test_draw_score_no_renderer _ =
-  R.draw_score 123;
+  R.draw_score 123 999;
   assert_bool "score returned" true
 
 let test_draw_banner_no_renderer _ =
