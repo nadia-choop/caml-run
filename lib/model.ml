@@ -1,0 +1,143 @@
+(* Model module - data structures and game state *)
+
+(* Types for game objects *)
+
+(* Character being played. *)
+type caml = {
+  x : float;
+  y : float;
+  vy : float; (* vertical velocity *)
+}
+
+(* [obstacle] is a single obstacle that the caml needs to avoid at (x,y).
+
+   RI: x >= 0.0 when it is on the screen and x < 0.0 when it is off the screen,
+   y >= 0.0
+
+   AF: Record {x; y} represents a hazardous obstacle at (x, y) *)
+type obstacle = {
+  x : float;
+  y : float;
+  variant : int; (* 0, 1, or 2 for cactus type *)
+}
+
+(* [game_state] is the game state at a single frame. *)
+type game_state = {
+  caml : caml;
+  obstacles : obstacle list;
+  score : int;
+  speed : float;
+  obs_cooldown : float;
+  game_over : bool;
+}
+
+(* CREATING THE INTIAL GAME STATE *)
+
+(* Height of the ground. *)
+let ground_y = 0.0
+
+(* Speed the caml has at the start in pixels/second. *)
+let initial_speed = 80.0
+
+(* Creates the initial game state .*)
+let initial () =
+  (* Caml starts at x = 50 and y = 0. *)
+  let d = { x = 50.0; y = 0.0; vy = 0.0 } in
+  {
+    caml = d;
+    obstacles = [];
+    score = 0;
+    speed = initial_speed;
+    obs_cooldown = Random.float 3.0 +. 1.5;
+    game_over = false;
+  }
+
+(* Delegate pure physics to Physics.update_caml which returns (y', vy'). *)
+
+(* Helper for detect_collisions, checking for overlap between caml [c] and
+   obstacle [o].*)
+let detect_overlap (c : caml) (o : obstacle) : bool =
+  (* Modify camel_inset and obs_inset to reduce borders for obstacle and camel.
+     Use a slightly smaller inset for vultures so their hitbox is larger. *)
+  let camel_inset = 15.0 in
+  (* Make cactus variants 1 and 2 have a larger collision area by reducing
+    the obstacle inset. Keep the vulture (3) inset unchanged. *)
+  let obs_inset = if o.variant = 3 then 18.0 else if o.variant = 1 || o.variant = 2 then 6.0 else 22.0 in
+  let camel_box (c : caml) =
+    ( c.x +. camel_inset,
+      c.y +. camel_inset,
+      Constants.camel_w -. (2. *. camel_inset),
+      Constants.camel_h -. (2. *. camel_inset) )
+  in
+  let obstacle_box (o : obstacle) =
+    (* Apply y-offset for vultures to match rendering offset *)
+    let y_offset = if o.variant = 3 then -55.0 else 0.0 in
+    ( o.x +. obs_inset,
+      o.y +. obs_inset +. y_offset,
+      Constants.obstacle_w -. (2. *. obs_inset),
+      Constants.obstacle_h -. (2. *. obs_inset) )
+  in
+  let boxes_overlap (x1, y1, w1, h1) (x2, y2, w2, h2) =
+    not (x1 +. w1 < x2 || x2 +. w2 < x1 || y1 +. h1 < y2 || y2 +. h2 < y1)
+  in
+  boxes_overlap (camel_box c) (obstacle_box o)
+
+(* Detects collisions with input caml [_c] and obstacle list [_obs]*)
+let detect_collision (_c : caml) (_obs : obstacle list) : bool =
+  List.exists (detect_overlap _c) _obs
+
+(* Facilitates movement of obstacles in obstacle list with regard to [~speed]
+   and [~dt]*)
+let update_obstacles obstacles ~speed ~dt =
+  let in_frame (obs : obstacle) = obs.x +. Constants.obstacle_w >= 0.0 in
+  let moved =
+    List.map
+      (fun ob ->
+        let new_ob =
+          {
+            x = ob.x -. (speed *. dt);
+            y = ob.y;
+            variant = ob.variant (* Preserve the variant! *);
+          }
+        in
+        new_ob)
+      obstacles
+  in
+  List.filter in_frame moved
+
+(* [update_score] increases the speed as the time goes on and adds to the
+   score. *)
+let update_score score speed dt collided =
+  let time_points = int_of_float (speed *. dt) in
+  score + time_points
+
+(* [update state ~jump ~dt] computes the next game state. *)
+let update state ~jump ~dt =
+  if state.game_over then state
+  else
+    let y, vy =
+      Physics.update_caml ~y:state.caml.y ~vy:state.caml.vy ~jump ~dt
+    in
+    let caml = { state.caml with y; vy } in
+    let speed = state.speed +. (5.0 *. dt) in
+    let collided = detect_collision caml state.obstacles in
+    let score = update_score state.score speed dt collided in
+    let obstacles = update_obstacles state.obstacles ~speed ~dt in
+    let obs_cooldown = state.obs_cooldown -. dt in
+    let obstacles, obs_cooldown =
+      if obs_cooldown <= 0.0 then
+        let new_ob =
+          {
+            x = 1024.0;
+            y = 0.0;
+            variant = Random.bits () land 3 (* Random cactus type *);
+          }
+        in
+        (new_ob :: obstacles, Random.float 3.0 +. 1.5)
+      else (obstacles, obs_cooldown)
+    in
+    let game_over = collided in
+    { caml; obstacles; speed; score; obs_cooldown; game_over }
+
+(* Represents the ending of the game. *)
+let is_game_over state = state.game_over

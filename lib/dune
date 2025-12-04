@@ -1,0 +1,6 @@
+(library
+ (name project_3110)
+ (modules physics model input render game constants)
+ (libraries tsdl tsdl-image tsdl-ttf)
+ (instrumentation
+  (backend bisect_ppx)))

@@ -1,7 +1,8 @@
 (* Physics module - pure physics helpers used by Model *)
 
 let gravity = 900.0
-let jump_speed = 450.0
+(* Increased jump speed to make the camel jump noticeably higher. *)
+let jump_speed = 520.0
 
 (* Update vertical position and velocity for a simple jumper. Inputs: - y :
    current height above ground (pixels) - vy: current vertical velocity

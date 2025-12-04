@@ -87,7 +87,15 @@ let initial_speed = 80.0
 let generate_random_obstacle (x : float) (y : float) (speed : float)
     (dt : float) : obstacle =
   let variant = Random.bits () land 3 in
-  let inset = if variant = 3 then 8.0 else 22.0 in
+  (* Make cactus variants 1 and 2 have a slightly larger collision area by using
+     a smaller inset. Variant 3 is the vulture and keeps a small inset because
+     it is visually smaller in the collision sense. Variant 0 keeps the original
+     inset. *)
+  let inset =
+    if variant = 3 then 8.0
+    else if variant = 1 || variant = 2 then 6.0
+    else 22.0
+  in
   { x = x -. (speed *. dt); y; variant; inset }
 
 (* Generates a list of starting obstacles to fill the initial frame with given
