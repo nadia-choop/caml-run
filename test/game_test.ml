@@ -11,7 +11,8 @@ let test_step_jump _ =
   assert_bool "dino should have positive vy after jump"
     (s'.Project3110.Model.caml.vy > 0.)
 
-(* The run loop should call both draw and present once or more before quit is true. *)
+(* The run loop should call both draw and present once or more before quit is
+   true. *)
 let test_run_loop _ =
   let draw_calls = ref 0 in
   let present_calls = ref 0 in
@@ -22,8 +23,7 @@ let test_run_loop _ =
       Project3110.Input.{ quit = false; jump = true; duck = false }
     else if !calls = 2 then
       Project3110.Input.{ quit = true; jump = false; duck = false }
-    else
-      Project3110.Input.{ quit = true; jump = false; duck = false }
+    else Project3110.Input.{ quit = true; jump = false; duck = false }
   in
   let draw _state = incr draw_calls in
   let present () = incr present_calls in
@@ -71,7 +71,8 @@ let test_obstacle_pruned_offscreen _ =
   let s' = Project3110.Game.step ~state:s ~input ~dt:0.1 in
   assert_equal 0 (List.length s'.Project3110.Model.obstacles)
 
-(* Once the camel has hit an obstacle, having overlap with it, then the game should end. *)
+(* Once the camel has hit an obstacle, having overlap with it, then the game
+   should end. *)
 let test_collision_triggers_game_over _ =
   let s =
     Project3110.Model.

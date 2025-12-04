@@ -30,18 +30,18 @@ let font : Ttf.font option ref = ref None
 
 (* Custom camel sprites *)
 (* Custom camel sprites + ducking versions *)
-let tex_default       : Sdl.texture option ref = ref None
-let tex_default_duck  : Sdl.texture option ref = ref None
-let tex_hacker        : Sdl.texture option ref = ref None
-let tex_hacker_duck   : Sdl.texture option ref = ref None
-let tex_neon          : Sdl.texture option ref = ref None
-let tex_neon_duck     : Sdl.texture option ref = ref None
-let tex_santa         : Sdl.texture option ref = ref None
-let tex_santa_duck    : Sdl.texture option ref = ref None
-let tex_skater        : Sdl.texture option ref = ref None
-let tex_skater_duck   : Sdl.texture option ref = ref None
-let tex_super         : Sdl.texture option ref = ref None
-let tex_super_duck    : Sdl.texture option ref = ref None
+let tex_default : Sdl.texture option ref = ref None
+let tex_default_duck : Sdl.texture option ref = ref None
+let tex_hacker : Sdl.texture option ref = ref None
+let tex_hacker_duck : Sdl.texture option ref = ref None
+let tex_neon : Sdl.texture option ref = ref None
+let tex_neon_duck : Sdl.texture option ref = ref None
+let tex_santa : Sdl.texture option ref = ref None
+let tex_santa_duck : Sdl.texture option ref = ref None
+let tex_skater : Sdl.texture option ref = ref None
+let tex_skater_duck : Sdl.texture option ref = ref None
+let tex_super : Sdl.texture option ref = ref None
+let tex_super_duck : Sdl.texture option ref = ref None
 
 let bg_ground_offset : int ref =
   ref 0 (* pixels above bottom where ground sits; 0==bottom *)
@@ -89,19 +89,19 @@ let load_all_camels r =
 
 (* Pick the sprite using the variant and whether its ducking. *)
 let get_camel_texture sprite duck =
-  match sprite, duck with
+  match (sprite, duck) with
   | 0, false -> !tex_default
-  | 0, true  -> !tex_default_duck
+  | 0, true -> !tex_default_duck
   | 1, false -> !tex_hacker
-  | 1, true  -> !tex_hacker_duck
+  | 1, true -> !tex_hacker_duck
   | 2, false -> !tex_neon
-  | 2, true  -> !tex_neon_duck
+  | 2, true -> !tex_neon_duck
   | 3, false -> !tex_santa
-  | 3, true  -> !tex_santa_duck
+  | 3, true -> !tex_santa_duck
   | 4, false -> !tex_skater
-  | 4, true  -> !tex_skater_duck
+  | 4, true -> !tex_skater_duck
   | 5, false -> !tex_super
-  | 5, true  -> !tex_super_duck
+  | 5, true -> !tex_super_duck
   | _ -> !tex_default
 
 let create () =
@@ -338,7 +338,6 @@ let compute_draw_coords (caml : Model.caml) : int * int * int * int =
   let draw_y = ground_y - int_of_float caml.y - sprite_h in
   (draw_x, draw_y, sprite_w, sprite_h)
 
-
 (* compute_draw_coords: given model obstacle (x: float, y: float height above
    ground) compute destination rectangle (x, y, w, h) in integer pixels suitable
    for SDL rendering. ground is at bottom of window (height), model y is height
@@ -371,23 +370,26 @@ let draw_caml_with_input ~input (caml : Model.caml) =
   | Some r ->
       let x, y, w, h = compute_draw_coords caml in
       let rect = Sdl.Rect.create ~x ~y ~w ~h in
-      (* Select sprite: ducking if down arrow is held, else normal *)
-      let current_texture =
-        if input.Input.duck then !texture_duck else !texture
+
+      (* NEW: choose correct texture based on selected sprite and ducking *)
+      let tex =
+        if input.Input.duck
+        then get_camel_texture caml.sprite_index true
+        else get_camel_texture caml.sprite_index false
       in
-      begin
-        match current_texture with
-        | Some t -> ignore (Sdl.render_copy r t ~dst:rect)
-        | None ->
-            let _ = Sdl.set_render_draw_color r 0 0 0 255 in
-            ignore (Sdl.render_fill_rect r (Some rect))
-      end
+
+      (match tex with
+      | Some t -> ignore (Sdl.render_copy r t ~dst:rect)
+      | None ->
+          Sdl.set_render_draw_color r 0 0 0 255 |> ignore;
+          Sdl.render_fill_rect r (Some rect) |> ignore)
+
 
 (* Draw a preview of a sprite during selection screen *)
 let draw_sprite_preview ~index ~sprite =
   match !renderer with
   | None -> ()
-  | Some r ->
+  | Some r -> (
       let tex =
         match sprite with
         | Model.Og -> !tex_default
@@ -406,7 +408,7 @@ let draw_sprite_preview ~index ~sprite =
       | Some t -> ignore (Sdl.render_copy r t ~dst:rect)
       | None ->
           Sdl.set_render_draw_color r 0 0 0 255 |> ignore;
-          Sdl.render_fill_rect r (Some rect) |> ignore
+          Sdl.render_fill_rect r (Some rect) |> ignore)
 
 let draw_obstacle (obs : Model.obstacle) =
   match !renderer with

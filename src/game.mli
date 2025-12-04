@@ -29,7 +29,6 @@ val run :
   unit ->
   unit
 
-(** Sprite selection loop shown before game starts that lets the user scroll 
-with up/down and press jump to confirm. *)
 val sprite_select : Model.game_state -> Model.game_state
-
+(** Sprite selection loop shown before game starts that lets the user scroll
+    with up/down and press jump to confirm. *)

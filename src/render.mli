@@ -70,11 +70,8 @@ val sprite_h : int
    artwork. *)
 val set_bg_ground_offset : int -> unit
 
+val draw_sprite_preview : index:int -> sprite:Model.sprite_variant -> unit
 (** Draw the camel in sprite select mode, which only shows the chosen one. *)
-val draw_sprite_preview :
-  index:int ->
-  sprite:Model.sprite_variant ->
-  unit
 
-(** Draw the text to say use up/down to choose camel. *)
 val draw_text : string -> int -> int -> unit
+(** Draw the text to say use up/down to choose camel. *)

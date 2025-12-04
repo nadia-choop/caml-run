@@ -21,9 +21,7 @@ type sprite_variant =
   | Super
 
 (** Ordered list of sprite variants used to cycle through in the start. *)
-let all_sprites =
-  [ Og; Hacker; Neon; Santa; Skater; Super ]
-
+let all_sprites = [ Og; Hacker; Neon; Santa; Skater; Super ]
 
 (* [obstacle] is a single obstacle that the caml needs to avoid at (x,y).
 
@@ -84,7 +82,7 @@ let generate_start_obstacles (min_distance : float) (variance : float)
 (* Creates the initial game state .*)
 let initial () =
   (* Caml starts at x = 50 and y = 0. *)
-  let d = { x = 50.0; y = 0.0; vy = 0.0; inset = 10.0; sprite_index = 0} in
+  let d = { x = 50.0; y = 0.0; vy = 0.0; inset = 10.0; sprite_index = 0 } in
   let obs = generate_start_obstacles 150.0 100.0 650.0 in
   {
     caml = d;
@@ -186,7 +184,16 @@ let update state ~jump ~dt =
     in
     let game_over = collided in
     let elapsed_secs = state.elapsed_secs +. dt in
-    { caml; obstacles; speed; score; obs_cooldown; game_over; elapsed_secs; sprite_index = state.sprite_index; }
+    {
+      caml;
+      obstacles;
+      speed;
+      score;
+      obs_cooldown;
+      game_over;
+      elapsed_secs;
+      sprite_index = state.sprite_index;
+    }
 
 (* Represents the ending of the game. *)
 let is_game_over state = state.game_over
