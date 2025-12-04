@@ -1,7 +1,43 @@
-# 3110project
+# Caml Runner
 
 Arya Datla (avd42)
 Nadia Choophungart (pc745)
 Sana Khan (sak368)
 Shannon Lin (sl3454)
 Soham Goswami (sbg226)
+
+Camel Runner is an endless-runner game written in OCaml using SDL2. The player controls a camel running across a scrolling desert landscape, avoiding procedurally generated obstacles. The game gradually increases speed, rewarding longer survival with higher scores. The experience includes a start screen, a sprite-selection interface, core gameplay, and a restartable game-over screen.
+
+Start Screen
+
+Displays title and prompt until the player presses Space.
+
+Background remains static for clarity.
+
+Sprite Selection
+
+Six camel skins (Default, Hacker, Neon, Santa, Skater, Superhero).
+
+Navigation with Left/Right arrows, with a cooldown to prevent rapid cycling.
+
+Real-time preview of the selected sprite centered on screen.
+
+Selection confirmed with Space and preserved across restarts.
+
+Gameplay
+
+Jump with Space; duck with Down arrow.
+
+Obstacles include multiple cactus types and flying vultures.
+
+Obstacle spawn rate and scroll speed scale with elapsed play time.
+
+Collision detection ends the run immediately.
+
+The score is displayed and increases with survival time and speed.
+
+Game Over
+
+Dedicated game-over screen showing an image and the final score.
+
+Press Space to restart the game with the previously chosen sprite.
