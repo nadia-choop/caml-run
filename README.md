@@ -45,6 +45,7 @@ Game Over
 
 GenAI Usage:
 
-Soham Goswami (sbg226): Used ChatGPT to be able to generate most images and assets in the game include the camel sprites, sounds, etc.
-
+- Soham Goswami (sbg226): Used ChatGPT to be able to generate most images and assets in the game include the camel sprites, sounds, etc.
+- Nadia Choophungart (pc745): Used ChatGPT to assist with some test cases and particularly finding edge cases or what is not yet covered. Additionally, used ChatGPT to help debug and talk through implementing obstacle reactivity when needing to work across several files
+- Sana Khan (sak369): Used ChatGPT to help generate test cases, as well as help formulate a plan for implementing the powerup
 
