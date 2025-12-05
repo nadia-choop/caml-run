@@ -29,9 +29,11 @@ Gameplay
  - Collision detection ends the run immediately.
  - The score is displayed and increases with survival time and speed.
  - Highest Score Ever is the persistent high score
+ - Pause button in the bottom right allows the player to pause, unpause, or return to the homescreen
 
 Game Over
  - Dedicated game-over screen showing an image and the final score.
+ - Option to quit the game with a button in the top left
  - Press Space to restart the game with the previously chosen sprite.
 
 ## Testing & coverage
@@ -40,3 +42,9 @@ Game Over
 - Enable Bisect instrumentation to measure coverage via `BISECT_COVERAGE=YES dune runtest`.
 - Generate an HTML report with `bisect-ppx-report html` (outputs under `_coverage/`).
 - For a quick terminal summary, run `bisect-ppx-report summary` after the instrumented tests.
+
+GenAI Usage:
+
+Soham Goswami (sbg226): Used ChatGPT to be able to generate most images and assets in the game include the camel sprites, sounds, etc.
+
+
