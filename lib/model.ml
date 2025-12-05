@@ -303,7 +303,7 @@ let update state ~jump ~duck ~dt =
       in
       let bonus = if collected = [] then 0 else 500 in
       let got_powerup = bonus > 0 in
-      if got_powerup then prerr_endline "Nice! Power-up collected for +500!";
+      (*if got_powerup then prerr_endline "Nice! Power-up collected for +500!";*)
       let next_target, next_step =
         if collected = [] then (state.next_powerup_score, state.powerup_step)
         else
