@@ -121,6 +121,7 @@ let suite =
          "ground no jump stays grounded" >:: test_ground_no_jump_stays_grounded;
          "jump impulse value" >:: test_jump_impulse_value;
          "large dt clamps ground" >:: test_large_dt_clamps_ground;
+         "jump ignored when ascending" >:: test_jump_ignored_when_ascending;
        ]
 
 let () = run_test_tt_main suite

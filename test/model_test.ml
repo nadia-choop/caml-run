@@ -570,13 +570,17 @@ let test_high_score_not_updated_when_lower _ =
 let test_powerup_spawns_after_block_removed _ =
   Random.init 0;
   let s = Model.initial () in
-  let blocker = Model.{ x = 1200.0; y = 0.0; variant = 0; inset = 0.0 } in
+  (* Cover all y values 0..80 with blockers spaced < 20 apart *)
+  let blockers =
+    [ 0.0; 15.0; 30.0; 45.0; 60.0; 75.0; 90.0 ]
+    |> List.map (fun y -> Model.{ x = 1200.0; y; variant = 0; inset = 0.0 })
+  in
   let s =
     {
       s with
       score = 3000;
       powerups = [];
-      obstacles = [ blocker ];
+      obstacles = blockers;
       next_powerup_score = 1000;
       obs_cooldown = 100.0;
     }
@@ -591,13 +595,17 @@ let test_powerup_spawns_after_block_removed _ =
 (* Power-up step/threshold unchanged when spawn is blocked *)
 let test_powerup_threshold_static_when_blocked _ =
   let s = Model.initial () in
-  let blocker = Model.{ x = 1200.0; y = 0.0; variant = 0; inset = 0.0 } in
+  (* Cover all y values 0..80 with blockers spaced < 20 apart *)
+  let blockers =
+    [ 0.0; 15.0; 30.0; 45.0; 60.0; 75.0; 90.0 ]
+    |> List.map (fun y -> Model.{ x = 1200.0; y; variant = 0; inset = 0.0 })
+  in
   let s =
     {
       s with
       score = 2000;
       powerups = [];
-      obstacles = [ blocker ];
+      obstacles = blockers;
       next_powerup_score = 1000;
       powerup_step = 2000;
     }
@@ -716,24 +724,49 @@ let suite =
          "obstacle pruning" >:: test_obstacle_pruning;
          "collision vulture" >:: test_collision_vulture;
          "high score io" >:: test_high_score_io;
+         "high score malformed" >:: test_high_score_malformed;
          "powerup spawns" >:: test_powerup_spawns;
+         "powerup blocked" >:: test_powerup_spawn_blocked;
+         "powerup height bounds" >:: test_powerup_height_bounds;
+         "obstacle spawn resets cooldown"
+         >:: test_obstacle_spawn_resets_cooldown;
          "powerup collects" >:: test_powerup_collects_and_scores;
          "powerup does not stack" >:: test_powerup_does_not_stack;
          "powerup not collected when far"
          >:: test_powerup_not_collected_when_far;
          "powerup flash decays" >:: test_powerup_flash_decays;
+         "powerup flash zero after decay"
+         >:: test_powerup_flash_zero_after_decay;
          "powerup advances threshold" >:: test_powerup_advances_threshold;
          "powerup not spawned on collision"
          >:: test_powerup_not_spawned_on_collision;
          "duck inset ground" >:: test_duck_inset_ground;
+         "duck inset reduces collision" >:: test_duck_inset_reduces_collision;
          "duck inset air" >:: test_duck_inset_air;
+         "duck flag resets in air" >:: test_duck_flag_resets_in_air;
          "powerup offscreen" >:: test_powerup_offscreen;
+         "high score missing file" >:: test_high_score_missing_file;
+         "game over state frozen" >:: test_game_over_state_frozen;
+         "obstacle cooldown decrements" >:: test_obstacle_cooldown_decrements;
+         "powerup threshold static without collect"
+         >:: test_powerup_threshold_static_without_collect;
+         "multiple powerups pruned offscreen"
+         >:: test_multiple_powerups_pruned_offscreen;
+         "score frozen when game over" >:: test_score_frozen_when_game_over;
+         "score unchanged with zero dt" >:: test_score_unchanged_with_zero_dt;
+         "score accumulates over frames" >:: test_score_accumulates_over_frames;
+         "high score not updated when lower"
+         >:: test_high_score_not_updated_when_lower;
+         "powerup spawns after block removed"
+         >:: test_powerup_spawns_after_block_removed;
+         "powerup threshold static when blocked"
+         >:: test_powerup_threshold_static_when_blocked;
+         "new obstacle spawn position" >:: test_new_obstacle_spawn_position;
          "collision variant 0" >:: test_collision_variant_0;
          "collision variant 1" >:: test_collision_variant_1;
          "corrupt highscore" >:: test_corrupt_highscore_file;
          "save highscore fail" >:: test_save_high_score_failure;
          "is game over func" >:: test_is_game_over_func;
-         "powerup blocked" >:: test_powerup_spawn_blocked;
          "powerup threshold growth" >:: test_powerup_threshold_growth;
          "powerup spawns offscreen" >:: test_powerup_spawns_offscreen;
          "gravity pulls down" >:: test_gravity_pulls_down;
