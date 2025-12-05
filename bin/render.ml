@@ -419,6 +419,14 @@ let draw_text text x y =
     end
   | _ -> ()
 
+let measure_text text =
+  match !font with
+  | None -> None
+  | Some f -> (
+      match Ttf.size_text f text with
+      | Ok (w, h) -> Some (w, h)
+      | Error _ -> None)
+
 (* Draw the score + high score in the top-left corner. *)
 let draw_score (score : int) (high_score : int) =
   draw_text ("Score: " ^ string_of_int score) 20 20;

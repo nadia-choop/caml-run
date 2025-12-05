@@ -16,6 +16,42 @@
 
 open Unix
 
+let tip_messages =
+  [|
+    "Remember: hydration is important. Unless you're a camel. Then it's kind of \
+     your whole brand.";
+    "Pro tip: If you hear footsteps behind you, it's either danger... or \
+     another camel trying to steal your aesthetic.";
+    "Fun fact: Camels don't actually store water in their humps. They store \
+     disappointment in game developers.";
+    "If your camel-dino starts running faster, don't question it. Fear is a \
+     terrific motivator.";
+    "Survival tip: Spit first, ask questions never.";
+    "Stay calm. Stay focused. Pretend you're crossing the Sahara and every \
+     cactus owes you money.";
+    "Your hump is aerodynamic. Probably. Don't test it.";
+    "If you trip, just say you were 'redistributing your center of gravity.' \
+     Works every time.";
+    "Jump like a camel who just realized sand is basically tiny knives.";
+    "Beware of predators. And especially beware of thirsty tourists.";
+    "Camel fact: You can drink 30 gallons of water in one go. Please don't try \
+     this at home.";
+    "Sandstorms build character. And respiratory issues.";
+    "If you see a dinosaur, relax. You are one. Kind of. It's complicated.";
+    "Run confidently. You have two humps full of emotional support.";
+    "When in doubt, blame the heat.";
+  |]
+
+let tip_scroll_speed = 90.0
+let screen_width = 1024
+
+let measure_tip_width text =
+  match Render.measure_text text with
+  | Some (w, _) when w > 0 -> w
+  | _ ->
+      let fallback = String.length text * 10 in
+      if fallback > 0 then fallback else 200
+
 let cap_frame dt =
   let target = 1.0 /. 60.0 in
   let sleep_t = target -. dt in
@@ -36,6 +72,50 @@ let () =
   let poll = Input.poll in
   let last_input = ref Input.empty in
 
+  let tip_index = ref 0 in
+  let tip_x = ref (float_of_int screen_width) in
+  let tip_width = ref 0 in
+  let last_tip_frame = ref (Unix.gettimeofday ()) in
+
+  let pick_next_tip current =
+    if Array.length tip_messages <= 1 then current
+    else
+      let rec pick () =
+        let candidate = Random.int (Array.length tip_messages) in
+        if candidate = current then pick () else candidate
+      in
+      pick ()
+  in
+
+  let recalc_tip_metrics () =
+    if Array.length tip_messages = 0 then ()
+    else (
+      let msg = tip_messages.(!tip_index) in
+      tip_width := measure_tip_width msg;
+      tip_x := float_of_int screen_width)
+  in
+
+  let initialize_tip () =
+    if Array.length tip_messages > 0 then (
+      tip_index := Random.int (Array.length tip_messages);
+      recalc_tip_metrics ())
+  in
+  initialize_tip ();
+
+  let advance_tip dt =
+    if Array.length tip_messages = 0 then ()
+    else (
+      tip_x := !tip_x -. (tip_scroll_speed *. dt);
+      if !tip_x +. float_of_int !tip_width < 0. then (
+        tip_index := pick_next_tip !tip_index;
+        recalc_tip_metrics ()))
+  in
+
+  let draw_tip_overlay () =
+    if Array.length tip_messages > 0 then
+      Render.draw_text tip_messages.(!tip_index) (int_of_float !tip_x) 20
+  in
+
   (* Wrapper needed because Render expects a sprite_variant, not an int *)
   let draw_caml_sprite_preview ~sprite =
     let variant = List.nth Project3110.Model.all_sprites sprite in
@@ -45,11 +125,16 @@ let () =
   (* 1. Start screen *)
   let rec start_screen_loop () =
     let input = poll () in
+    let now = Unix.gettimeofday () in
+    let dt = now -. !last_tip_frame in
+    last_tip_frame := now;
+    advance_tip dt;
     if input.Input.quit then ()
     else (
       Render.set_bg_speed 0.0;
       Render.clear ();
       Render.draw_start_images ();
+      draw_tip_overlay ();
       Render.present ();
       if input.Input.jump then ()
       else (

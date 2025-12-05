@@ -77,3 +77,6 @@ val draw_sprite_preview : index:int -> sprite:Model.sprite_variant -> unit
 
 val draw_text : string -> int -> int -> unit
 (** Draw the text to say use up/down to choose camel. *)
+
+val measure_text : string -> (int * int) option
+(** Return the pixel width/height of the rendered [text] when using the UI font. *)
