@@ -1,4 +1,5 @@
-(* Sprite selection and backstory viewer. Scroll with arrows, L for lore, SPACE to select. *)
+(* Sprite selection and backstory viewer. Scroll with arrows, L for lore, SPACE
+   to select. *)
 
 open Input
 open Tsdl

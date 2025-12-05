@@ -1,4 +1,5 @@
-(* Simple shell-based sound system. Uses afplay/aplay when available otherwise silently disables audio. *)
+(* Simple shell-based sound system. Uses afplay/aplay when available otherwise
+   silently disables audio. *)
 
 open Unix
 

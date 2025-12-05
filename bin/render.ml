@@ -153,205 +153,179 @@ let create () =
               load_all_camels r;
 
               (* Base camel *)
-              begin
-                match
-                  Tsdl_image.Image.load_texture r "assets/images/camel.png"
-                with
-                | Error (`Msg e) ->
-                    prerr_endline ("warning: failed to load texture: " ^ e);
-                    texture := None
-                | Ok tex -> texture := Some tex
+              begin match
+                Tsdl_image.Image.load_texture r "assets/images/camel.png"
+              with
+              | Error (`Msg e) ->
+                  prerr_endline ("warning: failed to load texture: " ^ e);
+                  texture := None
+              | Ok tex -> texture := Some tex
               end;
 
               (* Ducking camel *)
-              begin
-                match
-                  Tsdl_image.Image.load_texture r
-                    "assets/images/camel_ducking.png"
-                with
-                | Error (`Msg e) ->
-                    prerr_endline ("warning: failed to load camel_ducking: " ^ e);
-                    texture_duck := None
-                | Ok tex -> texture_duck := Some tex
+              begin match
+                Tsdl_image.Image.load_texture r
+                  "assets/images/camel_ducking.png"
+              with
+              | Error (`Msg e) ->
+                  prerr_endline ("warning: failed to load camel_ducking: " ^ e);
+                  texture_duck := None
+              | Ok tex -> texture_duck := Some tex
               end;
 
               (* Obstacles *)
-              begin
-                match
-                  Tsdl_image.Image.load_texture r "assets/images/cactus_1.png"
-                with
-                | Error (`Msg e) ->
-                    prerr_endline ("warning: failed to load cactus_1: " ^ e);
-                    texture_cactus1 := None
-                | Ok tex -> texture_cactus1 := Some tex
+              begin match
+                Tsdl_image.Image.load_texture r "assets/images/cactus_1.png"
+              with
+              | Error (`Msg e) ->
+                  prerr_endline ("warning: failed to load cactus_1: " ^ e);
+                  texture_cactus1 := None
+              | Ok tex -> texture_cactus1 := Some tex
               end;
-              begin
-                match
-                  Tsdl_image.Image.load_texture r "assets/images/cactus_2.png"
-                with
-                | Error (`Msg e) ->
-                    prerr_endline ("warning: failed to load cactus_2: " ^ e);
-                    texture_cactus2 := None
-                | Ok tex -> texture_cactus2 := Some tex
+              begin match
+                Tsdl_image.Image.load_texture r "assets/images/cactus_2.png"
+              with
+              | Error (`Msg e) ->
+                  prerr_endline ("warning: failed to load cactus_2: " ^ e);
+                  texture_cactus2 := None
+              | Ok tex -> texture_cactus2 := Some tex
               end;
-              begin
-                match
-                  Tsdl_image.Image.load_texture r "assets/images/cactus_3.png"
-                with
-                | Error (`Msg e) ->
-                    prerr_endline ("warning: failed to load cactus_3: " ^ e);
-                    texture_cactus3 := None
-                | Ok tex -> texture_cactus3 := Some tex
+              begin match
+                Tsdl_image.Image.load_texture r "assets/images/cactus_3.png"
+              with
+              | Error (`Msg e) ->
+                  prerr_endline ("warning: failed to load cactus_3: " ^ e);
+                  texture_cactus3 := None
+              | Ok tex -> texture_cactus3 := Some tex
               end;
-              begin
-                match
-                  Tsdl_image.Image.load_texture r "assets/images/vulture.png"
-                with
-                | Error (`Msg e) ->
-                    prerr_endline ("warning: failed to load vulture: " ^ e);
-                    texture_vulture := None
-                | Ok tex -> texture_vulture := Some tex
+              begin match
+                Tsdl_image.Image.load_texture r "assets/images/vulture.png"
+              with
+              | Error (`Msg e) ->
+                  prerr_endline ("warning: failed to load vulture: " ^ e);
+                  texture_vulture := None
+              | Ok tex -> texture_vulture := Some tex
               end;
-              begin
-                match
-                  Tsdl_image.Image.load_texture r
-                    "assets/images/flying_camel.png"
-                with
-                | Error (`Msg e) ->
-                    prerr_endline ("warning: failed to load flying_camel: " ^ e);
-                    texture_flying_camel := None
-                | Ok tex -> texture_flying_camel := Some tex
+              begin match
+                Tsdl_image.Image.load_texture r "assets/images/flying_camel.png"
+              with
+              | Error (`Msg e) ->
+                  prerr_endline ("warning: failed to load flying_camel: " ^ e);
+                  texture_flying_camel := None
+              | Ok tex -> texture_flying_camel := Some tex
               end;
-              begin
-                match
-                  Tsdl_image.Image.load_texture r
-                    "assets/images/powerup_star.png"
-                with
-                | Error (`Msg e) ->
-                    prerr_endline ("warning: failed to load powerup_star: " ^ e);
-                    texture_powerup := None
-                | Ok tex -> texture_powerup := Some tex
+              begin match
+                Tsdl_image.Image.load_texture r "assets/images/powerup_star.png"
+              with
+              | Error (`Msg e) ->
+                  prerr_endline ("warning: failed to load powerup_star: " ^ e);
+                  texture_powerup := None
+              | Ok tex -> texture_powerup := Some tex
               end;
 
               (* Backgrounds *)
-              begin
-                match
-                  Tsdl_image.Image.load_texture r
-                    "assets/images/background1.png"
-                with
-                | Error (`Msg e) ->
-                    prerr_endline ("warning: failed to load background1: " ^ e);
-                    bg_texture := None
-                | Ok btex ->
-                    bg_texture := Some btex;
-                    prerr_endline "info: loaded background1.png"
+              begin match
+                Tsdl_image.Image.load_texture r "assets/images/background1.png"
+              with
+              | Error (`Msg e) ->
+                  prerr_endline ("warning: failed to load background1: " ^ e);
+                  bg_texture := None
+              | Ok btex ->
+                  bg_texture := Some btex;
+                  prerr_endline "info: loaded background1.png"
               end;
-              begin
-                match
-                  Tsdl_image.Image.load_texture r
-                    "assets/images/background1.png"
-                with
-                | Error (`Msg e) ->
-                    prerr_endline ("warning: failed to load background1: " ^ e);
-                    bg_texture2 := None
-                | Ok btex ->
-                    bg_texture2 := Some btex;
-                    prerr_endline "info: loaded background1.png (2)"
+              begin match
+                Tsdl_image.Image.load_texture r "assets/images/background1.png"
+              with
+              | Error (`Msg e) ->
+                  prerr_endline ("warning: failed to load background1: " ^ e);
+                  bg_texture2 := None
+              | Ok btex ->
+                  bg_texture2 := Some btex;
+                  prerr_endline "info: loaded background1.png (2)"
               end;
 
               bg_tex_w := width;
               bg_tex_h := height;
 
               (* Start / press / game over *)
-              begin
-                match
-                  Tsdl_image.Image.load_texture r "assets/images/startgame.png"
-                with
-                | Error (`Msg e) ->
-                    prerr_endline ("warning: failed to load startgame: " ^ e);
-                    texture_start := None
-                | Ok tex -> texture_start := Some tex
+              begin match
+                Tsdl_image.Image.load_texture r "assets/images/startgame.png"
+              with
+              | Error (`Msg e) ->
+                  prerr_endline ("warning: failed to load startgame: " ^ e);
+                  texture_start := None
+              | Ok tex -> texture_start := Some tex
               end;
-              begin
-                match
-                  Tsdl_image.Image.load_texture r "assets/images/pressspace.png"
-                with
-                | Error (`Msg e) ->
-                    prerr_endline ("warning: failed to load pressspace: " ^ e);
-                    texture_press := None
-                | Ok tex -> texture_press := Some tex
+              begin match
+                Tsdl_image.Image.load_texture r "assets/images/pressspace.png"
+              with
+              | Error (`Msg e) ->
+                  prerr_endline ("warning: failed to load pressspace: " ^ e);
+                  texture_press := None
+              | Ok tex -> texture_press := Some tex
               end;
-              begin
-                match
-                  Tsdl_image.Image.load_texture r "assets/images/game_over.png"
-                with
-                | Error (`Msg e) ->
-                    prerr_endline ("warning: failed to load game_over: " ^ e);
-                    texture_game_over := None
-                | Ok tex -> texture_game_over := Some tex
+              begin match
+                Tsdl_image.Image.load_texture r "assets/images/game_over.png"
+              with
+              | Error (`Msg e) ->
+                  prerr_endline ("warning: failed to load game_over: " ^ e);
+                  texture_game_over := None
+              | Ok tex -> texture_game_over := Some tex
               end;
-              begin
-                match
-                  Tsdl_image.Image.load_texture r
-                    "assets/images/quit_button.png"
-                with
-                | Error (`Msg e) ->
-                    prerr_endline ("warning: failed to load quit_button: " ^ e);
-                    texture_quit_button := None
-                | Ok tex -> texture_quit_button := Some tex
+              begin match
+                Tsdl_image.Image.load_texture r "assets/images/quit_button.png"
+              with
+              | Error (`Msg e) ->
+                  prerr_endline ("warning: failed to load quit_button: " ^ e);
+                  texture_quit_button := None
+              | Ok tex -> texture_quit_button := Some tex
               end;
-              begin
-                match
-                  Tsdl_image.Image.load_texture r
-                    "assets/images/pause_button.png"
-                with
-                | Error (`Msg e) ->
-                    prerr_endline ("warning: failed to load pause_button: " ^ e);
-                    texture_pause_button := None
-                | Ok tex -> texture_pause_button := Some tex
+              begin match
+                Tsdl_image.Image.load_texture r "assets/images/pause_button.png"
+              with
+              | Error (`Msg e) ->
+                  prerr_endline ("warning: failed to load pause_button: " ^ e);
+                  texture_pause_button := None
+              | Ok tex -> texture_pause_button := Some tex
               end;
-              begin
-                match
-                  Tsdl_image.Image.load_texture r
-                    "assets/images/home_button.png"
-                with
-                | Error (`Msg e) ->
-                    prerr_endline ("warning: failed to load home_button: " ^ e);
-                    texture_home_button := None
-                | Ok tex -> texture_home_button := Some tex
+              begin match
+                Tsdl_image.Image.load_texture r "assets/images/home_button.png"
+              with
+              | Error (`Msg e) ->
+                  prerr_endline ("warning: failed to load home_button: " ^ e);
+                  texture_home_button := None
+              | Ok tex -> texture_home_button := Some tex
               end;
-              begin
-                match
-                  Tsdl_image.Image.load_texture r
-                    "assets/images/paused_title.png"
-                with
-                | Error (`Msg e) ->
-                    prerr_endline ("warning: failed to load paused_title: " ^ e);
-                    texture_paused_title := None
-                | Ok tex -> texture_paused_title := Some tex
+              begin match
+                Tsdl_image.Image.load_texture r "assets/images/paused_title.png"
+              with
+              | Error (`Msg e) ->
+                  prerr_endline ("warning: failed to load paused_title: " ^ e);
+                  texture_paused_title := None
+              | Ok tex -> texture_paused_title := Some tex
               end;
 
               (* Font *)
-              begin
-                match Ttf.init () with
-                | Error (`Msg e) ->
-                    prerr_endline ("TTF init error: " ^ e);
-                    font := None;
-                    font_small_italic := None
-                | Ok () ->
-                    (match Ttf.open_font "assets/fonts/Roboto.ttf" 24 with
-                    | Ok f -> font := Some f
-                    | Error (`Msg e) ->
-                        prerr_endline ("Failed to load font: " ^ e);
-                        font := None);
-                    (match Ttf.open_font "assets/fonts/Roboto.ttf" 14 with
-                    | Ok f ->
-                        Ttf.set_font_style f Ttf.Style.italic;
-                        font_small_italic := Some f
-                    | Error (`Msg e) ->
-                        prerr_endline ("Failed to load small italic font: " ^ e);
-                        font_small_italic := None);
-                    ()
+              begin match Ttf.init () with
+              | Error (`Msg e) ->
+                  prerr_endline ("TTF init error: " ^ e);
+                  font := None;
+                  font_small_italic := None
+              | Ok () ->
+                  (match Ttf.open_font "assets/fonts/Roboto.ttf" 24 with
+                  | Ok f -> font := Some f
+                  | Error (`Msg e) ->
+                      prerr_endline ("Failed to load font: " ^ e);
+                      font := None);
+                  (match Ttf.open_font "assets/fonts/Roboto.ttf" 14 with
+                  | Ok f ->
+                      Ttf.set_font_style f Ttf.Style.italic;
+                      font_small_italic := Some f
+                  | Error (`Msg e) ->
+                      prerr_endline ("Failed to load small italic font: " ^ e);
+                      font_small_italic := None);
+                  ()
               end
         end
     end
@@ -359,15 +333,13 @@ let create () =
 let set_bg_ground_offset n = bg_ground_offset := n
 
 let close () =
-  begin
-    match !renderer with
-    | Some r -> Sdl.destroy_renderer r
-    | None -> ()
+  begin match !renderer with
+  | Some r -> Sdl.destroy_renderer r
+  | None -> ()
   end;
-  begin
-    match !window with
-    | Some w -> Sdl.destroy_window w
-    | None -> ()
+  begin match !window with
+  | Some w -> Sdl.destroy_window w
+  | None -> ()
   end;
   Sdl.quit ()
 
@@ -379,29 +351,28 @@ let clear () =
       ignore (Sdl.render_clear r);
 
       (* Scroll background *)
-      begin
-        match !bg_texture with
-        | None -> ()
-        | Some btex ->
-            let now = Unix.gettimeofday () in
-            let dt = now -. !bg_last_time in
-            bg_last_time := now;
+      begin match !bg_texture with
+      | None -> ()
+      | Some btex ->
+          let now = Unix.gettimeofday () in
+          let dt = now -. !bg_last_time in
+          bg_last_time := now;
 
-            let o = !bg_offset +. (!bg_speed *. dt) in
-            let w = !bg_tex_w in
-            if w > 0 then begin
-              let o =
-                if o >= float_of_int w then mod_float o (float_of_int w) else o
-              in
-              bg_offset := o;
-              let start_x = -int_of_float o in
-              let x = ref start_x in
-              while !x < width do
-                let dst = Sdl.Rect.create ~x:!x ~y:0 ~w ~h:height in
-                ignore (Sdl.render_copy r btex ~dst);
-                x := !x + w
-              done
-            end
+          let o = !bg_offset +. (!bg_speed *. dt) in
+          let w = !bg_tex_w in
+          if w > 0 then begin
+            let o =
+              if o >= float_of_int w then mod_float o (float_of_int w) else o
+            in
+            bg_offset := o;
+            let start_x = -int_of_float o in
+            let x = ref start_x in
+            while !x < width do
+              let dst = Sdl.Rect.create ~x:!x ~y:0 ~w ~h:height in
+              ignore (Sdl.render_copy r btex ~dst);
+              x := !x + w
+            done
+          end
       end
 
 (* compute_draw_coords: given model caml (x: float, y: float height above
@@ -519,13 +490,12 @@ let draw_text text x y =
       | Error _ -> ()
       | Ok surface ->
           let w, h = Sdl.get_surface_size surface in
-          begin
-            match Sdl.create_texture_from_surface r surface with
-            | Ok tex ->
-                let dst = Sdl.Rect.create ~x ~y ~w ~h in
-                Sdl.render_copy r tex ~dst |> ignore;
-                Sdl.destroy_texture tex
-            | Error _ -> ()
+          begin match Sdl.create_texture_from_surface r surface with
+          | Ok tex ->
+              let dst = Sdl.Rect.create ~x ~y ~w ~h in
+              Sdl.render_copy r tex ~dst |> ignore;
+              Sdl.destroy_texture tex
+          | Error _ -> ()
           end;
           Sdl.free_surface surface
     end
@@ -540,13 +510,12 @@ let draw_text_small_italic text x y =
       | Error _ -> ()
       | Ok surface ->
           let w, h = Sdl.get_surface_size surface in
-          begin
-            match Sdl.create_texture_from_surface r surface with
-            | Ok tex ->
-                let dst = Sdl.Rect.create ~x ~y ~w ~h in
-                Sdl.render_copy r tex ~dst |> ignore;
-                Sdl.destroy_texture tex
-            | Error _ -> ()
+          begin match Sdl.create_texture_from_surface r surface with
+          | Ok tex ->
+              let dst = Sdl.Rect.create ~x ~y ~w ~h in
+              Sdl.render_copy r tex ~dst |> ignore;
+              Sdl.destroy_texture tex
+          | Error _ -> ()
           end;
           Sdl.free_surface surface
     end
@@ -665,8 +634,8 @@ let draw_paused_overlay () =
       in
       let total_w =
         (match pause_dims with
-        | Some (_, w, _) -> w
-        | None -> 0)
+          | Some (_, w, _) -> w
+          | None -> 0)
         + (match home_dims with
           | Some (_, w, _) -> w
           | None -> 0)
@@ -674,30 +643,28 @@ let draw_paused_overlay () =
       in
       let start_x = (width - total_w) / 2 in
       let next_x = ref start_x in
-      begin
-        match pause_dims with
-        | Some (tex, target_w, target_h) -> (
-            let x = !next_x in
-            let rect = Sdl.Rect.create ~x ~y:button_y ~w:target_w ~h:target_h in
-            pause_button_rect := Some (x, button_y, target_w, target_h);
-            ignore (Sdl.render_copy r tex ~dst:rect);
-            next_x :=
-              !next_x + target_w
-              +
-              match home_dims with
-              | Some _ -> gap
-              | None -> 0)
-        | None -> pause_button_rect := None
+      begin match pause_dims with
+      | Some (tex, target_w, target_h) -> (
+          let x = !next_x in
+          let rect = Sdl.Rect.create ~x ~y:button_y ~w:target_w ~h:target_h in
+          pause_button_rect := Some (x, button_y, target_w, target_h);
+          ignore (Sdl.render_copy r tex ~dst:rect);
+          next_x :=
+            !next_x + target_w
+            +
+            match home_dims with
+            | Some _ -> gap
+            | None -> 0)
+      | None -> pause_button_rect := None
       end;
-      begin
-        match home_dims with
-        | Some (tex, target_w, target_h) ->
-            let x = !next_x in
-            let rect = Sdl.Rect.create ~x ~y:button_y ~w:target_w ~h:target_h in
-            home_button_rect := Some (x, button_y, target_w, target_h);
-            ignore (Sdl.render_copy r tex ~dst:rect);
-            next_x := !next_x + target_w
-        | None -> home_button_rect := None
+      begin match home_dims with
+      | Some (tex, target_w, target_h) ->
+          let x = !next_x in
+          let rect = Sdl.Rect.create ~x ~y:button_y ~w:target_w ~h:target_h in
+          home_button_rect := Some (x, button_y, target_w, target_h);
+          ignore (Sdl.render_copy r tex ~dst:rect);
+          next_x := !next_x + target_w
+      | None -> home_button_rect := None
       end
 
 (* Draw a centered banner with text and score. *)
@@ -796,8 +763,8 @@ let draw_start_images () =
           ignore (Sdl.render_copy r t2 ~dst:(Sdl.Rect.create ~x ~y ~w:w2 ~h:h2))
       | None, None -> ())
 
-(* Game-over screen. Only shows the final score here. High score is shown
-   during gameplay via [draw_score]. *)
+(* Game-over screen. Only shows the final score here. High score is shown during
+   gameplay via [draw_score]. *)
 let draw_game_over_images score =
   match !renderer with
   | None -> ()

@@ -123,6 +123,63 @@ let test_high_score_io _ =
   Model.high_score_file := old_file;
   try Sys.remove temp_file with _ -> ()
 
+(* Malformed high score file should fall back to 0 *)
+let test_high_score_malformed _ =
+  let temp_file = "test_highscore_bad.txt" in
+  let old_file = !Model.high_score_file in
+  Model.high_score_file := temp_file;
+  let oc = open_out temp_file in
+  output_string oc "notanint\n";
+  close_out oc;
+  let s = Model.initial () in
+  assert_equal 0 s.Model.high_score;
+  Model.high_score_file := old_file;
+  try Sys.remove temp_file with _ -> ()
+
+(* Power-up should not spawn if blocked by a nearby obstacle at spawn spot *)
+let test_powerup_blocked_by_obstacle _ =
+  let s = Model.initial () in
+  let blocker = Model.{ x = 1200.0; y = 0.0; variant = 0; inset = 0.0 } in
+  let s =
+    {
+      s with
+      score = 2000;
+      obstacles = [ blocker ];
+      powerups = [];
+      next_powerup_score = 1000;
+    }
+  in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
+  assert_equal 0 (List.length s'.Model.powerups) ~printer:string_of_int
+
+(* Power-up spawn height should be within expected bounds when generated *)
+let test_powerup_height_bounds _ =
+  Random.init 42;
+  let s = Model.initial () in
+  let s =
+    {
+      s with
+      score = 5000;
+      obstacles = [];
+      powerups = [];
+      next_powerup_score = 0;
+    }
+  in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
+  match s'.Model.powerups with
+  | [] -> assert_failure "expected a powerup to spawn"
+  | p :: _ ->
+      assert_bool "powerup y >= 0" (p.Model.y >= 0.0);
+      assert_bool "powerup y <= 80" (p.Model.y <= 80.0)
+
+(* Obstacle cooldown should reset and spawn a new obstacle when elapsed *)
+let test_obstacle_spawn_resets_cooldown _ =
+  let s = Model.initial () in
+  let s = { s with obs_cooldown = -0.1; obstacles = []; elapsed_secs = 5.0 } in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
+  assert_bool "spawned obstacle" (List.length s'.Model.obstacles >= 1);
+  assert_bool "cooldown reset positive" (s'.Model.obs_cooldown > 0.0)
+
 (* Power-up should spawn when score crosses threshold and none are on screen *)
 let test_powerup_spawns _ =
   let s = Model.initial () in
@@ -167,6 +224,51 @@ let test_powerup_flash_decays _ =
   assert_bool "flash reduced" (s'.Model.powerup_flash < s.Model.powerup_flash);
   assert_bool "flash non-negative" (s'.Model.powerup_flash >= 0.0)
 
+(* Missing high score file should default to 0 without exception *)
+let test_high_score_missing_file _ =
+  let temp_file = "does_not_exist_hs.txt" in
+  let old_file = !Model.high_score_file in
+  if Sys.file_exists temp_file then Sys.remove temp_file;
+  Model.high_score_file := temp_file;
+  let s = Model.initial () in
+  assert_equal 0 s.Model.high_score;
+  Model.high_score_file := old_file
+
+(* Score and timers stay frozen when game_over is true *)
+let test_game_over_state_frozen _ =
+  let s =
+    {
+      (Model.initial ()) with
+      game_over = true;
+      score = 1234;
+      obstacles = [ Model.{ x = 10.0; y = 0.0; variant = 0; inset = 0.0 } ];
+      powerups = [ Model.{ x = 20.0; y = 0.0; inset = 0.0 } ];
+      obs_cooldown = 5.0;
+      next_powerup_score = 500;
+      powerup_flash = 1.0;
+    }
+  in
+  let s' = Model.update s ~jump:true ~duck:true ~dt:1.0 in
+  assert_equal s.Model.score s'.Model.score;
+  assert_equal s.Model.game_over s'.Model.game_over;
+  assert_equal (List.length s.Model.obstacles) (List.length s'.Model.obstacles);
+  assert_equal (List.length s.Model.powerups) (List.length s'.Model.powerups);
+  assert_bool "cooldown unchanged"
+    (float_eq s.Model.obs_cooldown s'.Model.obs_cooldown);
+  assert_equal s.Model.next_powerup_score s'.Model.next_powerup_score;
+  assert_bool "powerup flash unchanged"
+    (float_eq s.Model.powerup_flash s'.Model.powerup_flash)
+
+(* Obstacle cooldown decreases but does not spawn when still positive *)
+let test_obstacle_cooldown_decrements _ =
+  let s = Model.initial () in
+  let initial_count = List.length s.Model.obstacles in
+  let s = { s with obs_cooldown = 1.0 } in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.1 in
+  assert_bool "obstacle count unchanged"
+    (List.length s'.Model.obstacles = initial_count);
+  assert_bool "cooldown decreased" (s'.Model.obs_cooldown < s.Model.obs_cooldown)
+
 (* Collecting a power-up should advance the threshold and step size *)
 let test_powerup_advances_threshold _ =
   let s = Model.initial () in
@@ -205,6 +307,19 @@ let test_powerup_not_spawned_on_collision _ =
   assert_bool "collision happened" s'.Model.game_over;
   assert_equal 0 (List.length s'.Model.powerups) ~printer:string_of_int
 
+(* Ducking inset should reduce collision and possibly avoid edge contact *)
+let test_duck_inset_reduces_collision _ =
+  let s = Model.initial () in
+  let caml =
+    { s.Model.caml with x = 50.0; y = 0.0; inset = Model.caml_standing_inset }
+  in
+  let obstacle = Model.{ x = 86.0; y = 0.0; variant = 0; inset = 5.0 } in
+  let s = { s with caml; obstacles = [ obstacle ]; score = 0 } in
+  let s_standing = Model.update s ~jump:false ~duck:false ~dt:0.0 in
+  let s_ducking = Model.update s ~jump:false ~duck:true ~dt:0.0 in
+  assert_bool "collision when standing" s_standing.Model.game_over;
+  assert_bool "no collision when ducking" (not s_ducking.Model.game_over)
+
 (* Ducking on ground should reduce inset *)
 let test_duck_inset_ground _ =
   let s = Model.initial () in
@@ -224,6 +339,16 @@ let test_duck_inset_air _ =
   assert_bool "ducking in air -> standing inset"
     (float_eq s'.Model.caml.inset Model.caml_standing_inset);
   assert_bool "ducking flag false because in air" (not s'.Model.caml.duck)
+
+(* Duck flag should reset when airborne even if duck input is true *)
+let test_duck_flag_resets_in_air _ =
+  let s = Model.initial () in
+  let caml = { s.Model.caml with y = 50.0 } in
+  let s = { s with caml } in
+  let s' = Model.update s ~jump:false ~duck:true ~dt:0.05 in
+  assert_bool "duck flag false in air" (not s'.Model.caml.duck);
+  assert_bool "inset remains standing"
+    (float_eq s'.Model.caml.inset Model.caml_standing_inset)
 
 (* Power-up off screen should be removed *)
 let test_powerup_offscreen _ =
@@ -328,6 +453,196 @@ let test_powerup_spawn_blocked _ =
     (List.length s'.Model.powerups)
     ~msg:"powerup spawn should be blocked by obstacles"
 
+(* Power-up threshold should grow geometrically over multiple collections *)
+let test_powerup_threshold_growth _ =
+  let s = Model.initial () in
+  let powerup = Model.{ x = s.Model.caml.x; y = s.Model.caml.y; inset = 0.0 } in
+  let s =
+    {
+      s with
+      score = 2000;
+      powerups = [ powerup ];
+      next_powerup_score = 1000;
+      powerup_step = 2000;
+      obstacles = [];
+    }
+  in
+  let s1 = Model.update s ~jump:false ~duck:false ~dt:0.0 in
+  let s1 = { s1 with powerups = [ powerup ]; score = s1.Model.score + 1000 } in
+  let s2 = Model.update s1 ~jump:false ~duck:false ~dt:0.0 in
+  assert_bool "threshold grew twice"
+    (s2.Model.next_powerup_score > s1.Model.next_powerup_score);
+  assert_bool "step grew twice" (s2.Model.powerup_step > s1.Model.powerup_step)
+
+(* Power-up spawns to the right of existing obstacles (off-screen) *)
+let test_powerup_spawns_offscreen _ =
+  let s = Model.initial () in
+  let obs = Model.{ x = 900.0; y = 0.0; variant = 0; inset = 5.0 } in
+  let s =
+    {
+      s with
+      obstacles = [ obs ];
+      powerups = [];
+      score = 5000;
+      next_powerup_score = 0;
+    }
+  in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
+  match s'.Model.powerups with
+  | [] -> assert_failure "expected a powerup to spawn"
+  | p :: _ -> assert_bool "powerup spawns to the right" (p.Model.x > obs.Model.x)
+
+(* Power-up flash should decay to zero after sufficient time *)
+let test_powerup_flash_zero_after_decay _ =
+  let base = Model.initial () in
+  let s = { base with powerup_flash = 0.5 } in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:2.0 in
+  assert_bool "flash fully decayed" (float_eq s'.Model.powerup_flash 0.0)
+
+(* Power-up spawn should not advance threshold if not collected *)
+let test_powerup_threshold_static_without_collect _ =
+  let s = Model.initial () in
+  let s =
+    {
+      s with
+      score = 5000;
+      powerups = [];
+      obstacles = [];
+      next_powerup_score = 0;
+      powerup_step = 2000;
+    }
+  in
+  let s_spawn = Model.update s ~jump:false ~duck:false ~dt:0.0 in
+  let s_move = Model.update s_spawn ~jump:false ~duck:false ~dt:0.5 in
+  assert_bool "powerup still present" (List.length s_spawn.Model.powerups = 1);
+  assert_equal s.Model.next_powerup_score s_move.Model.next_powerup_score;
+  assert_equal s.Model.powerup_step s_move.Model.powerup_step
+
+(* Multiple powerups offscreen should all be pruned *)
+let test_multiple_powerups_pruned_offscreen _ =
+  let s = Model.initial () in
+  let p1 = Model.{ x = 10.0; y = 0.0; inset = 0.0 } in
+  let p2 = Model.{ x = 30.0; y = 20.0; inset = 0.0 } in
+  let s = { s with powerups = [ p1; p2 ] } in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:5.0 in
+  assert_equal 0 (List.length s'.Model.powerups) ~printer:string_of_int
+
+(* Score should not increase when game_over is true *)
+let test_score_frozen_when_game_over _ =
+  let base = Model.initial () in
+  let s = { base with game_over = true; score = 200 } in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:1.0 in
+  assert_equal s.Model.score s'.Model.score ~printer:string_of_int
+
+(* Score should remain unchanged when dt = 0 *)
+let test_score_unchanged_with_zero_dt _ =
+  let s = Model.initial () in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
+  assert_equal s.Model.score s'.Model.score ~printer:string_of_int
+
+(* Score over multiple frames approximates combined dt score gain *)
+let test_score_accumulates_over_frames _ =
+  let s = Model.initial () in
+  let dt = 0.1 in
+  let s1 = Model.update s ~jump:false ~duck:false ~dt in
+  let s2 = Model.update s1 ~jump:false ~duck:false ~dt in
+  let combined = Model.update s ~jump:false ~duck:false ~dt:(2. *. dt) in
+  assert_bool "score accumulated similar"
+    (abs (s2.Model.score - combined.Model.score) <= 5)
+
+(* High score should not update if current score is lower on game over *)
+let test_high_score_not_updated_when_lower _ =
+  let s = Model.initial () in
+  let s =
+    {
+      s with
+      high_score = 1000;
+      score = 500;
+      caml = { s.Model.caml with x = 100.0; y = 0.0 };
+      obstacles = [ Model.{ x = 100.0; y = 0.0; variant = 0; inset = 0.0 } ];
+    }
+  in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
+  assert_bool "game over triggered" s'.Model.game_over;
+  assert_equal 1000 s'.Model.high_score
+
+(* Power-up blocked initially, then spawns after obstacle removed *)
+let test_powerup_spawns_after_block_removed _ =
+  Random.init 0;
+  let s = Model.initial () in
+  let blocker = Model.{ x = 1200.0; y = 0.0; variant = 0; inset = 0.0 } in
+  let s =
+    {
+      s with
+      score = 3000;
+      powerups = [];
+      obstacles = [ blocker ];
+      next_powerup_score = 1000;
+      obs_cooldown = 100.0;
+    }
+  in
+  let s_blocked = Model.update s ~jump:false ~duck:false ~dt:0.0 in
+  assert_equal 0 (List.length s_blocked.Model.powerups) ~printer:string_of_int;
+  let s_unblocked = { s_blocked with obstacles = []; obs_cooldown = 100.0 } in
+  let s_spawn = Model.update s_unblocked ~jump:false ~duck:false ~dt:0.0 in
+  assert_bool "powerup spawned after unblock"
+    (List.length s_spawn.Model.powerups = 1)
+
+(* Power-up step/threshold unchanged when spawn is blocked *)
+let test_powerup_threshold_static_when_blocked _ =
+  let s = Model.initial () in
+  let blocker = Model.{ x = 1200.0; y = 0.0; variant = 0; inset = 0.0 } in
+  let s =
+    {
+      s with
+      score = 2000;
+      powerups = [];
+      obstacles = [ blocker ];
+      next_powerup_score = 1000;
+      powerup_step = 2000;
+    }
+  in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
+  assert_equal 0 (List.length s'.Model.powerups);
+  assert_equal s.Model.next_powerup_score s'.Model.next_powerup_score;
+  assert_equal s.Model.powerup_step s'.Model.powerup_step
+
+(* New obstacle spawn should appear offscreen to the right after cooldown
+   reset *)
+let test_new_obstacle_spawn_position _ =
+  let s = Model.initial () in
+  let s =
+    {
+      s with
+      obstacles = [];
+      obs_cooldown = -0.1;
+      elapsed_secs = 10.0;
+      speed = Model.initial_speed;
+    }
+  in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
+  match s'.Model.obstacles with
+  | [] -> assert_failure "expected obstacle spawn"
+  | o :: _ -> assert_bool "spawned offscreen to the right" (o.Model.x >= 900.0)
+
+(* Power-up spawns to the right of existing obstacles (off-screen) *)
+let test_powerup_spawns_offscreen _ =
+  let s = Model.initial () in
+  let obs = Model.{ x = 900.0; y = 0.0; variant = 0; inset = 5.0 } in
+  let s =
+    {
+      s with
+      obstacles = [ obs ];
+      powerups = [];
+      score = 5000;
+      next_powerup_score = 0;
+    }
+  in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
+  match s'.Model.powerups with
+  | [] -> assert_failure "expected a powerup to spawn"
+  | p :: _ -> assert_bool "powerup spawns to the right" (p.Model.x > obs.Model.x)
+
 let suite =
   "Model tests"
   >::: [
@@ -358,6 +673,8 @@ let suite =
          "save highscore fail" >:: test_save_high_score_failure;
          "is game over func" >:: test_is_game_over_func;
          "powerup blocked" >:: test_powerup_spawn_blocked;
+         "powerup threshold growth" >:: test_powerup_threshold_growth;
+         "powerup spawns offscreen" >:: test_powerup_spawns_offscreen;
        ]
 
 let () = run_test_tt_main suite

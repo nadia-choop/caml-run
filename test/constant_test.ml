@@ -17,12 +17,19 @@ let test_camel_wider_than_obstacle _ =
   assert_bool "camel is wider than obstacle"
     (Constants.camel_w > Constants.obstacle_w)
 
+(* Sanity check proportions: obstacle height roughly matches camel height *)
+let test_obstacle_height_reasonable _ =
+  assert_bool "obstacle height near camel height"
+    (Constants.obstacle_h >= Constants.camel_h *. 0.8
+    && Constants.obstacle_h <= Constants.camel_h *. 1.2)
+
 let suite =
   "constants"
   >::: [
          "constants" >:: test_constants;
          "dimensions positive" >:: test_dimensions_positive;
          "camel wider" >:: test_camel_wider_than_obstacle;
+         "obstacle height reasonable" >:: test_obstacle_height_reasonable;
        ]
 
 let () = run_test_tt_main suite
