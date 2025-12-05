@@ -61,7 +61,7 @@ let play_blocking (h : handle) =
   | None -> ()
   | Some pid -> ignore (waitpid [] pid)
 
-(* Background loop --------------------------------------------------------- *)
+(* Background loop *)
 
 let loop_pid : int option ref = ref None
 

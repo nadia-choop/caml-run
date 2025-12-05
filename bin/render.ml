@@ -234,6 +234,7 @@ let create () =
                     texture_powerup := None
                 | Ok tex -> texture_powerup := Some tex
               end;
+
               (* Backgrounds *)
               begin
                 match
@@ -797,7 +798,7 @@ let draw_start_images () =
           ignore (Sdl.render_copy r t2 ~dst:(Sdl.Rect.create ~x ~y ~w:w2 ~h:h2))
       | None, None -> ())
 
-(* Game-over screen. Only shows the *final score* here. High score is shown
+(* Game-over screen. Only shows the final score here. High score is shown
    during gameplay via [draw_score]. *)
 let draw_game_over_images score =
   match !renderer with

@@ -1,19 +1,5 @@
 (* Main entry point for the application *)
 
-(* Commented out until modules are implemented let () = let renderer =
-   Render.create () in let init_model = Model.initial () in
-
-   let rec loop model last_time = let input = Input.poll () in let now =
-   Unix.gettimeofday () in let dt = now -. last_time in
-
-   let model = Game.update ~model ~input ~dt in
-
-   Render.clear renderer; Render.draw renderer model; Render.present renderer;
-
-   if not (Game.is_game_over model) then loop model now in
-
-   loop init_model (Unix.gettimeofday ()); Render.close renderer *)
-
 open Unix
 
 let tip_messages =
@@ -126,7 +112,7 @@ let () =
       Render.draw_text tip_messages.(!tip_index) (int_of_float !tip_x) 20
   in
 
-  (* Wrapper needed because Render expects a sprite_variant, not an int *)
+  (* Wrapper needed because Render expects a sprite_variant not an int *)
   let draw_caml_sprite_preview ~sprite =
     let variant = List.nth Project3110.Model.all_sprites sprite in
     Render.draw_sprite_preview ~index:sprite ~sprite:variant
