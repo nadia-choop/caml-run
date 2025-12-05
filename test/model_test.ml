@@ -205,6 +205,129 @@ let test_powerup_not_spawned_on_collision _ =
   assert_bool "collision happened" s'.Model.game_over;
   assert_equal 0 (List.length s'.Model.powerups) ~printer:string_of_int
 
+(* Ducking on ground should reduce inset *)
+let test_duck_inset_ground _ =
+  let s = Model.initial () in
+  (* On ground by default *)
+  let s' = Model.update s ~jump:false ~duck:true ~dt:0.01 in
+  assert_bool "ducking on ground -> ducking inset"
+    (float_eq s'.Model.caml.inset Model.caml_ducking_inset);
+  assert_bool "ducking flag true" s'.Model.caml.duck
+
+(* Ducking in air should NOT reduce inset *)
+let test_duck_inset_air _ =
+  let s = Model.initial () in
+  (* Force caml into air *)
+  let caml = { s.Model.caml with y = 100.0 } in
+  let s = { s with caml } in
+  let s' = Model.update s ~jump:false ~duck:true ~dt:0.01 in
+  assert_bool "ducking in air -> standing inset"
+    (float_eq s'.Model.caml.inset Model.caml_standing_inset);
+  assert_bool "ducking flag false because in air" (not s'.Model.caml.duck)
+
+(* Power-up off screen should be removed *)
+let test_powerup_offscreen _ =
+  let s = Model.initial () in
+  let powerup = Model.{ x = 0.0; y = 0.0; inset = 0.0 } in
+  let s = { s with powerups = [ powerup ] } in
+  (* speed is approx 80. dt=2.0 -> moves 160 px left. 0 - 160 = -160. *)
+  (* width is ~50. -160 + 50 = -110 < 0. Should be pruned. *)
+  let s' = Model.update s ~jump:false ~duck:false ~dt:2.0 in
+  assert_equal 0 (List.length s'.Model.powerups) ~printer:string_of_int
+
+(* Test collision with standard cactus (variant 0, large inset) *)
+let test_collision_variant_0 _ =
+  let s = Model.initial () in
+  let caml = { s.Model.caml with x = 100.0; y = 0.0 } in
+  (* Variant 0 has inset 22.0. *)
+  (* If we place it exactly at x=100.0, it should collide easily. *)
+  let obs = Model.{ x = 100.0; y = 0.0; variant = 0; inset = 22.0 } in
+  let s = { s with caml; obstacles = [ obs ] } in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
+  assert_bool "collision with variant 0" s'.Model.game_over
+
+(* Test collision with small cactus (variant 1, small inset) *)
+let test_collision_variant_1 _ =
+  let s = Model.initial () in
+  let caml = { s.Model.caml with x = 100.0; y = 0.0 } in
+  (* Variant 1 has inset 6.0. Intended to be harder to hit? Or just tighter
+     box. *)
+  let obs = Model.{ x = 100.0; y = 0.0; variant = 1; inset = 6.0 } in
+  let s = { s with caml; obstacles = [ obs ] } in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
+  assert_bool "collision with variant 1" s'.Model.game_over
+
+(* Test corrupt high score file *)
+let test_corrupt_highscore_file _ =
+  let temp_file = "test_highscore_corrupt.txt" in
+  let old_file = !Model.high_score_file in
+  Model.high_score_file := temp_file;
+
+  (* Write garbage *)
+  let oc = open_out temp_file in
+  Printf.fprintf oc "NotAnInteger\n";
+  close_out oc;
+
+  (* Should gracefully return 0 *)
+  let s = Model.initial () in
+  assert_equal 0 s.Model.high_score;
+
+  Model.high_score_file := old_file;
+  if Sys.file_exists temp_file then Sys.remove temp_file
+
+(* Test save high score failure coverage *)
+let test_save_high_score_failure _ =
+  let old_file = !Model.high_score_file in
+  (* Use a directory path to force open_out to fail *)
+  Model.high_score_file := ".";
+  (* Should catch exception and return unit *)
+  (* Trigger save_high_score via update *)
+  let s = Model.initial () in
+  let caml = { s.Model.caml with x = 100.0; y = 0.0 } in
+  let obs = Model.{ x = 100.0; y = 0.0; variant = 0; inset = 0.0 } in
+  let s = { s with caml; obstacles = [ obs ]; score = 1000; high_score = 10 } in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
+  assert_bool "game over" s'.Model.game_over;
+  assert_equal 1000 s'.Model.high_score;
+  Model.high_score_file := old_file
+
+(* Test is_game_over function wrapper *)
+let test_is_game_over_func _ =
+  let s = Model.initial () in
+  assert_bool "not game over initially" (not (Model.is_game_over s));
+  let s_over = { s with game_over = true } in
+  assert_bool "game over now" (Model.is_game_over s_over)
+
+(* Test powerup spawn blocked by obstacle *)
+let test_powerup_spawn_blocked _ =
+  let s = Model.initial () in
+  (* Force conditions for spawn: score >= next_powerup_score, no powerups *)
+  (* But we want spawn to be blocked by obstacles at x=1200. *)
+  (* The spawn y is Random.float 80.0 (0..80). *)
+  (* We need obstacles near x=1200 that cover all possible y values (0..80). *)
+  (* powerup_spot_is_clear checks abs(o.y - y) < 10. *)
+  (* So we need obstacles spaced < 20 apart. Let's place them every 15. *)
+  let obstacles =
+    [ 0.0; 15.0; 30.0; 45.0; 60.0; 75.0; 90.0 ]
+    |> List.map (fun y -> Model.{ x = 1200.0; y; variant = 0; inset = 0.0 })
+  in
+  let s =
+    {
+      s with
+      score = 2000;
+      next_powerup_score = 1000;
+      powerups = [];
+      obstacles;
+      obs_cooldown = 100.0 (* prevent random obstacles spawning *);
+    }
+  in
+  (* Update should try to spawn, check obstacles, find it blocked, and return
+     same powerups list (empty) *)
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.01 in
+  assert_equal 0
+    (List.length s'.Model.powerups)
+    ~msg:"powerup spawn should be blocked by obstacles"
+
 let suite =
   "Model tests"
   >::: [
@@ -226,6 +349,15 @@ let suite =
          "powerup advances threshold" >:: test_powerup_advances_threshold;
          "powerup not spawned on collision"
          >:: test_powerup_not_spawned_on_collision;
+         "duck inset ground" >:: test_duck_inset_ground;
+         "duck inset air" >:: test_duck_inset_air;
+         "powerup offscreen" >:: test_powerup_offscreen;
+         "collision variant 0" >:: test_collision_variant_0;
+         "collision variant 1" >:: test_collision_variant_1;
+         "corrupt highscore" >:: test_corrupt_highscore_file;
+         "save highscore fail" >:: test_save_high_score_failure;
+         "is game over func" >:: test_is_game_over_func;
+         "powerup blocked" >:: test_powerup_spawn_blocked;
        ]
 
 let () = run_test_tt_main suite

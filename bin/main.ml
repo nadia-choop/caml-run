@@ -308,14 +308,15 @@ let () =
         if !celebrate_timer > 0.0 then
           celebrate_timer := max 0.0 (!celebrate_timer -. dt);
         if
-          not !paused
-          && not (Game.is_game_over next_state)
+          (not !paused)
+          && (not (Game.is_game_over next_state))
           && next_state.Project3110.Model.score >= !next_celebrate_score
         then (
           celebrate_timer := !celebrate_duration;
           next_celebrate_score := !next_celebrate_score + !celebrate_step;
           celebrate_step :=
-            int_of_float (float_of_int !celebrate_step *. celebrate_step_growth_factor);
+            int_of_float
+              (float_of_int !celebrate_step *. celebrate_step_growth_factor);
           celebrate_duration :=
             max celebrate_duration_min
               (!celebrate_duration *. celebrate_duration_decay));
