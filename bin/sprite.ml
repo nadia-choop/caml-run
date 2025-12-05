@@ -16,17 +16,21 @@ let sprites = [| "Default"; "Hacker"; "Neon"; "Santa"; "Skater"; "Superhero" |]
 (* Backstories for each sprite *)
 let sprite_backstory =
   [|
-    "The original camel is tough, loyal, and forged by endless deserts. Press \
+    "The original camel is super duper tough, loyal, and forged by endless \
+     deserts and fun CS3110 lectures! Press the up arrow to go back to \
+     selection.";
+    "A cyber camel who escaped a dataprison by writing test cases to figure \
+     out a loophole. Press the up arrow to go back to selection.";
+    "A neon soaked runner raised under the glowing vines of Baker 200. Press \
      the up arrow to go back to selection.";
-    "A cyber camel who escaped a dataprison by rewriting its own code. Press \
-     the up arrow to go back to selection.";
-    "A neon soaked runner raised under the glowing vines of Electra Prime. \
-     Press the up arrow to go back to selection.";
     "A festive camel who once filled in for reindeer during a blizzard strike. \
-     Press the up arrow to go back to selection.";
-    "A rebellious dune skater who treats sand dunes like half pipes. Press the \
-     up arrow to go back to selection.";
-    "A superhero camel who gained powers from radioactive cactus juice. Press \
+     Still came to class when it was 5 degrees. Press the up arrow to go back \
+     to selection.";
+    "A rebellious dune skater who treats sand dunes like half pipes. Dune \
+     warrior, knows every command by heart. Press the up arrow to go back to \
+     selection.";
+    "A superhero camel who gained powers from radioactive cactus juice. Saves \
+     his 3110 final project from crashing 5 minutes before the deadline. Press \
      the up arrow to go back to selection.";
   |]
 
