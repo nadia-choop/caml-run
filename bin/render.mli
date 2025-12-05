@@ -80,8 +80,3 @@ val draw_text : string -> int -> int -> unit
 
 val measure_text : string -> (int * int) option
 (** Return the pixel width/height of the rendered [text] when using the UI font. *)
-
-val draw_pause_button : x:int -> y:int -> scale:float -> unit
-val draw_pause_title : x:int -> y:int -> scale:float -> unit
-val pause_button_size : unit -> int * int
-val pause_title_size : unit -> int * int
