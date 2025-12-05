@@ -1,4 +1,5 @@
-(* Input module - handle user input using Tsdl *)
+(* Input module: handle user input using Tsdl *)
+
 open Tsdl
 
 type t = {

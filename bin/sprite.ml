@@ -1,3 +1,5 @@
+(* Sprite selection and backstory viewer. Scroll with arrows, L for lore, SPACE to select. *)
+
 open Input
 open Tsdl
 
@@ -112,10 +114,10 @@ let run ~(renderer : (module RENDERER)) ~(poll : unit -> Input.t) : t =
           last_change_time := now)
       end;
 
-      (* L → learn backstory *)
+      (* L = learn backstory *)
       if lore then show_backstory ~renderer ~poll !index;
 
-      (* SPACE → confirm *)
+      (* SPACE = confirm *)
       if inp.jump then finished := true;
 
       (* Draw selection screen *)

@@ -1,7 +1,5 @@
-(* Render module - simple rectangle renderer using Tsdl. This implementation
-   currently draws a filled rectangle as the caml. Sprite loading (camel.png)
-   will be added later; for now rectangle and the pure helper
-   `compute_draw_coords` are available and tested. *)
+(* Render module: loads images, draws sprites/obstacles/background, and handles
+   text + UI elements using SDL. *)
 
 open Project3110
 open Tsdl

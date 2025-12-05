@@ -1,5 +1,4 @@
-(* Convenience Sound module that shells out to native players (afplay/aplay). If
-   no player is found we silently no-op so gameplay continues unhindered. *)
+(* Simple shell-based sound system. Uses afplay/aplay when available otherwise silently disables audio. *)
 
 open Unix
 

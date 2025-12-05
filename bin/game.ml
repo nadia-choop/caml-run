@@ -1,4 +1,4 @@
-(* Game module - main game loop and logic *)
+(* Game module: main game loop and logic *)
 
 open Project3110
 open Model
