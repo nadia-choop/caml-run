@@ -15,6 +15,7 @@ depends: [
   "tsdl"
   "tsdl-image"
   "tsdl-ttf"
+  "bisect_ppx" {>= "2.8.0" & with-test}
   "odoc" {with-doc}
 ]
 build: [

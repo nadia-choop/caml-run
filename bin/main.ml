@@ -15,7 +15,6 @@
    loop init_model (Unix.gettimeofday ()); Render.close renderer *)
 
 open Unix
-
 module Sound = Project3110.Sound
 
 let cap_frame dt =
@@ -28,10 +27,12 @@ let () =
   Render.create ();
   Render.set_bg_ground_offset (-12);
   (* Initialize sound system (best-effort). Place sound files under
-    assets/sounds/ (jump.wav, hit.wav). If missing, Sound will no-op.) *)
+     assets/sounds/ (jump.wav, hit.wav). If missing, Sound will no-op.) *)
   Sound.init ();
   let snd_jump = Sound.load "assets/sounds/jump.wav" in
   let snd_hit = Sound.load "assets/sounds/hit.wav" in
+  (* Swap out the file passed to [Sound.load] above if you want a different
+     background track. Keep the loop running to retain ambient audio. *)
 
   let poll = Input.poll in
   let last_input = ref Input.empty in
@@ -86,10 +87,8 @@ let () =
     Render.clear ();
     List.iter Render.draw_obstacle state.Project3110.Model.obstacles;
     Render.draw_caml_with_input ~input state.Project3110.Model.caml;
-    Render.draw_score
-  state.Project3110.Model.score
-  state.Project3110.Model.high_score
-
+    Render.draw_score state.Project3110.Model.score
+      state.Project3110.Model.high_score
   in
 
   let present () = Render.present () in
@@ -132,10 +131,10 @@ let () =
         let dt = now -. !last_time in
         last_time := now;
         (* Play jump sound on rising edge of jump input *)
-        if input.Input.jump && not prev_input.Input.jump then Sound.play snd_jump;
+        if input.Input.jump && not prev_input.Input.jump then
+          Sound.play snd_jump;
         let next_state =
-          if Game.is_game_over state then state
-          else Game.step ~state ~input ~dt
+          if Game.is_game_over state then state else Game.step ~state ~input ~dt
         in
         (* Play hit sound when transitioning into game-over *)
         if Game.is_game_over next_state && not (Game.is_game_over state) then
@@ -149,8 +148,7 @@ let () =
         present ();
         let sleep_t = target -. dt in
         if sleep_t > 0. then Unix.sleepf sleep_t;
-        if Game.is_game_over next_state then
-          game_over_loop next_state
+        if Game.is_game_over next_state then game_over_loop next_state
         else loop next_state
     in
     loop state

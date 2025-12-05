@@ -33,3 +33,10 @@ Gameplay
 Game Over
  - Dedicated game-over screen showing an image and the final score.
  - Press Space to restart the game with the previously chosen sprite.
+
+## Testing & coverage
+
+- Run the full OUnit suite with `dune runtest` from the repo root.
+- Enable Bisect instrumentation to measure coverage via `BISECT_COVERAGE=YES dune runtest`.
+- Generate an HTML report with `bisect-ppx-report html` (outputs under `_coverage/`).
+- For a quick terminal summary, run `bisect-ppx-report summary` after the instrumented tests.
