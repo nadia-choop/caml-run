@@ -210,8 +210,7 @@ let create () =
                     "assets/images/flying_camel.png"
                 with
                 | Error (`Msg e) ->
-                    prerr_endline
-                      ("warning: failed to load flying_camel: " ^ e);
+                    prerr_endline ("warning: failed to load flying_camel: " ^ e);
                     texture_flying_camel := None
                 | Ok tex -> texture_flying_camel := Some tex
               end;
@@ -221,8 +220,7 @@ let create () =
                     "assets/images/powerup_star.png"
                 with
                 | Error (`Msg e) ->
-                    prerr_endline
-                      ("warning: failed to load powerup_star: " ^ e);
+                    prerr_endline ("warning: failed to load powerup_star: " ^ e);
                     texture_powerup := None
                 | Ok tex -> texture_powerup := Some tex
               end;
@@ -276,8 +274,7 @@ let create () =
               end;
               begin
                 match
-                  Tsdl_image.Image.load_texture r
-                    "assets/images/game_over.png"
+                  Tsdl_image.Image.load_texture r "assets/images/game_over.png"
                 with
                 | Error (`Msg e) ->
                     prerr_endline ("warning: failed to load game_over: " ^ e);
@@ -365,9 +362,7 @@ let clear () =
             let w = !bg_tex_w in
             if w > 0 then begin
               let o =
-                if o >= float_of_int w then
-                  mod_float o (float_of_int w)
-                else o
+                if o >= float_of_int w then mod_float o (float_of_int w) else o
               in
               bg_offset := o;
               let start_x = -int_of_float o in
@@ -398,19 +393,19 @@ let compute_draw_coords_obs (obs : Model.obstacle) : int * int * int * int =
 let draw_caml (caml : Model.caml) =
   match !renderer with
   | None -> ()
-  | Some r ->
+  | Some r -> (
       let x, y, w, h = compute_draw_coords caml in
       let rect = Sdl.Rect.create ~x ~y ~w ~h in
       match !texture with
       | Some t -> ignore (Sdl.render_copy r t ~dst:rect)
       | None ->
           Sdl.set_render_draw_color r 0 0 0 255 |> ignore;
-          Sdl.render_fill_rect r (Some rect) |> ignore
+          Sdl.render_fill_rect r (Some rect) |> ignore)
 
 let draw_caml_with_input ~input:_ (caml : Model.caml) =
   match !renderer with
   | None -> ()
-  | Some r ->
+  | Some r -> (
       let x, y, w, h = compute_draw_coords caml in
       let rect = Sdl.Rect.create ~x ~y ~w ~h in
       let tex =
@@ -422,13 +417,13 @@ let draw_caml_with_input ~input:_ (caml : Model.caml) =
       | Some t -> ignore (Sdl.render_copy r t ~dst:rect)
       | None ->
           Sdl.set_render_draw_color r 0 0 0 255 |> ignore;
-          Sdl.render_fill_rect r (Some rect) |> ignore
+          Sdl.render_fill_rect r (Some rect) |> ignore)
 
 (* Draw a preview of a sprite during selection screen *)
 let draw_sprite_preview ~index:_ ~sprite =
   match !renderer with
   | None -> ()
-  | Some r ->
+  | Some r -> (
       let tex =
         match sprite with
         | Model.Og -> !tex_default
@@ -447,12 +442,12 @@ let draw_sprite_preview ~index:_ ~sprite =
       | Some t -> ignore (Sdl.render_copy r t ~dst:rect)
       | None ->
           Sdl.set_render_draw_color r 0 0 0 255 |> ignore;
-          Sdl.render_fill_rect r (Some rect) |> ignore
+          Sdl.render_fill_rect r (Some rect) |> ignore)
 
 let draw_obstacle (obs : Model.obstacle) =
   match !renderer with
   | None -> ()
-  | Some r ->
+  | Some r -> (
       let x, y0, w, h = compute_draw_coords_obs obs in
       let y = if obs.variant = 3 then y0 - 32 else y0 in
       let rect = Sdl.Rect.create ~x ~y ~w ~h in
@@ -468,7 +463,7 @@ let draw_obstacle (obs : Model.obstacle) =
       | Some t -> ignore (Sdl.render_copy r t ~dst:rect)
       | None ->
           Sdl.set_render_draw_color r 0 0 0 255 |> ignore;
-          Sdl.render_fill_rect r (Some rect) |> ignore
+          Sdl.render_fill_rect r (Some rect) |> ignore)
 
 let draw_powerup (p : Model.powerup) =
   match !renderer with
@@ -479,8 +474,8 @@ let draw_powerup (p : Model.powerup) =
           let ground_y = height - 40 + !bg_ground_offset in
           let x = int_of_float p.x in
           let y = ground_y - int_of_float p.y - sprite_h in
-          let target_h = max 32 ((sprite_h * 3) / 4) in
-          let target_w = max 32 ((sprite_w * 3) / 4) in
+          let target_h = max 32 (sprite_h * 3 / 4) in
+          let target_w = max 32 (sprite_w * 3 / 4) in
           let rect = Sdl.Rect.create ~x ~y ~w:target_w ~h:target_h in
           ignore (Sdl.render_copy r tex ~dst:rect)
       | None -> ())
@@ -553,8 +548,7 @@ let draw_flying_camel_slide ~progress =
           let x_start = width in
           let x_end = -target_w in
           let x =
-            x_start
-            + int_of_float ((float_of_int (x_end - x_start)) *. clamped)
+            x_start + int_of_float (float_of_int (x_end - x_start) *. clamped)
           in
           let y = height / 10 in
           let dst = Sdl.Rect.create ~x ~y ~w:target_w ~h:target_h in
@@ -580,8 +574,7 @@ let draw_pause_button () =
 
 let is_point_in_pause_button ~x ~y =
   match !pause_button_rect with
-  | Some (px, py, pw, ph) ->
-      x >= px && x <= px + pw && y >= py && y <= py + ph
+  | Some (px, py, pw, ph) -> x >= px && x <= px + pw && y >= py && y <= py + ph
   | None -> false
 
 let draw_paused_overlay () =
@@ -601,7 +594,7 @@ let draw_paused_overlay () =
             match Sdl.query_texture tex with
             | Ok (_, _, (tw, th)) ->
                 let max_w = width * 90 / 100 in
-                let max_h = (height * 5) / 6 in
+                let max_h = height * 5 / 6 in
                 let scale_w =
                   if tw = 0 then 1. else float_of_int max_w /. float_of_int tw
                 in
@@ -612,11 +605,11 @@ let draw_paused_overlay () =
                 let w = max 1 (int_of_float (float_of_int tw *. scale)) in
                 let h = max 1 (int_of_float (float_of_int th *. scale)) in
                 let x = (width - w) / 2 in
-                let y = (height - h) / 2 - 10 in
+                let y = ((height - h) / 2) - 10 in
                 let rect = Sdl.Rect.create ~x ~y ~w ~h in
                 ignore (Sdl.render_copy r tex ~dst:rect);
                 y + h + 5
-            | Error _ -> (height / 2))
+            | Error _ -> height / 2)
         | None -> height / 2
       in
 
@@ -681,7 +674,7 @@ let present () =
 let draw_start_images () =
   match !renderer with
   | None -> ()
-  | Some r ->
+  | Some r -> (
       let compute_size tex max_w max_h fallback_w fallback_h =
         match Sdl.query_texture tex with
         | Ok (_, _, (tw, th)) ->
@@ -719,20 +712,18 @@ let draw_start_images () =
           let w1, h1 = compute_size t1 max_w1 max_h1 max_w1 max_h1 in
           let x = (width - w1) / 2 in
           let y = (height - h1) / 2 in
-          ignore
-            (Sdl.render_copy r t1 ~dst:(Sdl.Rect.create ~x ~y ~w:w1 ~h:h1))
+          ignore (Sdl.render_copy r t1 ~dst:(Sdl.Rect.create ~x ~y ~w:w1 ~h:h1))
       | None, Some t2 ->
           let max_w2 = width * 85 / 100 in
           let max_h2 = height * 40 / 100 in
           let w2, h2 = compute_size t2 max_w2 max_h2 max_w2 max_h2 in
           let x = (width - w2) / 2 in
           let y = (height - h2) / 2 in
-          ignore
-            (Sdl.render_copy r t2 ~dst:(Sdl.Rect.create ~x ~y ~w:w2 ~h:h2))
-      | None, None -> ()
+          ignore (Sdl.render_copy r t2 ~dst:(Sdl.Rect.create ~x ~y ~w:w2 ~h:h2))
+      | None, None -> ())
 
-(* Game-over screen. Only shows the *final score* here.
-   High score is shown during gameplay via [draw_score]. *)
+(* Game-over screen. Only shows the *final score* here. High score is shown
+   during gameplay via [draw_score]. *)
 let draw_game_over_images score =
   match !renderer with
   | None -> ()
@@ -774,16 +765,14 @@ let draw_game_over_images score =
           let w1, h1 = compute_size t1 max_w1 max_h1 max_w1 max_h1 in
           let x = (width - w1) / 2 in
           let y = (height - h1) / 2 in
-          ignore
-            (Sdl.render_copy r t1 ~dst:(Sdl.Rect.create ~x ~y ~w:w1 ~h:h1))
+          ignore (Sdl.render_copy r t1 ~dst:(Sdl.Rect.create ~x ~y ~w:w1 ~h:h1))
       | None, Some t2 ->
           let max_w2 = width * 85 / 100 in
           let max_h2 = height * 40 / 100 in
           let w2, h2 = compute_size t2 max_w2 max_h2 max_w2 max_h2 in
           let x = (width - w2) / 2 in
           let y = (height - h2) / 2 in
-          ignore
-            (Sdl.render_copy r t2 ~dst:(Sdl.Rect.create ~x ~y ~w:w2 ~h:h2))
+          ignore (Sdl.render_copy r t2 ~dst:(Sdl.Rect.create ~x ~y ~w:w2 ~h:h2))
       | None, None -> ());
 
       (* Show final score in the corner *)

@@ -10,7 +10,11 @@ let powerup_step_growth_factor = 2.5
 let powerup_flash_duration = 2.0
 
 (* Types for game objects *)
-type powerup = { x : float; y : float; inset : float }
+type powerup = {
+  x : float;
+  y : float;
+  inset : float;
+}
 
 (* Character being played. *)
 type caml = {
@@ -240,9 +244,7 @@ let update_obstacles obstacles ~speed ~dt =
 let update_powerups (powerups : powerup list) ~speed ~dt =
   let in_frame (p : powerup) = p.x +. Constants.obstacle_w >= 0.0 in
   let moved =
-    List.map
-      (fun (p : powerup) -> { p with x = p.x -. (speed *. dt) })
-      powerups
+    List.map (fun (p : powerup) -> { p with x = p.x -. (speed *. dt) }) powerups
   in
   List.filter in_frame moved
 

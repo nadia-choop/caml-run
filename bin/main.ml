@@ -150,22 +150,21 @@ let () =
   in
 
   let handle_end_menu_input _selected input =
-  if input.Input.jump then Some Restart
-  else if input.mouse_click then Some Restart
-  else if
-    Sdl.get_keyboard_state ()
-    |> fun k -> Bigarray.Array1.get k (Obj.magic Sdl.Scancode.m) <> 0
-  then Some MainMenu
-  else if
-    Sdl.get_keyboard_state ()
-    |> fun k -> Bigarray.Array1.get k (Obj.magic Sdl.Scancode.s) <> 0
-  then Some Stats
-  else if
-    Sdl.get_keyboard_state ()
-    |> fun k -> Bigarray.Array1.get k (Obj.magic Sdl.Scancode.q) <> 0
-  then Some QuitGame
-  else None
-
+    if input.Input.jump then Some Restart
+    else if input.mouse_click then Some Restart
+    else if
+      Sdl.get_keyboard_state () |> fun k ->
+      Bigarray.Array1.get k (Obj.magic Sdl.Scancode.m) <> 0
+    then Some MainMenu
+    else if
+      Sdl.get_keyboard_state () |> fun k ->
+      Bigarray.Array1.get k (Obj.magic Sdl.Scancode.s) <> 0
+    then Some Stats
+    else if
+      Sdl.get_keyboard_state () |> fun k ->
+      Bigarray.Array1.get k (Obj.magic Sdl.Scancode.q) <> 0
+    then Some QuitGame
+    else None
   in
 
   (* Wrapper needed because Render expects a sprite_variant, not an int *)
@@ -175,7 +174,8 @@ let () =
   in
 
   (* Simple practice updater so players can try jump/duck before starting. *)
-  let update_practice_caml (caml : Project3110.Model.caml) (input : Input.t) dt =
+  let update_practice_caml (caml : Project3110.Model.caml) (input : Input.t) dt
+      =
     let y, vy =
       Project3110.Physics.update_caml ~y:caml.Project3110.Model.y
         ~vy:caml.Project3110.Model.vy ~jump:input.Input.jump ~dt
@@ -287,7 +287,6 @@ let () =
     in
 
     game_loop selected_sprite init_state
-
   and game_over_loop selected_sprite final_state =
     (* 4. Game over loop (restart preserves chosen skin) *)
     let selected = ref 0 in
@@ -303,7 +302,10 @@ let () =
             {
               st with
               Project3110.Model.caml =
-                { st.Project3110.Model.caml with sprite_index = selected_sprite };
+                {
+                  st.Project3110.Model.caml with
+                  sprite_index = selected_sprite;
+                };
             }
           in
           game_loop selected_sprite st
@@ -329,7 +331,6 @@ let () =
           loop ()
     in
     loop ()
-
   and game_loop selected_sprite state =
     paused := false;
     let last_time = ref (Unix.gettimeofday ()) in

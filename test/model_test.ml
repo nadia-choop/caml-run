@@ -59,22 +59,15 @@ let test_game_over_update _ =
 let test_obstacle_pruning _ =
   let s = Model.initial () in
   (* Force an obstacle way off to the left *)
-  let obs =
-    Model.
-      {
-        x = -200.0;
-        y = 0.0;
-        variant = 0;
-        inset = 0.0;
-      }
-  in
+  let obs = Model.{ x = -200.0; y = 0.0; variant = 0; inset = 0.0 } in
   let s = { s with obstacles = [ obs ] } in
   (* Update should prune it *)
   let s' = Model.update s ~jump:false ~duck:false ~dt:0.1 in
   (* Note: update might spawn new obstacles, but our old one should be gone.
      Newly spawned obstacles will be at x=1024. *)
   let has_old_obs =
-    List.exists (fun (o : Model.obstacle) -> o.Model.x < -100.0)
+    List.exists
+      (fun (o : Model.obstacle) -> o.Model.x < -100.0)
       s'.Model.obstacles
   in
   assert_bool "old obstacle removed" (not has_old_obs)
@@ -85,22 +78,12 @@ let test_collision_vulture _ =
   (* Place caml at ground *)
   let caml = { s.Model.caml with x = 100.0; y = 0.0 } in
   (* Place vulture at same x, but high up. Vulture y is ground_y usually, but
-     rendering/collision logic shifts it.
-     Vulture variant=3. y=0 in model means it's at ground level, but
-     detect_overlap applies a y_offset of -36.0 for vultures.
-     Wait, detect_overlap says: y + inset + y_offset.
-     If vulture is at y=0, y_offset=-36.
-     Camel is at y=0.
-     They should collide if they are close enough. *)
-  let vulture =
-    Model.
-      {
-        x = 100.0;
-        y = 0.0;
-        variant = 3;
-        inset = 5.0;
-      }
-  in
+     rendering/collision logic shifts it. Vulture variant=3. y=0 in model means
+     it's at ground level, but detect_overlap applies a y_offset of -36.0 for
+     vultures. Wait, detect_overlap says: y + inset + y_offset. If vulture is at
+     y=0, y_offset=-36. Camel is at y=0. They should collide if they are close
+     enough. *)
+  let vulture = Model.{ x = 100.0; y = 0.0; variant = 3; inset = 5.0 } in
   let s = { s with caml; obstacles = [ vulture ] } in
   let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
   assert_bool "collision with vulture" s'.Model.game_over
@@ -143,31 +126,15 @@ let test_high_score_io _ =
 (* Power-up should spawn when score crosses threshold and none are on screen *)
 let test_powerup_spawns _ =
   let s = Model.initial () in
-  let s =
-    {
-      s with
-      score = 1000;
-      obstacles = [];
-      powerups = [];
-    }
-  in
+  let s = { s with score = 1000; obstacles = []; powerups = [] } in
   let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
   assert_bool "powerup spawned at threshold" (List.length s'.Model.powerups = 1)
 
 (* Power-up collection should add 500 and remove the powerup *)
 let test_powerup_collects_and_scores _ =
   let s = Model.initial () in
-  let powerup =
-    Model.{ x = s.Model.caml.x; y = s.Model.caml.y; inset = 0.0 }
-  in
-  let s =
-    {
-      s with
-      score = 2000;
-      powerups = [ powerup ];
-      obstacles = [];
-    }
-  in
+  let powerup = Model.{ x = s.Model.caml.x; y = s.Model.caml.y; inset = 0.0 } in
+  let s = { s with score = 2000; powerups = [ powerup ]; obstacles = [] } in
   let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
   assert_equal 0 (List.length s'.Model.powerups) ~printer:string_of_int;
   assert_equal (s.Model.score + 500) s'.Model.score ~printer:string_of_int;
@@ -176,33 +143,21 @@ let test_powerup_collects_and_scores _ =
 (* Power-up should not spawn if one is already present *)
 let test_powerup_does_not_stack _ =
   let s = Model.initial () in
-  let existing =
-    Model.{ x = 200.0; y = 0.0; inset = 0.0 }
-  in
-  let s =
-    {
-      s with
-      score = 10_000;
-      powerups = [ existing ];
-      obstacles = [];
-    }
-  in
+  let existing = Model.{ x = 200.0; y = 0.0; inset = 0.0 } in
+  let s = { s with score = 10_000; powerups = [ existing ]; obstacles = [] } in
   let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
   assert_equal 1 (List.length s'.Model.powerups) ~printer:string_of_int
 
 (* Power-up should not be collected if camel is nowhere near it *)
 let test_powerup_not_collected_when_far _ =
   let s = Model.initial () in
-  let powerup =
-    Model.{ x = 900.0; y = 0.0; inset = 0.0 }
-  in
-  let s =
-    { s with score = 3000; powerups = [ powerup ]; obstacles = [] }
-  in
+  let powerup = Model.{ x = 900.0; y = 0.0; inset = 0.0 } in
+  let s = { s with score = 3000; powerups = [ powerup ]; obstacles = [] } in
   let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
   assert_equal 1 (List.length s'.Model.powerups) ~printer:string_of_int;
   assert_equal s.Model.score s'.Model.score ~printer:string_of_int;
-  assert_bool "flash timer unchanged" (s'.Model.powerup_flash <= s.Model.powerup_flash)
+  assert_bool "flash timer unchanged"
+    (s'.Model.powerup_flash <= s.Model.powerup_flash)
 
 (* Power-up flash should decay over time when not refreshed *)
 let test_powerup_flash_decays _ =
@@ -215,9 +170,7 @@ let test_powerup_flash_decays _ =
 (* Collecting a power-up should advance the threshold and step size *)
 let test_powerup_advances_threshold _ =
   let s = Model.initial () in
-  let powerup =
-    Model.{ x = s.Model.caml.x; y = s.Model.caml.y; inset = 0.0 }
-  in
+  let powerup = Model.{ x = s.Model.caml.x; y = s.Model.caml.y; inset = 0.0 } in
   let s =
     {
       s with
@@ -237,9 +190,7 @@ let test_powerup_advances_threshold _ =
 let test_powerup_not_spawned_on_collision _ =
   let s = Model.initial () in
   let caml = { s.Model.caml with x = 100.0; y = 0.0 } in
-  let blocking_ob =
-    Model.{ x = 100.0; y = 0.0; variant = 0; inset = 5.0 }
-  in
+  let blocking_ob = Model.{ x = 100.0; y = 0.0; variant = 0; inset = 5.0 } in
   let s =
     {
       s with
@@ -269,10 +220,12 @@ let suite =
          "powerup spawns" >:: test_powerup_spawns;
          "powerup collects" >:: test_powerup_collects_and_scores;
          "powerup does not stack" >:: test_powerup_does_not_stack;
-         "powerup not collected when far" >:: test_powerup_not_collected_when_far;
+         "powerup not collected when far"
+         >:: test_powerup_not_collected_when_far;
          "powerup flash decays" >:: test_powerup_flash_decays;
          "powerup advances threshold" >:: test_powerup_advances_threshold;
-         "powerup not spawned on collision" >:: test_powerup_not_spawned_on_collision;
+         "powerup not spawned on collision"
+         >:: test_powerup_not_spawned_on_collision;
        ]
 
 let () = run_test_tt_main suite

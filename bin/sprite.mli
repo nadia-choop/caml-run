@@ -8,4 +8,3 @@ module type RENDERER = sig
 end
 
 val run : renderer:(module RENDERER) -> poll:(unit -> Input.t) -> t
- 

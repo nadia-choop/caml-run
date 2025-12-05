@@ -24,4 +24,5 @@ let suite =
          "dimensions positive" >:: test_dimensions_positive;
          "camel wider" >:: test_camel_wider_than_obstacle;
        ]
+
 let () = run_test_tt_main suite

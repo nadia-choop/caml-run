@@ -48,7 +48,11 @@ type obstacle = {
     of obstacle, and [inset] is for frame overlap allowance in obstacle
     detection. *)
 
-type powerup = { x : float; y : float; inset : float }
+type powerup = {
+  x : float;
+  y : float;
+  inset : float;
+}
 (** [powerup] is a collectible star that boosts score when touched. *)
 
 type game_state = {

@@ -11,7 +11,14 @@ type t = {
 }
 
 let empty =
-  { quit = false; jump = false; duck = false; mouse_click = false; mouse_x = 0; mouse_y = 0 }
+  {
+    quit = false;
+    jump = false;
+    duck = false;
+    mouse_click = false;
+    mouse_x = 0;
+    mouse_y = 0;
+  }
 
 let poll () =
   let ev = Sdl.Event.create () in
@@ -34,8 +41,8 @@ let poll () =
             loop ()
         | t when t = Sdl.Event.mouse_button_down ->
             mouse_click := true;
-            mouse_x := Sdl.Event.(get ev mouse_button_x);
-            mouse_y := Sdl.Event.(get ev mouse_button_y);
+            (mouse_x := Sdl.Event.(get ev mouse_button_x));
+            (mouse_y := Sdl.Event.(get ev mouse_button_y));
             loop ()
         | _ -> loop ()
       end

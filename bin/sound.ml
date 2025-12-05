@@ -1,12 +1,14 @@
-(* Convenience Sound module that shells out to native players (afplay/aplay).
-   If no player is found we silently no-op so gameplay continues unhindered. *)
+(* Convenience Sound module that shells out to native players (afplay/aplay). If
+   no player is found we silently no-op so gameplay continues unhindered. *)
 
 open Unix
 
 let player : string option ref = ref None
 
 let detect_player () =
-  let candidates = [ "/usr/bin/afplay"; "/usr/local/bin/afplay"; "/usr/bin/aplay" ] in
+  let candidates =
+    [ "/usr/bin/afplay"; "/usr/local/bin/afplay"; "/usr/bin/aplay" ]
+  in
   let rec find = function
     | [] -> None
     | p :: ps -> if Sys.file_exists p then Some p else find ps
@@ -31,14 +33,14 @@ let load path =
 let spawn_process ?(extra = []) (path : string) =
   match !player with
   | None -> None
-  | Some p ->
+  | Some p -> (
       if not (Sys.file_exists path) then (
         prerr_endline ("sound: file not found: " ^ path);
         None)
       else
         let dev_null = openfile "/dev/null" [ O_RDONLY ] 0 in
         let out_null = openfile "/dev/null" [ O_WRONLY ] 0 in
-        let argv = Array.of_list (p :: extra @ [ path ]) in
+        let argv = Array.of_list ((p :: extra) @ [ path ]) in
         let result =
           try Ok (create_process p argv dev_null out_null out_null)
           with e -> Error e
@@ -50,7 +52,7 @@ let spawn_process ?(extra = []) (path : string) =
         | Error e ->
             prerr_endline
               ("sound: failed to spawn player: " ^ Printexc.to_string e);
-            None
+            None)
 
 let play (h : handle) = ignore (spawn_process h)
 
@@ -77,19 +79,18 @@ let play_loop (h : handle) =
                 if Sys.file_exists h then (
                   play_blocking h;
                   loop ())
-                else
-                  exit 0
+                else exit 0
               in
-              ( try loop () with _ -> () );
+              (try loop () with _ -> ());
               exit 0
           | pid -> loop_pid := Some pid))
 
 let stop_loop () =
   match !loop_pid with
   | None -> ()
-  | Some pid ->
+  | Some pid -> (
       loop_pid := None;
       (try Unix.kill pid Sys.sigterm with _ -> ());
-      (try ignore (waitpid [] pid) with _ -> ())
+      try ignore (waitpid [] pid) with _ -> ())
 
 let close () = stop_loop ()

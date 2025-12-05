@@ -19,6 +19,7 @@ val set_bg_speed : float -> unit
    rectangle or sprite is drawn; higher-level scene composition is the caller's
    responsibility. *)
 val draw_caml : Model.caml -> unit
+
 (* Draw a powerup collectible. *)
 val draw_powerup : Model.powerup -> unit
 
@@ -93,7 +94,9 @@ val draw_text : string -> int -> int -> unit
 (** Draw the text to say use up/down to choose camel. *)
 
 val measure_text : string -> (int * int) option
-(** Return the pixel width/height of the rendered [text] when using the UI font. *)
+(** Return the pixel width/height of the rendered [text] when using the UI font.
+*)
 
 val draw_flying_camel_slide : progress:float -> unit
-(** Draw flying_camel sliding left-to-right near the top. [progress] in [0,1]. *)
+(** Draw flying_camel sliding left-to-right near the top. [progress] in [0,1].
+*)
