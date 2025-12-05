@@ -1,6 +1,7 @@
 (* Physics module - pure physics helpers used by Model *)
 
 let gravity = 900.0
+
 (* Increased jump speed to make the camel jump noticeably higher. *)
 let jump_speed = 520.0
 
@@ -15,4 +16,3 @@ let update_caml ~y ~vy ~jump ~dt =
   let vy = vy -. (gravity *. dt) in
   let y = y +. (vy *. dt) in
   if y <= 0.0 then (0.0, 0.0) else (y, vy)
-

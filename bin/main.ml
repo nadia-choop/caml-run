@@ -16,6 +16,8 @@
 
 open Unix
 
+module Sound = Project3110.Sound
+
 let cap_frame dt =
   let target = 1.0 /. 60.0 in
   let sleep_t = target -. dt in
@@ -25,6 +27,11 @@ let () =
   (* Initialize renderer *)
   Render.create ();
   Render.set_bg_ground_offset (-12);
+  (* Initialize sound system (best-effort). Place sound files under
+    assets/sounds/ (jump.wav, hit.wav). If missing, Sound will no-op.) *)
+  Sound.init ();
+  let snd_jump = Sound.load "assets/sounds/jump.wav" in
+  let snd_hit = Sound.load "assets/sounds/hit.wav" in
 
   let poll = Input.poll in
   let last_input = ref Input.empty in
@@ -116,16 +123,23 @@ let () =
     let target = 1.0 /. cap_fps in
     let rec loop state =
       let input = poll () in
+      let prev_input = !last_input in
+      (* update last_input for rendering/duck state *)
       last_input := input;
       if input.Input.quit then ()
       else
         let now = Unix.gettimeofday () in
         let dt = now -. !last_time in
         last_time := now;
+        (* Play jump sound on rising edge of jump input *)
+        if input.Input.jump && not prev_input.Input.jump then Sound.play snd_jump;
         let next_state =
           if Game.is_game_over state then state
           else Game.step ~state ~input ~dt
         in
+        (* Play hit sound when transitioning into game-over *)
+        if Game.is_game_over next_state && not (Game.is_game_over state) then
+          Sound.play snd_hit;
         let bg_speed =
           if Game.is_game_over next_state then 0.0
           else next_state.Project3110.Model.speed
@@ -144,4 +158,5 @@ let () =
 
   game_loop init_state;
 
+  Sound.close ();
   Render.close ()
