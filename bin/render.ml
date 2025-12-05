@@ -15,9 +15,11 @@ let texture_duck : Sdl.texture option ref = ref None
 let texture_start : Sdl.texture option ref = ref None
 let texture_press : Sdl.texture option ref = ref None
 let texture_game_over : Sdl.texture option ref = ref None
+let texture_quit_button : Sdl.texture option ref = ref None
 let texture_pause_button : Sdl.texture option ref = ref None
 let texture_paused_title : Sdl.texture option ref = ref None
 let pause_button_rect : (int * int * int * int) option ref = ref None
+let quit_button_rect : (int * int * int * int) option ref = ref None
 let texture_cactus1 : Sdl.texture option ref = ref None
 let texture_cactus2 : Sdl.texture option ref = ref None
 let texture_cactus3 : Sdl.texture option ref = ref None
@@ -280,6 +282,15 @@ let create () =
                     prerr_endline ("warning: failed to load game_over: " ^ e);
                     texture_game_over := None
                 | Ok tex -> texture_game_over := Some tex
+              end;
+              begin
+                match
+                  Tsdl_image.Image.load_texture r "assets/images/quit_button.png"
+                with
+                | Error (`Msg e) ->
+                    prerr_endline ("warning: failed to load quit_button: " ^ e);
+                    texture_quit_button := None
+                | Ok tex -> texture_quit_button := Some tex
               end;
               begin
                 match
@@ -577,6 +588,11 @@ let is_point_in_pause_button ~x ~y =
   | Some (px, py, pw, ph) -> x >= px && x <= px + pw && y >= py && y <= py + ph
   | None -> false
 
+let is_point_in_quit_button ~x ~y =
+  match !quit_button_rect with
+  | Some (qx, qy, qw, qh) -> x >= qx && x <= qx + qw && y >= qy && y <= qy + qh
+  | None -> false
+
 let draw_paused_overlay () =
   match !renderer with
   | None -> ()
@@ -774,6 +790,18 @@ let draw_game_over_images score =
           let y = (height - h2) / 2 in
           ignore (Sdl.render_copy r t2 ~dst:(Sdl.Rect.create ~x ~y ~w:w2 ~h:h2))
       | None, None -> ());
+
+      (* Quit button in the top-left corner on the game-over screen. *)
+      (match !texture_quit_button with
+      | Some t_quit ->
+          let max_w = width / 8 in
+          let max_h = height / 4 in
+          let w, h = compute_size t_quit max_w max_h max_w max_h in
+          let margin = 8 in
+          let dst = Sdl.Rect.create ~x:margin ~y:margin ~w ~h in
+          quit_button_rect := Some (margin, margin, w, h);
+          ignore (Sdl.render_copy r t_quit ~dst)
+      | None -> quit_button_rect := None);
 
       (* Show final score in the corner *)
       let score_text = Printf.sprintf "Score: %d" score in

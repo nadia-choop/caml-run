@@ -261,7 +261,12 @@ let () =
       Render.clear ();
       Render.draw_game_over_images score;
       present ();
-      if input.Input.jump then
+      if
+        input.Input.mouse_click
+        && Render.is_point_in_quit_button ~x:input.Input.mouse_x
+             ~y:input.Input.mouse_y
+      then ()
+      else if input.Input.jump then
         let st = Game.init_game () in
         let st =
           {

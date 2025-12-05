@@ -38,6 +38,9 @@ val draw_paused_overlay : unit -> unit
 val is_point_in_pause_button : x:int -> y:int -> bool
 (** Return [true] if the provided coordinates are inside the pause button. *)
 
+val is_point_in_quit_button : x:int -> y:int -> bool
+(** Return [true] if the provided coordinates are inside the quit button. *)
+
 (* Draw a centered banner showing [text] on the first line and the [num] below
    it. *)
 val draw_banner : string -> int -> unit
