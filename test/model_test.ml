@@ -643,6 +643,67 @@ let test_powerup_spawns_offscreen _ =
   | [] -> assert_failure "expected a powerup to spawn"
   | p :: _ -> assert_bool "powerup spawns to the right" (p.Model.x > obs.Model.x)
 
+(* Gravity should decrease vertical velocity when airborne *)
+let test_gravity_pulls_down _ =
+  let s = Model.initial () in
+  (* Start with positive velocity, in air *)
+  let s = { s with caml = { s.Model.caml with y = 50.0; vy = 100.0 } } in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.1 in
+  assert_bool "vy decreased" (s'.Model.caml.vy < s.Model.caml.vy)
+
+(* Velocity should cross zero at jump apex *)
+let test_jump_apex _ =
+  let s = Model.initial () in
+  (* Start with small positive velocity, in air *)
+  let s = { s with caml = { s.Model.caml with y = 1000.0; vy = 10.0 } } in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.5 in
+  assert_bool "vy became negative" (s'.Model.caml.vy < 0.0)
+
+(* Test collision with variant 2 (similar to variant 1) *)
+let test_collision_variant_2 _ =
+  let s = Model.initial () in
+  let caml = { s.Model.caml with x = 100.0; y = 0.0 } in
+  (* Variant 2 has inset 6.0 *)
+  let obs = Model.{ x = 100.0; y = 0.0; variant = 2; inset = 6.0 } in
+  let s = { s with caml; obstacles = [ obs ] } in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
+  assert_bool "collision with variant 2" s'.Model.game_over
+
+(* Test near miss on X axis (just to the right) *)
+let test_near_miss_x _ =
+  let s = Model.initial () in
+  let caml = { s.Model.caml with x = 100.0; y = 0.0 } in
+  (* Obstacle at x=200 is far enough away *)
+  let obs = Model.{ x = 200.0; y = 0.0; variant = 0; inset = 0.0 } in
+  let s = { s with caml; obstacles = [ obs ] } in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
+  assert_bool "no collision (x gap)" (not s'.Model.game_over)
+
+(* Test near miss on Y axis *)
+let test_near_miss_y _ =
+  let s = Model.initial () in
+  let caml = { s.Model.caml with x = 100.0; y = 0.0 } in
+  (* Vulture high up. *)
+  let obs = Model.{ x = 100.0; y = 100.0; variant = 3; inset = 8.0 } in
+  let s = { s with caml; obstacles = [ obs ] } in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
+  assert_bool "no collision (y gap)" (not s'.Model.game_over)
+
+(* Verify vulture flies over ducking camel *)
+let test_vulture_flyover _ =
+  let s = Model.initial () in
+  let caml = { s.Model.caml with x = 100.0; y = 0.0; inset = 24.0 } in
+  let obs = Model.{ x = 100.0; y = 0.0; variant = 3; inset = 8.0 } in
+  let s = { s with caml; obstacles = [ obs ] } in
+  let s' = Model.update s ~jump:false ~duck:true ~dt:0.0 in
+  assert_bool "vulture flies over" (not s'.Model.game_over)
+
+(* Score accumulation with low dt *)
+let test_score_low_dt _ =
+  let s = Model.initial () in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.001 in
+  assert_equal s.Model.score s'.Model.score
+
 let suite =
   "Model tests"
   >::: [
@@ -675,6 +736,13 @@ let suite =
          "powerup blocked" >:: test_powerup_spawn_blocked;
          "powerup threshold growth" >:: test_powerup_threshold_growth;
          "powerup spawns offscreen" >:: test_powerup_spawns_offscreen;
+         "gravity pulls down" >:: test_gravity_pulls_down;
+         "jump apex" >:: test_jump_apex;
+         "collision variant 2" >:: test_collision_variant_2;
+         "near miss x" >:: test_near_miss_x;
+         "near miss y" >:: test_near_miss_y;
+         "vulture flyover" >:: test_vulture_flyover;
+         "score low dt" >:: test_score_low_dt;
        ]
 
 let () = run_test_tt_main suite
