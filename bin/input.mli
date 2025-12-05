@@ -1,22 +1,22 @@
-(* Input interface *)
+(* Input interface: This module represents all player input gathered each
+   frame. *)
 
-(* Simple input state *)
 type t = {
-  quit : bool;
-  jump : bool;
-  duck : bool; (* down arrow held *)
-  mouse_click : bool; (* left button pressed this frame *)
-  mouse_x : int;
-  mouse_y : int;
+  quit : bool; (* [quit] is true when the player chooses to exit. *)
+  jump : bool; (* [jump] is true when the jump key is pressed. *)
+  duck : bool; (* [duck] is true while the down key is held. *)
+  mouse_click : bool;
+      (* [mouse_click] is true when the left mouse button is clicked. *)
+  mouse_x : int; (* [mouse_x] is the current horizontal mouse position. *)
+  mouse_y : int; (* [mouse_y] is the current vertical mouse position. *)
 }
+(** [t] is the full input state for a single frame. *)
 
-(* [empty] is the no-input state: no quit requested and no action pressed. *)
 val empty : t
+(** [empty] is the input state with no actions pressed. *)
 
-(* [poll] reads and returns the current input state from the system (for
-   example, polling SDL events). It should return a fresh [t] describing which
-   controls were active during the current frame. *)
 val poll : unit -> t
+(** [poll ()] reads and returns the current frame’s input. *)
 
-(* [process_command cmd] returns the same input state [cmd]. *)
 val process_command : t -> t
+(** [process_command cmd] returns [cmd] unchanged. *)

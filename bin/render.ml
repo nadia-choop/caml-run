@@ -293,7 +293,8 @@ let create () =
               end;
               begin
                 match
-                  Tsdl_image.Image.load_texture r "assets/images/quit_button.png"
+                  Tsdl_image.Image.load_texture r
+                    "assets/images/quit_button.png"
                 with
                 | Error (`Msg e) ->
                     prerr_endline ("warning: failed to load quit_button: " ^ e);
@@ -312,7 +313,8 @@ let create () =
               end;
               begin
                 match
-                  Tsdl_image.Image.load_texture r "assets/images/home_button.png"
+                  Tsdl_image.Image.load_texture r
+                    "assets/images/home_button.png"
                 with
                 | Error (`Msg e) ->
                     prerr_endline ("warning: failed to load home_button: " ^ e);
@@ -663,22 +665,29 @@ let draw_paused_overlay () =
         | _ -> 0
       in
       let total_w =
-        (match pause_dims with Some (_, w, _) -> w | None -> 0)
-        + (match home_dims with Some (_, w, _) -> w | None -> 0)
+        (match pause_dims with
+        | Some (_, w, _) -> w
+        | None -> 0)
+        + (match home_dims with
+          | Some (_, w, _) -> w
+          | None -> 0)
         + gap
       in
       let start_x = (width - total_w) / 2 in
       let next_x = ref start_x in
       begin
         match pause_dims with
-        | Some (tex, target_w, target_h) ->
+        | Some (tex, target_w, target_h) -> (
             let x = !next_x in
             let rect = Sdl.Rect.create ~x ~y:button_y ~w:target_w ~h:target_h in
             pause_button_rect := Some (x, button_y, target_w, target_h);
             ignore (Sdl.render_copy r tex ~dst:rect);
             next_x :=
               !next_x + target_w
-              + (match home_dims with Some _ -> gap | None -> 0)
+              +
+              match home_dims with
+              | Some _ -> gap
+              | None -> 0)
         | None -> pause_button_rect := None
       end;
       begin

@@ -305,8 +305,7 @@ let () =
           let dt = now -. !last_time in
           last_time := now;
           if
-            !paused
-            && input.Input.mouse_click
+            !paused && input.Input.mouse_click
             && Render.is_point_in_home_button ~x:input.Input.mouse_x
                  ~y:input.Input.mouse_y
           then raise Return_to_title;

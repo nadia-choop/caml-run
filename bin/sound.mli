@@ -1,27 +1,27 @@
+(* Sound interface: This handles loading and playing short sound effects and
+   loops. *)
+
 type handle = string
+(** A [handle] is a reference to a loaded sound file. *)
 
 val init : unit -> unit
-(** Best-effort initialization of the sound backend. If no supported system
-    player is found, future operations silently noop. *)
+(** [init ()] sets up the sound system. If audio isn't available, later calls do
+    nothing. *)
 
 val load : string -> handle
-(** [load path] verifies the file exists (printing a warning if not) and returns
-    a handle that can be used for playback. *)
+(** [load path] loads a sound file and returns a playable handle. *)
 
 val play : handle -> unit
-(** Fire-and-forget playback of the given sound effect. Missing players or
-    assets are ignored so gameplay continues uninterrupted. *)
+(** [play h] plays a sound once without blocking. *)
 
 val play_blocking : handle -> unit
-(** Play the sound to completion, blocking the caller until it finishes. *)
+(** [play_blocking h] plays a sound and waits for it to finish. *)
 
 val play_loop : handle -> unit
-(** Start looping the supplied sound in a background process. Calling this when
-    a loop is already running is a no-op. *)
+(** [play_loop h] starts looping a sound in the background. *)
 
 val stop_loop : unit -> unit
-(** Stop the currently running loop, if any. *)
+(** [stop_loop ()] stops the currently looping sound, if any. *)
 
 val close : unit -> unit
-(** Cleanup function invoked when shutting down audio; currently just a wrapper
-    around {!stop_loop}. *)
+(** [close ()] shuts down the sound system and stops loops. *)
