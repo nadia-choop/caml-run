@@ -140,6 +140,120 @@ let test_high_score_io _ =
   Model.high_score_file := old_file;
   try Sys.remove temp_file with _ -> ()
 
+(* Power-up should spawn when score crosses threshold and none are on screen *)
+let test_powerup_spawns _ =
+  let s = Model.initial () in
+  let s =
+    {
+      s with
+      score = 1000;
+      obstacles = [];
+      powerups = [];
+    }
+  in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
+  assert_bool "powerup spawned at threshold" (List.length s'.Model.powerups = 1)
+
+(* Power-up collection should add 500 and remove the powerup *)
+let test_powerup_collects_and_scores _ =
+  let s = Model.initial () in
+  let powerup =
+    Model.{ x = s.Model.caml.x; y = s.Model.caml.y; inset = 0.0 }
+  in
+  let s =
+    {
+      s with
+      score = 2000;
+      powerups = [ powerup ];
+      obstacles = [];
+    }
+  in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
+  assert_equal 0 (List.length s'.Model.powerups) ~printer:string_of_int;
+  assert_equal (s.Model.score + 500) s'.Model.score ~printer:string_of_int;
+  assert_bool "flash timer set" (s'.Model.powerup_flash > 0.0)
+
+(* Power-up should not spawn if one is already present *)
+let test_powerup_does_not_stack _ =
+  let s = Model.initial () in
+  let existing =
+    Model.{ x = 200.0; y = 0.0; inset = 0.0 }
+  in
+  let s =
+    {
+      s with
+      score = 10_000;
+      powerups = [ existing ];
+      obstacles = [];
+    }
+  in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
+  assert_equal 1 (List.length s'.Model.powerups) ~printer:string_of_int
+
+(* Power-up should not be collected if camel is nowhere near it *)
+let test_powerup_not_collected_when_far _ =
+  let s = Model.initial () in
+  let powerup =
+    Model.{ x = 900.0; y = 0.0; inset = 0.0 }
+  in
+  let s =
+    { s with score = 3000; powerups = [ powerup ]; obstacles = [] }
+  in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
+  assert_equal 1 (List.length s'.Model.powerups) ~printer:string_of_int;
+  assert_equal s.Model.score s'.Model.score ~printer:string_of_int;
+  assert_bool "flash timer unchanged" (s'.Model.powerup_flash <= s.Model.powerup_flash)
+
+(* Power-up flash should decay over time when not refreshed *)
+let test_powerup_flash_decays _ =
+  let s = Model.initial () in
+  let s = { s with powerup_flash = 1.0 } in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.6 in
+  assert_bool "flash reduced" (s'.Model.powerup_flash < s.Model.powerup_flash);
+  assert_bool "flash non-negative" (s'.Model.powerup_flash >= 0.0)
+
+(* Collecting a power-up should advance the threshold and step size *)
+let test_powerup_advances_threshold _ =
+  let s = Model.initial () in
+  let powerup =
+    Model.{ x = s.Model.caml.x; y = s.Model.caml.y; inset = 0.0 }
+  in
+  let s =
+    {
+      s with
+      score = 1500;
+      powerups = [ powerup ];
+      next_powerup_score = 1000;
+      powerup_step = 2000;
+      obstacles = [];
+    }
+  in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
+  assert_equal 3000 s'.Model.next_powerup_score;
+  assert_bool "step grew" (s'.Model.powerup_step > s.Model.powerup_step);
+  assert_equal (s.Model.score + 500) s'.Model.score ~printer:string_of_int
+
+(* No power-up spawn when colliding this frame *)
+let test_powerup_not_spawned_on_collision _ =
+  let s = Model.initial () in
+  let caml = { s.Model.caml with x = 100.0; y = 0.0 } in
+  let blocking_ob =
+    Model.{ x = 100.0; y = 0.0; variant = 0; inset = 5.0 }
+  in
+  let s =
+    {
+      s with
+      caml;
+      obstacles = [ blocking_ob ];
+      powerups = [];
+      score = 5000;
+      next_powerup_score = 1000;
+    }
+  in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
+  assert_bool "collision happened" s'.Model.game_over;
+  assert_equal 0 (List.length s'.Model.powerups) ~printer:string_of_int
+
 let suite =
   "Model tests"
   >::: [
@@ -152,6 +266,13 @@ let suite =
          "obstacle pruning" >:: test_obstacle_pruning;
          "collision vulture" >:: test_collision_vulture;
          "high score io" >:: test_high_score_io;
+         "powerup spawns" >:: test_powerup_spawns;
+         "powerup collects" >:: test_powerup_collects_and_scores;
+         "powerup does not stack" >:: test_powerup_does_not_stack;
+         "powerup not collected when far" >:: test_powerup_not_collected_when_far;
+         "powerup flash decays" >:: test_powerup_flash_decays;
+         "powerup advances threshold" >:: test_powerup_advances_threshold;
+         "powerup not spawned on collision" >:: test_powerup_not_spawned_on_collision;
        ]
 
 let () = run_test_tt_main suite

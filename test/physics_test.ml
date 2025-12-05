@@ -44,6 +44,22 @@ let test_jump_in_air _ =
   (* Should only have gravity applied, not jump speed *)
   assert_bool "no jump in air" (vy' < 0.)
 
+(* No movement when dt=0 and no jump *)
+let test_zero_dt_no_change _ =
+  let y = 25.0 in
+  let vy = -10.0 in
+  let y', vy' = P.update_caml ~y ~vy ~jump:false ~dt:0.0 in
+  assert_bool "y unchanged" (float_eq y y');
+  assert_bool "vy unchanged" (float_eq vy vy')
+
+(* Grounded with no jump should stay grounded *)
+let test_ground_no_jump_stays_grounded _ =
+  let y = 0.0 in
+  let vy = 0.0 in
+  let y', vy' = P.update_caml ~y ~vy ~jump:false ~dt:0.05 in
+  assert_bool "y stays at ground" (float_eq y' 0.0);
+  assert_bool "vy stays zero" (float_eq vy' 0.0)
+
 let suite =
   "Physics tests"
   >::: [
@@ -52,6 +68,8 @@ let suite =
          "gravity_effect" >:: test_gravity_effect;
          "landing_clamp" >:: test_landing_clamp;
          "jump_in_air" >:: test_jump_in_air;
+         "zero dt no change" >:: test_zero_dt_no_change;
+         "ground no jump stays grounded" >:: test_ground_no_jump_stays_grounded;
        ]
 
 let () = run_test_tt_main suite
