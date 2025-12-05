@@ -71,6 +71,7 @@ let () =
 
   let poll = Input.poll in
   let last_input = ref Input.empty in
+  let paused = ref false in
 
   let tip_index = ref 0 in
   let tip_x = ref (float_of_int screen_width) in
@@ -166,13 +167,16 @@ let () =
     }
   in
 
-  let draw state =
+  let draw state paused_state =
     let input = !last_input in
     Render.clear ();
     List.iter Render.draw_obstacle state.Project3110.Model.obstacles;
     Render.draw_caml_with_input ~input state.Project3110.Model.caml;
     Render.draw_score state.Project3110.Model.score
       state.Project3110.Model.high_score
+    ;
+    if paused_state then Render.draw_paused_overlay ()
+    else Render.draw_pause_button ()
   in
 
   let present () = Render.present () in
@@ -201,6 +205,7 @@ let () =
         Unix.sleepf (1.0 /. 60.0);
         game_over_loop final_state))
   and game_loop state =
+    paused := false;
     let last_time = ref (Unix.gettimeofday ()) in
     let cap_fps = 60.0 in
     let target = 1.0 /. cap_fps in
@@ -214,22 +219,27 @@ let () =
         let now = Unix.gettimeofday () in
         let dt = now -. !last_time in
         last_time := now;
+        if
+          input.Input.mouse_click
+          && Render.is_point_in_pause_button ~x:input.Input.mouse_x
+               ~y:input.Input.mouse_y
+        then paused := not !paused;
         (* Play jump sound on rising edge of jump input *)
-        if input.Input.jump && not prev_input.Input.jump then
+        if input.Input.jump && not prev_input.Input.jump && not !paused then
           Sound.play snd_jump;
         let next_state =
-          if Game.is_game_over state then state
+          if Game.is_game_over state || !paused then state
           else Game.step ~state ~input ~duck:input.Input.duck ~dt
         in
         (* Play hit sound when transitioning into game-over *)
         if Game.is_game_over next_state && not (Game.is_game_over state) then
           Sound.play snd_hit;
         let bg_speed =
-          if Game.is_game_over next_state then 0.0
+          if Game.is_game_over next_state || !paused then 0.0
           else next_state.Project3110.Model.speed
         in
         Render.set_bg_speed bg_speed;
-        draw next_state;
+        draw next_state !paused;
         present ();
         let sleep_t = target -. dt in
         if sleep_t > 0. then Unix.sleepf sleep_t;

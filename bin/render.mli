@@ -23,6 +23,15 @@ val draw_caml : Model.caml -> unit
 (* Draw the score in the top left corner of the window. *)
 val draw_score : int -> int -> unit
 
+val draw_pause_button : unit -> unit
+(** Draw the pause button overlay in the bottom-left corner. *)
+
+val draw_paused_overlay : unit -> unit
+(** Draw the paused title centered with a pause button beneath it. *)
+
+val is_point_in_pause_button : x:int -> y:int -> bool
+(** Return [true] if the provided coordinates are inside the pause button. *)
+
 (* Draw a centered banner showing [text] on the first line and the [num] below
    it. *)
 val draw_banner : string -> int -> unit

@@ -15,6 +15,9 @@ let texture_duck : Sdl.texture option ref = ref None
 let texture_start : Sdl.texture option ref = ref None
 let texture_press : Sdl.texture option ref = ref None
 let texture_game_over : Sdl.texture option ref = ref None
+let texture_pause_button : Sdl.texture option ref = ref None
+let texture_paused_title : Sdl.texture option ref = ref None
+let pause_button_rect : (int * int * int * int) option ref = ref None
 let texture_cactus1 : Sdl.texture option ref = ref None
 let texture_cactus2 : Sdl.texture option ref = ref None
 let texture_cactus3 : Sdl.texture option ref = ref None
@@ -57,6 +60,22 @@ let obs_h = 64
 
 (** [set_bg_speed] allows the game to change the background speed. *)
 let set_bg_speed v = bg_speed := v
+
+let compute_pause_button_dims target_h =
+  match !texture_pause_button with
+  | Some tex -> (
+      match Sdl.query_texture tex with
+      | Ok (_, _, (tw, th)) ->
+          let scale =
+            if th <= 0 then 1.0 else float_of_int target_h /. float_of_int th
+          in
+          let target_w =
+            if tw <= 0 || th <= 0 then target_h
+            else max 1 (int_of_float (float_of_int tw *. scale))
+          in
+          Some (tex, target_w, target_h)
+      | Error _ -> None)
+  | None -> None
 
 (* Helper function to load textures gracefully. *)
 let load_opt r path ref_tex =
@@ -240,6 +259,26 @@ let create () =
                     prerr_endline ("warning: failed to load game_over: " ^ e);
                     texture_game_over := None
                 | Ok tex -> texture_game_over := Some tex
+              end;
+              begin
+                match
+                  Tsdl_image.Image.load_texture r
+                    "assets/images/pause_button.png"
+                with
+                | Error (`Msg e) ->
+                    prerr_endline ("warning: failed to load pause_button: " ^ e);
+                    texture_pause_button := None
+                | Ok tex -> texture_pause_button := Some tex
+              end;
+              begin
+                match
+                  Tsdl_image.Image.load_texture r
+                    "assets/images/paused_title.png"
+                with
+                | Error (`Msg e) ->
+                    prerr_endline ("warning: failed to load paused_title: " ^ e);
+                    texture_paused_title := None
+                | Ok tex -> texture_paused_title := Some tex
               end;
 
               (* Font *)
@@ -432,6 +471,72 @@ let measure_text text =
 let draw_score (score : int) (high_score : int) =
   draw_text ("Score: " ^ string_of_int score) 20 20;
   draw_text (Printf.sprintf "Highest Score Ever: %d" high_score) 700 20
+
+let draw_pause_button () =
+  match (!renderer, compute_pause_button_dims 55) with
+  | Some r, Some (tex, target_w, target_h) ->
+      let margin = 5 in
+      let x = margin in
+      let y = height - target_h - margin in
+      let dst = Sdl.Rect.create ~x ~y ~w:target_w ~h:target_h in
+      pause_button_rect := Some (x, y, target_w, target_h);
+      ignore (Sdl.render_copy r tex ~dst)
+  | _ -> ()
+
+let is_point_in_pause_button ~x ~y =
+  match !pause_button_rect with
+  | Some (px, py, pw, ph) ->
+      x >= px && x <= px + pw && y >= py && y <= py + ph
+  | None -> false
+
+let draw_paused_overlay () =
+  match !renderer with
+  | None -> ()
+  | Some r ->
+      (* Dim the scene slightly for contrast. *)
+      Sdl.set_render_draw_blend_mode r Sdl.Blend.mode_blend |> ignore;
+      Sdl.set_render_draw_color r 0 0 0 120 |> ignore;
+      let screen_rect = Sdl.Rect.create ~x:0 ~y:0 ~w:width ~h:height in
+      Sdl.render_fill_rect r (Some screen_rect) |> ignore;
+      Sdl.set_render_draw_blend_mode r Sdl.Blend.mode_none |> ignore;
+
+      let button_top =
+        match !texture_paused_title with
+        | Some tex -> (
+            match Sdl.query_texture tex with
+            | Ok (_, _, (tw, th)) ->
+                let max_w = width * 90 / 100 in
+                let max_h = (height * 5) / 6 in
+                let scale_w =
+                  if tw = 0 then 1. else float_of_int max_w /. float_of_int tw
+                in
+                let scale_h =
+                  if th = 0 then 1. else float_of_int max_h /. float_of_int th
+                in
+                let scale = min scale_w scale_h |> max 0.1 in
+                let w = max 1 (int_of_float (float_of_int tw *. scale)) in
+                let h = max 1 (int_of_float (float_of_int th *. scale)) in
+                let x = (width - w) / 2 in
+                let y = (height - h) / 2 - 10 in
+                let rect = Sdl.Rect.create ~x ~y ~w ~h in
+                ignore (Sdl.render_copy r tex ~dst:rect);
+                y + h + 5
+            | Error _ -> (height / 2))
+        | None -> height / 2
+      in
+
+      let overlay_button_height = 80 in
+      let button_lift = 50 in
+      begin
+        match compute_pause_button_dims overlay_button_height with
+        | Some (tex, target_w, target_h) ->
+            let x = (width - target_w) / 2 in
+            let y = max 0 (button_top - button_lift) in
+            let rect = Sdl.Rect.create ~x ~y ~w:target_w ~h:target_h in
+            pause_button_rect := Some (x, y, target_w, target_h);
+            ignore (Sdl.render_copy r tex ~dst:rect)
+        | None -> pause_button_rect := None
+      end
 
 (* Draw a centered banner with text and score. *)
 let draw_banner text num =
