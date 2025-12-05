@@ -18,8 +18,8 @@ open Unix
 
 let tip_messages =
   [|
-    "Remember: hydration is important. Unless you're a camel. Then it's kind of \
-     your whole brand.";
+    "Remember: hydration is important. Unless you're a camel. Then it's kind \
+     of your whole brand.";
     "Pro tip: If you hear footsteps behind you, it's either danger... or \
      another camel trying to steal your aesthetic.";
     "Fun fact: Camels don't actually store water in their humps. They store \
@@ -90,10 +90,10 @@ let () =
 
   let recalc_tip_metrics () =
     if Array.length tip_messages = 0 then ()
-    else (
+    else
       let msg = tip_messages.(!tip_index) in
       tip_width := measure_tip_width msg;
-      tip_x := float_of_int screen_width)
+      tip_x := float_of_int screen_width
   in
 
   let initialize_tip () =
@@ -121,6 +121,58 @@ let () =
   let draw_caml_sprite_preview ~sprite =
     let variant = List.nth Project3110.Model.all_sprites sprite in
     Render.draw_sprite_preview ~index:sprite ~sprite:variant
+  in
+
+  (* Simple practice updater so players can try jump/duck before starting. *)
+  let update_practice_caml (caml : Project3110.Model.caml) (input : Input.t) dt
+      =
+    let y, vy =
+      Project3110.Physics.update_caml ~y:caml.Project3110.Model.y
+        ~vy:caml.Project3110.Model.vy ~jump:input.Input.jump ~dt
+    in
+    let ducking = input.Input.duck && y <= 0.0 in
+    let inset =
+      if ducking then Project3110.Model.caml_ducking_inset
+      else Project3110.Model.caml_standing_inset
+    in
+    { caml with y; vy; duck = ducking; inset }
+  in
+
+  let practice_loop ~selected_sprite =
+    let base = Game.init_game () in
+    let caml =
+      {
+        base.Project3110.Model.caml with
+        sprite_index = selected_sprite;
+        y = 0.0;
+        vy = 0.0;
+        duck = false;
+        inset = Project3110.Model.caml_standing_inset;
+      }
+    in
+    let caml_ref = ref caml in
+    let last_time = ref (Unix.gettimeofday ()) in
+    let rec loop () =
+      let input = poll () in
+      last_input := input;
+      if input.Input.quit then ()
+      else
+        let now = Unix.gettimeofday () in
+        let dt = now -. !last_time in
+        last_time := now;
+        caml_ref := update_practice_caml !caml_ref input dt;
+        Render.set_bg_speed 0.0;
+        Render.clear ();
+        Render.draw_text "Practice: SPACE to jump, hold DOWN to duck." 40 40;
+        Render.draw_text
+          "Avoid obstacles to survive, hit one and it's game over..." 40 80;
+        Render.draw_text "Click anywhere to start the game." 40 120;
+        Render.draw_caml_with_input ~input !caml_ref;
+        Render.present ();
+        cap_frame dt;
+        if input.Input.mouse_click then () else loop ()
+    in
+    loop ()
   in
 
   (* 1. Start screen *)
@@ -157,6 +209,9 @@ let () =
       ~poll
   in
 
+  (* 2.5 Instructions/practice loop *)
+  practice_loop ~selected_sprite;
+
   (* 3. Initialize game with chosen sprite *)
   let init_state =
     let st = Game.init_game () in
@@ -173,8 +228,7 @@ let () =
     List.iter Render.draw_obstacle state.Project3110.Model.obstacles;
     Render.draw_caml_with_input ~input state.Project3110.Model.caml;
     Render.draw_score state.Project3110.Model.score
-      state.Project3110.Model.high_score
-    ;
+      state.Project3110.Model.high_score;
     if paused_state then Render.draw_paused_overlay ()
     else Render.draw_pause_button ()
   in
@@ -225,7 +279,7 @@ let () =
                ~y:input.Input.mouse_y
         then paused := not !paused;
         (* Play jump sound on rising edge of jump input *)
-        if input.Input.jump && not prev_input.Input.jump && not !paused then
+        if input.Input.jump && (not prev_input.Input.jump) && not !paused then
           Sound.play snd_jump;
         let next_state =
           if Game.is_game_over state || !paused then state

@@ -28,6 +28,12 @@ val all_sprites : sprite_variant list
 val initial_speed : float
 (** [initial_speed] is the starting horizontal game speed in pixels/second. *)
 
+val caml_standing_inset : float
+(** Collision inset used when the camel is standing. *)
+
+val caml_ducking_inset : float
+(** Collision inset used when the camel is ducking. *)
+
 val high_score_file : string ref
 (** [high_score_file] is the name of the file used to persist the high score. *)
 
