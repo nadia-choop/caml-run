@@ -13,7 +13,7 @@ let test_initial _ =
 (* Jumping from ground should give upward velocity and height gain. *)
 let test_jump_from_ground _ =
   let s = Model.initial () in
-  let s' = Model.update s ~jump:true ~dt:0.016 in
+  let s' = Model.update s ~jump:true ~duck:false ~dt:0.016 in
   assert_bool "caml y increased after jump" (s'.Model.caml.y > 0.);
   assert_bool "caml vy positive after jump" (s'.Model.caml.vy > 0.)
 
@@ -23,7 +23,7 @@ let test_landing _ =
     if steps = 0 then state
     else
       let jump = steps = last_jump_step in
-      let state' = Model.update state ~jump ~dt:0.02 in
+      let state' = Model.update state ~jump ~duck:false ~dt:0.02 in
       sim state' (steps - 1) last_jump_step
   in
   let final = sim (Model.initial ()) 200 190 in
@@ -34,7 +34,7 @@ let test_landing _ =
 let test_speed_increases _ =
   let s = Model.initial () in
   let dt = 0.5 in
-  let s' = Model.update s ~jump:false ~dt in
+  let s' = Model.update s ~jump:false ~duck:false ~dt in
   assert_bool "speed should increase after update"
     (s'.Model.speed > s.Model.speed)
 
@@ -42,7 +42,7 @@ let test_speed_increases _ =
 let test_score_increases _ =
   let s = Model.initial () in
   let dt = 1.0 in
-  let s' = Model.update s ~jump:false ~dt in
+  let s' = Model.update s ~jump:false ~duck:false ~dt in
 
   let expected = int_of_float ((Model.initial_speed +. (5.0 *. dt)) *. dt) in
 
@@ -51,7 +51,7 @@ let test_score_increases _ =
 (* Update should do nothing if game is already over *)
 let test_game_over_update _ =
   let s = { (Model.initial ()) with game_over = true; score = 100 } in
-  let s' = Model.update s ~jump:true ~dt:1.0 in
+  let s' = Model.update s ~jump:true ~duck:false ~dt:1.0 in
   assert_equal 100 s'.Model.score;
   assert_bool "still game over" s'.Model.game_over
 
@@ -70,7 +70,7 @@ let test_obstacle_pruning _ =
   in
   let s = { s with obstacles = [ obs ] } in
   (* Update should prune it *)
-  let s' = Model.update s ~jump:false ~dt:0.1 in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.1 in
   (* Note: update might spawn new obstacles, but our old one should be gone.
      Newly spawned obstacles will be at x=1024. *)
   let has_old_obs =
@@ -101,7 +101,7 @@ let test_collision_vulture _ =
       }
   in
   let s = { s with caml; obstacles = [ vulture ] } in
-  let s' = Model.update s ~jump:false ~dt:0.0 in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
   assert_bool "collision with vulture" s'.Model.game_over
 
 (* Test high score I/O *)
@@ -126,7 +126,7 @@ let test_high_score_io _ =
   let caml = { s.Model.caml with x = 100.0; y = 0.0 } in
   let obs = Model.{ x = 100.0; y = 0.0; variant = 0; inset = 5.0 } in
   let s = { s with caml; obstacles = [ obs ]; score = 10000 } in
-  let s' = Model.update s ~jump:false ~dt:0.0 in
+  let s' = Model.update s ~jump:false ~duck:false ~dt:0.0 in
   assert_equal 10000 s'.Model.high_score;
 
   (* 4. Verify file content *)

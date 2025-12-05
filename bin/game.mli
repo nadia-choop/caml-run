@@ -11,7 +11,11 @@ val init_game : unit -> Model.game_state
    current game state - [input]: input sampled for this frame - [dt]: elapsed
    time in seconds Returns the updated [Model.game_state]. *)
 val step :
-  state:Model.game_state -> input:Input.t -> dt:float -> Model.game_state
+  state:Model.game_state ->
+  input:Input.t ->
+  duck:bool ->
+  dt:float ->
+  Model.game_state
 
 (* Return true if the given game state represents a terminal (game over)
    condition. *)

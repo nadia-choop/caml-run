@@ -1,5 +1,9 @@
 (* Model module - data structures and game state *)
 
+(* Constants *)
+let caml_standing_inset = 14.0
+let caml_ducking_inset = 24.0
+
 (* Types for game objects *)
 
 (* Character being played. *)
@@ -7,8 +11,9 @@ type caml = {
   x : float;
   y : float;
   vy : float; (* vertical velocity *)
-  inset : float; (* inset for collision detection *)
+  inset : float; (* inset for collision detection when caml *)
   sprite_index : int;
+  duck : bool;
 }
 
 (** Sprite selection variants. *)
@@ -117,7 +122,16 @@ let generate_start_obstacles (min_distance : float) (variance : float)
 let initial () =
   let hs = load_high_score () in
   (* Caml starts at x = 50 and y = 0. *)
-  let d = { x = 50.0; y = 0.0; vy = 0.0; inset = 10.0; sprite_index = 0 } in
+  let d =
+    {
+      x = 50.0;
+      y = 0.0;
+      vy = 0.0;
+      inset = caml_standing_inset;
+      sprite_index = 0;
+      duck = false;
+    }
+  in
   let obs = generate_start_obstacles 150.0 100.0 650.0 in
   {
     caml = d;
@@ -198,13 +212,15 @@ let update_score score speed dt collided =
   score + time_points
 
 (* [update state ~jump ~dt] computes the next game state. *)
-let update state ~jump ~dt =
+let update state ~jump ~duck ~dt =
   if state.game_over then state
   else
     let y, vy =
       Physics.update_caml ~y:state.caml.y ~vy:state.caml.vy ~jump ~dt
     in
-    let caml = { state.caml with y; vy } in
+    let ducking = duck && y <= 0.0 in
+    let inset = if ducking then caml_ducking_inset else caml_standing_inset in
+    let caml = { state.caml with y; vy; duck = ducking; inset } in
     let speed = state.speed +. (5.0 *. dt) in
     let collided = detect_collision caml state.obstacles in
 

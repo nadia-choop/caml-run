@@ -335,14 +335,15 @@ let draw_caml (caml : Model.caml) =
           Sdl.set_render_draw_color r 0 0 0 255 |> ignore;
           Sdl.render_fill_rect r (Some rect) |> ignore
 
-let draw_caml_with_input ~input (caml : Model.caml) =
+let draw_caml_with_input ~input:_ (caml : Model.caml) =
   match !renderer with
   | None -> ()
   | Some r ->
       let x, y, w, h = compute_draw_coords caml in
       let rect = Sdl.Rect.create ~x ~y ~w ~h in
       let tex =
-        if input.Input.duck then get_camel_texture caml.sprite_index true
+        (* Model carries duck state; input is unused here. *)
+        if caml.duck then get_camel_texture caml.sprite_index true
         else get_camel_texture caml.sprite_index false
       in
       match tex with

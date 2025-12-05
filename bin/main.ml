@@ -218,7 +218,8 @@ let () =
         if input.Input.jump && not prev_input.Input.jump then
           Sound.play snd_jump;
         let next_state =
-          if Game.is_game_over state then state else Game.step ~state ~input ~dt
+          if Game.is_game_over state then state
+          else Game.step ~state ~input ~duck:input.Input.duck ~dt
         in
         (* Play hit sound when transitioning into game-over *)
         if Game.is_game_over next_state && not (Game.is_game_over state) then

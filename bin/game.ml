@@ -5,8 +5,8 @@ open Model
 
 let init_game () = Model.initial ()
 
-let step ~(state : Model.game_state) ~(input : Input.t) ~dt =
-  Model.update state ~jump:input.Input.jump ~dt
+let step ~(state : Model.game_state) ~(input : Input.t) ~duck ~dt =
+  Model.update state ~jump:input.Input.jump ~duck ~dt
 
 let is_game_over = Model.is_game_over
 
@@ -51,7 +51,7 @@ let run ?(cap_fps = 60.0) ~poll ~draw ~present ?max_frames () =
       let dt = now -. !last_time in
       last_time := now;
 
-      let state = step ~state ~input ~dt in
+      let state = step ~state ~input ~duck:input.Input.duck ~dt in
       draw state;
       present ();
 

@@ -8,6 +8,7 @@ type caml = {
   vy : float; (* vertical velocity *)
   inset : float;
   sprite_index : int;
+  duck : bool;
 }
 (** [caml] is the character that the player controls that has a horizontal
     position [x], vertical position [y], and vertical velocity [vy]. *)
@@ -68,12 +69,15 @@ val initial : unit -> game_state
 
     Raises: nothing. *)
 
-val update : game_state -> jump:bool -> dt:float -> game_state
-(** [update gs ~jump ~dt] updates the game state [gs] by [dt] seconds of time.
+val update : game_state -> jump:bool -> duck:bool -> dt:float -> game_state
+(** [update gs ~jump ~duck ~dt] updates the game state [gs] by [dt] seconds of
+    time.
 
     Returns: The next game state that include the position and velocity of the
-    caml according to the gracity and [jump], the updated obstacles according to
-    the current speed, and a score that is updated by speed and time.
+    caml according to the gravity and [jump], the updated obstacles according to
+    the current speed, and a score that is updated by speed and time. When
+    [duck] is true (and the camel is on the ground), the camel uses a smaller
+    collision inset.
 
     Requires: [dt >= 0].
 
