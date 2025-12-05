@@ -15,7 +15,6 @@
    loop init_model (Unix.gettimeofday ()); Render.close renderer *)
 
 open Unix
-module Sound = Project3110.Sound
 
 let cap_frame dt =
   let target = 1.0 /. 60.0 in

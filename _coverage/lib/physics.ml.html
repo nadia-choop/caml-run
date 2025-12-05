@@ -35,11 +35,11 @@
 <a id="L11"></a><span > </span>
 <a id="L12"></a><span > </span>
 <a id="L13"></a><span > </span>
-<a id="L14"></a><span class="visited"> </span>
-<a id="L15"></a><span > </span>
+<a id="L14"></a><span > </span>
+<a id="L15"></a><span class="visited"> </span>
 <a id="L16"></a><span > </span>
-<a id="L17"></a><span class="visited"> </span>
-<a id="L18"></a><span > </span>
+<a id="L17"></a><span > </span>
+<a id="L18"></a><span class="visited"> </span>
 </pre>
       </div>
       <div id="text-layer">
@@ -66,6 +66,7 @@
 <pre><code class="ocaml">(* Physics module - pure physics helpers used by Model *)
 
 let gravity = 900.0
+
 (* Increased jump speed to make the camel jump noticeably higher. *)
 let jump_speed = 520.0
 
@@ -80,7 +81,6 @@ let update_caml ~y ~vy ~jump ~dt =
   let vy = vy -. (gravity *. dt) in
   let y = y +. (vy *. dt) in
   if y &lt;= 0.0 then <span data-count="150">(</span>0.0, 0.0) else <span data-count="60">(</span>y, vy)
-
 </code></pre>
       </div>
     </div>

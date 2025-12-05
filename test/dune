@@ -1,14 +1,11 @@
 (test
  (name model_test)
- (libraries project3110 ounit2)
- (instrumentation (backend bisect_ppx)))
+ (libraries project3110 ounit2))
 
 (test
  (name physics_test)
- (libraries project3110 ounit2)
- (instrumentation (backend bisect_ppx)))
+ (libraries project3110 ounit2))
 
 (test
  (name constant_test)
- (libraries project3110 ounit2)
- (instrumentation (backend bisect_ppx)))
+ (libraries project3110 ounit2))

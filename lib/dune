@@ -1,7 +1,7 @@
 (library
  (name project3110)
  (public_name project3110)
- (modules physics model constants sound)
+ (modules physics model constants)
  (libraries unix)
  (instrumentation
   (backend bisect_ppx)))
