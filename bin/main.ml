@@ -77,6 +77,9 @@ let () =
   let tip_x = ref (float_of_int screen_width) in
   let tip_width = ref 0 in
   let last_tip_frame = ref (Unix.gettimeofday ()) in
+  let celebrate_timer = ref 0.0 in
+  let celebrate_duration = 6.5 in
+  let next_celebrate_score = ref 1000 in
 
   let pick_next_tip current =
     if Array.length tip_messages <= 1 then current
@@ -230,7 +233,12 @@ let () =
     Render.draw_score state.Project3110.Model.score
       state.Project3110.Model.high_score;
     if paused_state then Render.draw_paused_overlay ()
-    else Render.draw_pause_button ()
+    else Render.draw_pause_button ();
+    if !celebrate_timer > 0.0 then
+      let progress =
+        (celebrate_duration -. !celebrate_timer) /. celebrate_duration
+      in
+      Render.draw_flying_camel_slide ~progress
   in
 
   let present () = Render.present () in
@@ -259,6 +267,8 @@ let () =
         Unix.sleepf (1.0 /. 60.0);
         game_over_loop final_state))
   and game_loop state =
+    celebrate_timer := 0.0;
+    next_celebrate_score := 1000;
     paused := false;
     let last_time = ref (Unix.gettimeofday ()) in
     let cap_fps = 60.0 in
@@ -285,6 +295,15 @@ let () =
           if Game.is_game_over state || !paused then state
           else Game.step ~state ~input ~duck:input.Input.duck ~dt
         in
+        if !celebrate_timer > 0.0 then
+          celebrate_timer := max 0.0 (!celebrate_timer -. dt);
+        if
+          not !paused
+          && not (Game.is_game_over next_state)
+          && next_state.Project3110.Model.score >= !next_celebrate_score
+        then (
+          celebrate_timer := celebrate_duration;
+          next_celebrate_score := !next_celebrate_score + 1000);
         (* Play hit sound when transitioning into game-over *)
         if Game.is_game_over next_state && not (Game.is_game_over state) then
           Sound.play snd_hit;

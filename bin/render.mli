@@ -89,3 +89,6 @@ val draw_text : string -> int -> int -> unit
 
 val measure_text : string -> (int * int) option
 (** Return the pixel width/height of the rendered [text] when using the UI font. *)
+
+val draw_flying_camel_slide : progress:float -> unit
+(** Draw flying_camel sliding left-to-right near the top. [progress] in [0,1]. *)

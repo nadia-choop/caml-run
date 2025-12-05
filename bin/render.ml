@@ -22,6 +22,7 @@ let texture_cactus1 : Sdl.texture option ref = ref None
 let texture_cactus2 : Sdl.texture option ref = ref None
 let texture_cactus3 : Sdl.texture option ref = ref None
 let texture_vulture : Sdl.texture option ref = ref None
+let texture_flying_camel : Sdl.texture option ref = ref None
 let obstacle_variants : (int, int) Hashtbl.t = Hashtbl.create 10
 let bg_texture : Sdl.texture option ref = ref None
 let bg_texture2 : Sdl.texture option ref = ref None
@@ -201,7 +202,17 @@ let create () =
                     texture_vulture := None
                 | Ok tex -> texture_vulture := Some tex
               end;
-
+              begin
+                match
+                  Tsdl_image.Image.load_texture r
+                    "assets/images/flying_camel.png"
+                with
+                | Error (`Msg e) ->
+                    prerr_endline
+                      ("warning: failed to load flying_camel: " ^ e);
+                    texture_flying_camel := None
+                | Ok tex -> texture_flying_camel := Some tex
+              end;
               (* Backgrounds *)
               begin
                 match
@@ -466,6 +477,32 @@ let measure_text text =
       match Ttf.size_text f text with
       | Ok (w, h) -> Some (w, h)
       | Error _ -> None)
+
+let draw_flying_camel_slide ~progress =
+  match (!renderer, !texture_flying_camel) with
+  | Some r, Some tex -> (
+      match Sdl.query_texture tex with
+      | Ok (_, _, (tw, th)) ->
+          let target_h = 110 in
+          let scale =
+            if th <= 0 then 1.0 else float_of_int target_h /. float_of_int th
+          in
+          let target_w =
+            if tw <= 0 || th <= 0 then target_h
+            else max 1 (int_of_float (float_of_int tw *. scale))
+          in
+          let clamped = min 1.0 (max 0.0 progress) in
+          let x_start = width in
+          let x_end = -target_w in
+          let x =
+            x_start
+            + int_of_float ((float_of_int (x_end - x_start)) *. clamped)
+          in
+          let y = height / 10 in
+          let dst = Sdl.Rect.create ~x ~y ~w:target_w ~h:target_h in
+          ignore (Sdl.render_copy r tex ~dst)
+      | Error _ -> ())
+  | _ -> ()
 
 (* Draw the score + high score in the top-left corner. *)
 let draw_score (score : int) (high_score : int) =
