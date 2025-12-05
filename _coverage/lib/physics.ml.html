@@ -77,10 +77,10 @@ let jump_speed = 520.0
    velocity Behavior: if jump &amp;&amp; on ground (y &lt;= 0) then apply jump_speed.
    Gravity acts every frame. Landing clamps to y = 0, vy = 0. *)
 let update_caml ~y ~vy ~jump ~dt =
-  <span data-count="210">l</span>et vy = if jump &amp;&amp; <span data-count="4">y</span> &lt;= 0.0 then <span data-count="3">j</span>ump_speed else <span data-count="207">v</span>y in
+  <span data-count="219">l</span>et vy = if jump &amp;&amp; <span data-count="4">y</span> &lt;= 0.0 then <span data-count="3">j</span>ump_speed else <span data-count="216">v</span>y in
   let vy = vy -. (gravity *. dt) in
   let y = y +. (vy *. dt) in
-  if y &lt;= 0.0 then <span data-count="150">(</span>0.0, 0.0) else <span data-count="60">(</span>y, vy)
+  if y &lt;= 0.0 then <span data-count="158">(</span>0.0, 0.0) else <span data-count="61">(</span>y, vy)
 </code></pre>
       </div>
     </div>
