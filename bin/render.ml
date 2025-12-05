@@ -23,6 +23,7 @@ let texture_cactus2 : Sdl.texture option ref = ref None
 let texture_cactus3 : Sdl.texture option ref = ref None
 let texture_vulture : Sdl.texture option ref = ref None
 let texture_flying_camel : Sdl.texture option ref = ref None
+let texture_powerup : Sdl.texture option ref = ref None
 let obstacle_variants : (int, int) Hashtbl.t = Hashtbl.create 10
 let bg_texture : Sdl.texture option ref = ref None
 let bg_texture2 : Sdl.texture option ref = ref None
@@ -32,6 +33,7 @@ let bg_offset : float ref = ref 0.0
 let bg_speed : float ref = ref 80.0 (* pixels per second *)
 let bg_last_time : float ref = ref 0.0
 let font : Ttf.font option ref = ref None
+let font_small_italic : Ttf.font option ref = ref None
 
 (* Custom camel sprites + ducking versions *)
 let tex_default : Sdl.texture option ref = ref None
@@ -213,6 +215,17 @@ let create () =
                     texture_flying_camel := None
                 | Ok tex -> texture_flying_camel := Some tex
               end;
+              begin
+                match
+                  Tsdl_image.Image.load_texture r
+                    "assets/images/powerup_star.png"
+                with
+                | Error (`Msg e) ->
+                    prerr_endline
+                      ("warning: failed to load powerup_star: " ^ e);
+                    texture_powerup := None
+                | Ok tex -> texture_powerup := Some tex
+              end;
               (* Backgrounds *)
               begin
                 match
@@ -297,13 +310,22 @@ let create () =
                 match Ttf.init () with
                 | Error (`Msg e) ->
                     prerr_endline ("TTF init error: " ^ e);
-                    font := None
-                | Ok () -> (
-                    match Ttf.open_font "assets/fonts/Roboto.ttf" 24 with
+                    font := None;
+                    font_small_italic := None
+                | Ok () ->
+                    (match Ttf.open_font "assets/fonts/Roboto.ttf" 24 with
                     | Ok f -> font := Some f
                     | Error (`Msg e) ->
                         prerr_endline ("Failed to load font: " ^ e);
-                        font := None)
+                        font := None);
+                    (match Ttf.open_font "assets/fonts/Roboto.ttf" 14 with
+                    | Ok f ->
+                        Ttf.set_font_style f Ttf.Style.italic;
+                        font_small_italic := Some f
+                    | Error (`Msg e) ->
+                        prerr_endline ("Failed to load small italic font: " ^ e);
+                        font_small_italic := None);
+                    ()
               end
         end
     end
@@ -448,12 +470,48 @@ let draw_obstacle (obs : Model.obstacle) =
           Sdl.set_render_draw_color r 0 0 0 255 |> ignore;
           Sdl.render_fill_rect r (Some rect) |> ignore
 
+let draw_powerup (p : Model.powerup) =
+  match !renderer with
+  | None -> ()
+  | Some r -> (
+      match !texture_powerup with
+      | Some tex ->
+          let ground_y = height - 40 + !bg_ground_offset in
+          let x = int_of_float p.x in
+          let y = ground_y - int_of_float p.y - sprite_h in
+          let target_h = max 32 ((sprite_h * 3) / 4) in
+          let target_w = max 32 ((sprite_w * 3) / 4) in
+          let rect = Sdl.Rect.create ~x ~y ~w:target_w ~h:target_h in
+          ignore (Sdl.render_copy r tex ~dst:rect)
+      | None -> ())
+
 (* [draw_text text x y] renders the given string at position (x,y). *)
 let draw_text text x y =
   match (!renderer, !font) with
   | Some r, Some f -> begin
       match
         Ttf.render_text_solid f text (Sdl.Color.create ~r:0 ~g:0 ~b:0 ~a:255)
+      with
+      | Error _ -> ()
+      | Ok surface ->
+          let w, h = Sdl.get_surface_size surface in
+          begin
+            match Sdl.create_texture_from_surface r surface with
+            | Ok tex ->
+                let dst = Sdl.Rect.create ~x ~y ~w ~h in
+                Sdl.render_copy r tex ~dst |> ignore;
+                Sdl.destroy_texture tex
+            | Error _ -> ()
+          end;
+          Sdl.free_surface surface
+    end
+  | _ -> ()
+
+let draw_text_small_italic text x y =
+  match (!renderer, !font_small_italic) with
+  | Some r, Some f -> begin
+      match
+        Ttf.render_text_solid f text (Sdl.Color.create ~r:0 ~g:0 ~b:0 ~a:220)
       with
       | Error _ -> ()
       | Ok surface ->

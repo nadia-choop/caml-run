@@ -48,9 +48,13 @@ type obstacle = {
     of obstacle, and [inset] is for frame overlap allowance in obstacle
     detection. *)
 
+type powerup = { x : float; y : float; inset : float }
+(** [powerup] is a collectible star that boosts score when touched. *)
+
 type game_state = {
   caml : caml;
   obstacles : obstacle list;
+  powerups : powerup list;
   score : int;
   speed : float;
   obs_cooldown : float;
@@ -58,6 +62,9 @@ type game_state = {
   elapsed_secs : float;
   sprite_index : int;
   high_score : int;
+  next_powerup_score : int;
+  powerup_step : int;
+  powerup_flash : float;
 }
 (** [game_state] is the game state at a specific frame, with information about
     the player character [caml], currently active obstacles [obstacles], current

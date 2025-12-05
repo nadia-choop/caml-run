@@ -78,8 +78,12 @@ let () =
   let tip_width = ref 0 in
   let last_tip_frame = ref (Unix.gettimeofday ()) in
   let celebrate_timer = ref 0.0 in
-  let celebrate_duration = 6.5 in
+  let celebrate_duration = ref 6.5 in
+  let celebrate_duration_decay = 0.9 in
+  let celebrate_duration_min = 2.5 in
   let next_celebrate_score = ref 1000 in
+  let celebrate_step = ref 2000 in
+  let celebrate_step_growth_factor = 2.5 in
 
   let pick_next_tip current =
     if Array.length tip_messages <= 1 then current
@@ -170,6 +174,8 @@ let () =
         Render.draw_text
           "Avoid obstacles to survive, hit one and it's game over..." 40 80;
         Render.draw_text "Click anywhere to start the game." 40 120;
+        Render.draw_text_small_italic
+          "Stars give +500 when collected. Snag them when you see them." 420 150;
         Render.draw_caml_with_input ~input !caml_ref;
         Render.present ();
         cap_frame dt;
@@ -229,15 +235,17 @@ let () =
     let input = !last_input in
     Render.clear ();
     List.iter Render.draw_obstacle state.Project3110.Model.obstacles;
+    List.iter Render.draw_powerup state.Project3110.Model.powerups;
     Render.draw_caml_with_input ~input state.Project3110.Model.caml;
     Render.draw_score state.Project3110.Model.score
       state.Project3110.Model.high_score;
+    if state.Project3110.Model.powerup_flash > 0.0 then
+      Render.draw_text "+500! Power-up collected!" 360 60;
     if paused_state then Render.draw_paused_overlay ()
     else Render.draw_pause_button ();
     if !celebrate_timer > 0.0 then
-      let progress =
-        (celebrate_duration -. !celebrate_timer) /. celebrate_duration
-      in
+      let denom = max 0.1 !celebrate_duration in
+      let progress = (!celebrate_duration -. !celebrate_timer) /. denom in
       Render.draw_flying_camel_slide ~progress
   in
 
@@ -269,6 +277,8 @@ let () =
   and game_loop state =
     celebrate_timer := 0.0;
     next_celebrate_score := 1000;
+    celebrate_step := 2000;
+    celebrate_duration := 6.5;
     paused := false;
     let last_time = ref (Unix.gettimeofday ()) in
     let cap_fps = 60.0 in
@@ -302,8 +312,13 @@ let () =
           && not (Game.is_game_over next_state)
           && next_state.Project3110.Model.score >= !next_celebrate_score
         then (
-          celebrate_timer := celebrate_duration;
-          next_celebrate_score := !next_celebrate_score + 1000);
+          celebrate_timer := !celebrate_duration;
+          next_celebrate_score := !next_celebrate_score + !celebrate_step;
+          celebrate_step :=
+            int_of_float (float_of_int !celebrate_step *. celebrate_step_growth_factor);
+          celebrate_duration :=
+            max celebrate_duration_min
+              (!celebrate_duration *. celebrate_duration_decay));
         (* Play hit sound when transitioning into game-over *)
         if Game.is_game_over next_state && not (Game.is_game_over state) then
           Sound.play snd_hit;

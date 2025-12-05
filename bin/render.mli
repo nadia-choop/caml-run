@@ -19,6 +19,11 @@ val set_bg_speed : float -> unit
    rectangle or sprite is drawn; higher-level scene composition is the caller's
    responsibility. *)
 val draw_caml : Model.caml -> unit
+(* Draw a powerup collectible. *)
+val draw_powerup : Model.powerup -> unit
+
+val draw_text_small_italic : string -> int -> int -> unit
+(** Draw smaller italic text (used for instructional sidenotes). *)
 
 (* Draw the score in the top left corner of the window. *)
 val draw_score : int -> int -> unit

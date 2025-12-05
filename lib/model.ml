@@ -3,8 +3,14 @@
 (* Constants *)
 let caml_standing_inset = 14.0
 let caml_ducking_inset = 24.0
+let powerup_inset = 6.0
+let initial_powerup_target = 1000
+let initial_powerup_step = 2000
+let powerup_step_growth_factor = 2.5
+let powerup_flash_duration = 2.0
 
 (* Types for game objects *)
+type powerup = { x : float; y : float; inset : float }
 
 (* Character being played. *)
 type caml = {
@@ -45,6 +51,7 @@ type obstacle = {
 type game_state = {
   caml : caml;
   obstacles : obstacle list;
+  powerups : powerup list;
   score : int;
   speed : float;
   obs_cooldown : float;
@@ -52,6 +59,9 @@ type game_state = {
   elapsed_secs : float;
   sprite_index : int;
   high_score : int;
+  next_powerup_score : int;
+  powerup_step : int;
+  powerup_flash : float;
 }
 
 (* SCORE KEEPING *)
@@ -136,6 +146,7 @@ let initial () =
   {
     caml = d;
     obstacles = obs;
+    powerups = [];
     score = 0;
     speed = initial_speed;
     obs_cooldown = Random.float 3.0 +. 1.5;
@@ -143,6 +154,9 @@ let initial () =
     elapsed_secs = 0.0;
     sprite_index = 0;
     high_score = hs;
+    next_powerup_score = initial_powerup_target;
+    powerup_step = initial_powerup_step;
+    powerup_flash = 0.0;
   }
 
 (* Delegate pure physics to Physics.update_caml which returns (y', vy'). *)
@@ -185,6 +199,24 @@ let detect_overlap (c : caml) (o : obstacle) : bool =
 let detect_collision (_c : caml) (_obs : obstacle list) : bool =
   List.exists (detect_overlap _c) _obs
 
+let detect_powerup_collision (c : caml) (p : powerup) : bool =
+  let camel_box =
+    ( c.x +. c.inset,
+      c.y +. c.inset,
+      Constants.camel_w -. (2. *. c.inset),
+      Constants.camel_h -. (2. *. c.inset) )
+  in
+  let powerup_box =
+    ( p.x +. p.inset,
+      p.y +. p.inset,
+      Constants.obstacle_w -. (2. *. p.inset),
+      Constants.obstacle_h -. (2. *. p.inset) )
+  in
+  let boxes_overlap (x1, y1, w1, h1) (x2, y2, w2, h2) =
+    not (x1 +. w1 < x2 || x2 +. w2 < x1 || y1 +. h1 < y2 || y2 +. h2 < y1)
+  in
+  boxes_overlap camel_box powerup_box
+
 (* Facilitates movement of obstacles in obstacle list with regard to [~speed]
    and [~dt]*)
 let update_obstacles obstacles ~speed ~dt =
@@ -204,6 +236,21 @@ let update_obstacles obstacles ~speed ~dt =
       obstacles
   in
   List.filter in_frame moved
+
+let update_powerups (powerups : powerup list) ~speed ~dt =
+  let in_frame (p : powerup) = p.x +. Constants.obstacle_w >= 0.0 in
+  let moved =
+    List.map
+      (fun (p : powerup) -> { p with x = p.x -. (speed *. dt) })
+      powerups
+  in
+  List.filter in_frame moved
+
+let powerup_spot_is_clear obstacles x y =
+  not
+    (List.exists
+       (fun o -> abs_float (o.x -. x) < 40.0 && abs_float (o.y -. y) < 10.0)
+       obstacles)
 
 (* [update_score] increases the speed as the time goes on and adds to the
    score. *)
@@ -226,6 +273,7 @@ let update state ~jump ~duck ~dt =
 
     let score = update_score state.score speed dt collided in
     let obstacles = update_obstacles state.obstacles ~speed ~dt in
+    let powerups = update_powerups state.powerups ~speed ~dt in
     let obs_cooldown = state.obs_cooldown -. dt in
     let obstacles, obs_cooldown =
       if obs_cooldown <= 0.0 then
@@ -235,8 +283,40 @@ let update state ~jump ~duck ~dt =
         (new_ob :: obstacles, obs_speed)
       else (obstacles, obs_cooldown)
     in
+    let powerups, next_powerup_score, powerup_step, score, got_powerup =
+      let spawn =
+        score >= state.next_powerup_score && powerups = [] && not collided
+      in
+      let powerups =
+        if spawn then
+          let x = 1200.0 in
+          let y = Random.float 80.0 in
+          if powerup_spot_is_clear obstacles x y then
+            { x; y; inset = powerup_inset } :: powerups
+          else powerups
+        else powerups
+      in
+      let collected, remaining =
+        List.partition (detect_powerup_collision caml) powerups
+      in
+      let bonus = if collected = [] then 0 else 500 in
+      let got_powerup = bonus > 0 in
+      if got_powerup then prerr_endline "Nice! Power-up collected for +500!";
+      let next_target, next_step =
+        if collected = [] then (state.next_powerup_score, state.powerup_step)
+        else
+          ( state.next_powerup_score + state.powerup_step,
+            int_of_float
+              (float_of_int state.powerup_step *. powerup_step_growth_factor) )
+      in
+      (remaining, next_target, next_step, score + bonus, got_powerup)
+    in
     let game_over = collided in
     let elapsed_secs = state.elapsed_secs +. dt in
+    let powerup_flash =
+      let decayed = max 0.0 (state.powerup_flash -. dt) in
+      if got_powerup then powerup_flash_duration else decayed
+    in
     let new_high =
       if game_over && score > state.high_score then (
         save_high_score score;
@@ -246,6 +326,7 @@ let update state ~jump ~duck ~dt =
     {
       caml;
       obstacles;
+      powerups;
       speed;
       score;
       obs_cooldown;
@@ -253,6 +334,9 @@ let update state ~jump ~duck ~dt =
       elapsed_secs;
       sprite_index = state.sprite_index;
       high_score = new_high;
+      next_powerup_score;
+      powerup_step;
+      powerup_flash;
     }
 
 (* Represents the ending of the game. *)

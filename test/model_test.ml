@@ -74,7 +74,8 @@ let test_obstacle_pruning _ =
   (* Note: update might spawn new obstacles, but our old one should be gone.
      Newly spawned obstacles will be at x=1024. *)
   let has_old_obs =
-    List.exists (fun o -> o.Model.x < -100.0) s'.Model.obstacles
+    List.exists (fun (o : Model.obstacle) -> o.Model.x < -100.0)
+      s'.Model.obstacles
   in
   assert_bool "old obstacle removed" (not has_old_obs)
 
