@@ -19,6 +19,8 @@ let texture_quit_button : Sdl.texture option ref = ref None
 let texture_pause_button : Sdl.texture option ref = ref None
 let texture_paused_title : Sdl.texture option ref = ref None
 let pause_button_rect : (int * int * int * int) option ref = ref None
+let texture_home_button : Sdl.texture option ref = ref None
+let home_button_rect : (int * int * int * int) option ref = ref None
 let quit_button_rect : (int * int * int * int) option ref = ref None
 let texture_cactus1 : Sdl.texture option ref = ref None
 let texture_cactus2 : Sdl.texture option ref = ref None
@@ -66,8 +68,8 @@ let obs_h = 64
 (** [set_bg_speed] allows the game to change the background speed. *)
 let set_bg_speed v = bg_speed := v
 
-let compute_pause_button_dims target_h =
-  match !texture_pause_button with
+let compute_button_dims texture_ref target_h =
+  match !texture_ref with
   | Some tex -> (
       match Sdl.query_texture tex with
       | Ok (_, _, (tw, th)) ->
@@ -81,6 +83,12 @@ let compute_pause_button_dims target_h =
           Some (tex, target_w, target_h)
       | Error _ -> None)
   | None -> None
+
+let compute_pause_button_dims target_h =
+  compute_button_dims texture_pause_button target_h
+
+let compute_home_button_dims target_h =
+  compute_button_dims texture_home_button target_h
 
 (* Helper function to load textures gracefully. *)
 let load_opt r path ref_tex =
@@ -301,6 +309,15 @@ let create () =
                     prerr_endline ("warning: failed to load pause_button: " ^ e);
                     texture_pause_button := None
                 | Ok tex -> texture_pause_button := Some tex
+              end;
+              begin
+                match
+                  Tsdl_image.Image.load_texture r "assets/images/home_button.png"
+                with
+                | Error (`Msg e) ->
+                    prerr_endline ("warning: failed to load home_button: " ^ e);
+                    texture_home_button := None
+                | Ok tex -> texture_home_button := Some tex
               end;
               begin
                 match
@@ -573,6 +590,7 @@ let draw_score (score : int) (high_score : int) =
   draw_text (Printf.sprintf "Highest Score Ever: %d" high_score) 700 20
 
 let draw_pause_button () =
+  home_button_rect := None;
   match (!renderer, compute_pause_button_dims 55) with
   | Some r, Some (tex, target_w, target_h) ->
       let margin = 5 in
@@ -586,6 +604,11 @@ let draw_pause_button () =
 let is_point_in_pause_button ~x ~y =
   match !pause_button_rect with
   | Some (px, py, pw, ph) -> x >= px && x <= px + pw && y >= py && y <= py + ph
+  | None -> false
+
+let is_point_in_home_button ~x ~y =
+  match !home_button_rect with
+  | Some (hx, hy, hw, hh) -> x >= hx && x <= hx + hw && y >= hy && y <= hy + hh
   | None -> false
 
 let is_point_in_quit_button ~x ~y =
@@ -630,16 +653,43 @@ let draw_paused_overlay () =
       in
 
       let overlay_button_height = 80 in
-      let button_lift = 50 in
+      let button_lift = 90 in
+      let button_y = max 0 (button_top - button_lift) in
+      let pause_dims = compute_pause_button_dims overlay_button_height in
+      let home_dims = compute_home_button_dims overlay_button_height in
+      let gap =
+        match (pause_dims, home_dims) with
+        | Some _, Some _ -> 20
+        | _ -> 0
+      in
+      let total_w =
+        (match pause_dims with Some (_, w, _) -> w | None -> 0)
+        + (match home_dims with Some (_, w, _) -> w | None -> 0)
+        + gap
+      in
+      let start_x = (width - total_w) / 2 in
+      let next_x = ref start_x in
       begin
-        match compute_pause_button_dims overlay_button_height with
+        match pause_dims with
         | Some (tex, target_w, target_h) ->
-            let x = (width - target_w) / 2 in
-            let y = max 0 (button_top - button_lift) in
-            let rect = Sdl.Rect.create ~x ~y ~w:target_w ~h:target_h in
-            pause_button_rect := Some (x, y, target_w, target_h);
-            ignore (Sdl.render_copy r tex ~dst:rect)
+            let x = !next_x in
+            let rect = Sdl.Rect.create ~x ~y:button_y ~w:target_w ~h:target_h in
+            pause_button_rect := Some (x, button_y, target_w, target_h);
+            ignore (Sdl.render_copy r tex ~dst:rect);
+            next_x :=
+              !next_x + target_w
+              + (match home_dims with Some _ -> gap | None -> 0)
         | None -> pause_button_rect := None
+      end;
+      begin
+        match home_dims with
+        | Some (tex, target_w, target_h) ->
+            let x = !next_x in
+            let rect = Sdl.Rect.create ~x ~y:button_y ~w:target_w ~h:target_h in
+            home_button_rect := Some (x, button_y, target_w, target_h);
+            ignore (Sdl.render_copy r tex ~dst:rect);
+            next_x := !next_x + target_w
+        | None -> home_button_rect := None
       end
 
 (* Draw a centered banner with text and score. *)

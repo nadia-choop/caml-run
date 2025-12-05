@@ -57,6 +57,8 @@ let cap_frame dt =
   let sleep_t = target -. dt in
   if sleep_t > 0. then Unix.sleepf sleep_t else ()
 
+exception Return_to_title
+
 let () =
   (* Initialize renderer *)
   Render.create ();
@@ -184,166 +186,178 @@ let () =
     loop ()
   in
 
-  (* 1. Start screen *)
-  let rec start_screen_loop () =
-    let input = poll () in
-    let now = Unix.gettimeofday () in
-    let dt = now -. !last_tip_frame in
-    last_tip_frame := now;
-    advance_tip dt;
-    if input.Input.quit then ()
-    else (
-      Render.set_bg_speed 0.0;
-      Render.clear ();
-      Render.draw_start_images ();
-      draw_tip_overlay ();
-      Render.present ();
-      if input.Input.jump then ()
-      else (
-        Unix.sleepf (1.0 /. 60.0);
-        start_screen_loop ()))
-  in
-  start_screen_loop ();
-
-  (* 2. Sprite selection using your Sprite module *)
-  let selected_sprite =
-    Sprite.run
-      ~renderer:
-        (module struct
-          let clear = Render.clear
-          let present = Render.present
-          let draw_text = Render.draw_text
-          let draw_caml_sprite_preview = draw_caml_sprite_preview
-        end)
-      ~poll
-  in
-
-  (* 2.5 Instructions/practice loop *)
-  practice_loop ~selected_sprite;
-
-  (* 3. Initialize game with chosen sprite *)
-  let init_state =
-    let st = Game.init_game () in
-    {
-      st with
-      Project3110.Model.caml =
-        { st.Project3110.Model.caml with sprite_index = selected_sprite };
-    }
-  in
-
-  let draw state paused_state =
-    let input = !last_input in
-    Render.clear ();
-    List.iter Render.draw_obstacle state.Project3110.Model.obstacles;
-    List.iter Render.draw_powerup state.Project3110.Model.powerups;
-    Render.draw_caml_with_input ~input state.Project3110.Model.caml;
-    Render.draw_score state.Project3110.Model.score
-      state.Project3110.Model.high_score;
-    if state.Project3110.Model.powerup_flash > 0.0 then
-      Render.draw_text "+500! Power-up collected!" 360 60;
-    if paused_state then Render.draw_paused_overlay ()
-    else Render.draw_pause_button ();
-    if !celebrate_timer > 0.0 then
-      let denom = max 0.1 !celebrate_duration in
-      let progress = (!celebrate_duration -. !celebrate_timer) /. denom in
-      Render.draw_flying_camel_slide ~progress
-  in
-
-  let present () = Render.present () in
-
-  (* 4. Game over loop (restart preserves chosen skin) *)
-  let rec game_over_loop final_state =
-    let input = poll () in
-    let score = final_state.Project3110.Model.score in
-    if input.Input.quit then ()
-    else (
-      Render.set_bg_speed 0.0;
-      Render.clear ();
-      Render.draw_game_over_images score;
-      present ();
-      if
-        input.Input.mouse_click
-        && Render.is_point_in_quit_button ~x:input.Input.mouse_x
-             ~y:input.Input.mouse_y
-      then ()
-      else if input.Input.jump then
-        let st = Game.init_game () in
-        let st =
-          {
-            st with
-            Project3110.Model.caml =
-              { st.Project3110.Model.caml with sprite_index = selected_sprite };
-          }
-        in
-        game_loop st
-      else (
-        Unix.sleepf (1.0 /. 60.0);
-        game_over_loop final_state))
-  and game_loop state =
-    celebrate_timer := 0.0;
-    next_celebrate_score := 1000;
-    celebrate_step := 2000;
-    celebrate_duration := 6.5;
-    paused := false;
-    let last_time = ref (Unix.gettimeofday ()) in
-    let cap_fps = 60.0 in
-    let target = 1.0 /. cap_fps in
-    let rec loop state =
+  let rec run_full_game () =
+    (* 1. Start screen *)
+    let rec start_screen_loop () =
       let input = poll () in
-      let prev_input = !last_input in
-      (* update last_input for rendering/duck state *)
-      last_input := input;
+      let now = Unix.gettimeofday () in
+      let dt = now -. !last_tip_frame in
+      last_tip_frame := now;
+      advance_tip dt;
       if input.Input.quit then ()
-      else
-        let now = Unix.gettimeofday () in
-        let dt = now -. !last_time in
-        last_time := now;
+      else (
+        Render.set_bg_speed 0.0;
+        Render.clear ();
+        Render.draw_start_images ();
+        draw_tip_overlay ();
+        Render.present ();
+        if input.Input.jump then ()
+        else (
+          Unix.sleepf (1.0 /. 60.0);
+          start_screen_loop ()))
+    in
+    start_screen_loop ();
+
+    (* 2. Sprite selection using your Sprite module *)
+    let selected_sprite =
+      Sprite.run
+        ~renderer:
+          (module struct
+            let clear = Render.clear
+            let present = Render.present
+            let draw_text = Render.draw_text
+            let draw_caml_sprite_preview = draw_caml_sprite_preview
+          end)
+        ~poll
+    in
+
+    (* 2.5 Instructions/practice loop *)
+    practice_loop ~selected_sprite;
+
+    (* 3. Initialize game with chosen sprite *)
+    let init_state =
+      let st = Game.init_game () in
+      {
+        st with
+        Project3110.Model.caml =
+          { st.Project3110.Model.caml with sprite_index = selected_sprite };
+      }
+    in
+
+    let draw state paused_state =
+      let input = !last_input in
+      Render.clear ();
+      List.iter Render.draw_obstacle state.Project3110.Model.obstacles;
+      List.iter Render.draw_powerup state.Project3110.Model.powerups;
+      Render.draw_caml_with_input ~input state.Project3110.Model.caml;
+      Render.draw_score state.Project3110.Model.score
+        state.Project3110.Model.high_score;
+      if state.Project3110.Model.powerup_flash > 0.0 then
+        Render.draw_text "+500! Power-up collected!" 360 60;
+      if paused_state then Render.draw_paused_overlay ()
+      else Render.draw_pause_button ();
+      if !celebrate_timer > 0.0 then
+        let denom = max 0.1 !celebrate_duration in
+        let progress = (!celebrate_duration -. !celebrate_timer) /. denom in
+        Render.draw_flying_camel_slide ~progress
+    in
+
+    let present () = Render.present () in
+
+    (* 4. Game over loop (restart preserves chosen skin) *)
+    let rec game_over_loop final_state =
+      let input = poll () in
+      let score = final_state.Project3110.Model.score in
+      if input.Input.quit then ()
+      else (
+        Render.set_bg_speed 0.0;
+        Render.clear ();
+        Render.draw_game_over_images score;
+        present ();
         if
           input.Input.mouse_click
-          && Render.is_point_in_pause_button ~x:input.Input.mouse_x
+          && Render.is_point_in_quit_button ~x:input.Input.mouse_x
                ~y:input.Input.mouse_y
-        then paused := not !paused;
-        (* Play jump sound on rising edge of jump input *)
-        if input.Input.jump && (not prev_input.Input.jump) && not !paused then
-          Sound.play snd_jump;
-        let next_state =
-          if Game.is_game_over state || !paused then state
-          else Game.step ~state ~input ~duck:input.Input.duck ~dt
-        in
-        if !celebrate_timer > 0.0 then
-          celebrate_timer := max 0.0 (!celebrate_timer -. dt);
-        if
-          (not !paused)
-          && (not (Game.is_game_over next_state))
-          && next_state.Project3110.Model.score >= !next_celebrate_score
-        then (
-          celebrate_timer := !celebrate_duration;
-          next_celebrate_score := !next_celebrate_score + !celebrate_step;
-          celebrate_step :=
-            int_of_float
-              (float_of_int !celebrate_step *. celebrate_step_growth_factor);
-          celebrate_duration :=
-            max celebrate_duration_min
-              (!celebrate_duration *. celebrate_duration_decay));
-        (* Play hit sound when transitioning into game-over *)
-        if Game.is_game_over next_state && not (Game.is_game_over state) then
-          Sound.play snd_hit;
-        let bg_speed =
-          if Game.is_game_over next_state || !paused then 0.0
-          else next_state.Project3110.Model.speed
-        in
-        Render.set_bg_speed bg_speed;
-        draw next_state !paused;
-        present ();
-        let sleep_t = target -. dt in
-        if sleep_t > 0. then Unix.sleepf sleep_t;
-        if Game.is_game_over next_state then game_over_loop next_state
-        else loop next_state
+        then ()
+        else if input.Input.jump then
+          let st = Game.init_game () in
+          let st =
+            {
+              st with
+              Project3110.Model.caml =
+                {
+                  st.Project3110.Model.caml with
+                  sprite_index = selected_sprite;
+                };
+            }
+          in
+          game_loop st
+        else (
+          Unix.sleepf (1.0 /. 60.0);
+          game_over_loop final_state))
+    and game_loop state =
+      celebrate_timer := 0.0;
+      next_celebrate_score := 1000;
+      celebrate_step := 2000;
+      celebrate_duration := 6.5;
+      paused := false;
+      let last_time = ref (Unix.gettimeofday ()) in
+      let cap_fps = 60.0 in
+      let target = 1.0 /. cap_fps in
+      let rec loop state =
+        let input = poll () in
+        let prev_input = !last_input in
+        (* update last_input for rendering/duck state *)
+        last_input := input;
+        if input.Input.quit then ()
+        else
+          let now = Unix.gettimeofday () in
+          let dt = now -. !last_time in
+          last_time := now;
+          if
+            !paused
+            && input.Input.mouse_click
+            && Render.is_point_in_home_button ~x:input.Input.mouse_x
+                 ~y:input.Input.mouse_y
+          then raise Return_to_title;
+          if
+            input.Input.mouse_click
+            && Render.is_point_in_pause_button ~x:input.Input.mouse_x
+                 ~y:input.Input.mouse_y
+          then paused := not !paused;
+          (* Play jump sound on rising edge of jump input *)
+          if input.Input.jump && (not prev_input.Input.jump) && not !paused then
+            Sound.play snd_jump;
+          let next_state =
+            if Game.is_game_over state || !paused then state
+            else Game.step ~state ~input ~duck:input.Input.duck ~dt
+          in
+          if !celebrate_timer > 0.0 then
+            celebrate_timer := max 0.0 (!celebrate_timer -. dt);
+          if
+            (not !paused)
+            && (not (Game.is_game_over next_state))
+            && next_state.Project3110.Model.score >= !next_celebrate_score
+          then (
+            celebrate_timer := !celebrate_duration;
+            next_celebrate_score := !next_celebrate_score + !celebrate_step;
+            celebrate_step :=
+              int_of_float
+                (float_of_int !celebrate_step *. celebrate_step_growth_factor);
+            celebrate_duration :=
+              max celebrate_duration_min
+                (!celebrate_duration *. celebrate_duration_decay));
+          (* Play hit sound when transitioning into game-over *)
+          if Game.is_game_over next_state && not (Game.is_game_over state) then
+            Sound.play snd_hit;
+          let bg_speed =
+            if Game.is_game_over next_state || !paused then 0.0
+            else next_state.Project3110.Model.speed
+          in
+          Render.set_bg_speed bg_speed;
+          draw next_state !paused;
+          present ();
+          let sleep_t = target -. dt in
+          if sleep_t > 0. then Unix.sleepf sleep_t;
+          if Game.is_game_over next_state then game_over_loop next_state
+          else loop next_state
+      in
+      loop state
     in
-    loop state
+    try game_loop init_state with Return_to_title -> run_full_game ()
   in
 
-  game_loop init_state;
+  run_full_game ();
 
   Sound.close ();
   Render.close ()
