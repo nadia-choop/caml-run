@@ -18,10 +18,8 @@ open Unix
 
 let tip_messages =
   [|
-    "Remember: hydration is important. Unless you're a camel. Then it's kind of \
-     your whole brand.";
-    "Pro tip: If you hear footsteps behind you, it's either danger... or \
-     another camel trying to steal your aesthetic.";
+    "Remember: hydration is important. Unless you're a camel. Then it's kind \
+     of your whole brand.";
     "Fun fact: Camels don't actually store water in their humps. They store \
      disappointment in game developers.";
     "If your camel-dino starts running faster, don't question it. Fear is a \
@@ -33,17 +31,75 @@ let tip_messages =
     "If you trip, just say you were 'redistributing your center of gravity.' \
      Works every time.";
     "Jump like a camel who just realized sand is basically tiny knives.";
-    "Beware of predators. And especially beware of thirsty tourists.";
     "Camel fact: You can drink 30 gallons of water in one go. Please don't try \
      this at home.";
     "Sandstorms build character. And respiratory issues.";
     "If you see a dinosaur, relax. You are one. Kind of. It's complicated.";
-    "Run confidently. You have two humps full of emotional support.";
     "When in doubt, blame the heat.";
   |]
 
 let tip_scroll_speed = 90.0
 let screen_width = 1024
+let screen_height = 300
+let pause_button_scale = 0.8
+let pause_button_overlay_scale = 1.2
+let pause_title_scale = 1.0
+
+let scale_dims (w, h) scale =
+  let scale = if scale <= 0. then 1.0 else scale in
+  ( int_of_float (float_of_int w *. scale),
+    int_of_float (float_of_int h *. scale) )
+
+let pause_button_rect () =
+  let w, h = Render.pause_button_size () in
+  let sw, sh = scale_dims (w, h) pause_button_scale in
+  let sw = if sw < 0 then 0 else sw in
+  let sh = if sh < 0 then 0 else sh in
+  let margin = 20 in
+  let x = margin in
+  let y = max 0 (screen_height - sh - margin) in
+  (x, y, sw, sh)
+
+let overlay_layout () =
+  let title_w, title_h = Render.pause_title_size () in
+  let button_w, button_h = Render.pause_button_size () in
+  let title_w', title_h' = scale_dims (title_w, title_h) pause_title_scale in
+  let button_w', button_h' =
+    scale_dims (button_w, button_h) pause_button_overlay_scale
+  in
+  let gap = 20 in
+  let total_w = title_w' + gap + button_w' in
+  let base_x = max 20 ((screen_width - total_w) / 2) in
+  let y = 70 in
+  let button_y = y + max 0 ((title_h' - button_h') / 2) in
+  let title_rect = (base_x, y, title_w', title_h') in
+  let button_rect = (base_x + title_w' + gap, button_y, button_w', button_h') in
+  (title_rect, button_rect)
+
+let rect_contains (rx, ry, rw, rh) px py =
+  px >= rx && px <= rx + rw && py >= ry && py <= ry + rh
+
+let draw_pause_button_hud () =
+  let x, y, _, _ = pause_button_rect () in
+  Render.draw_pause_button ~x ~y ~scale:pause_button_scale
+
+let draw_pause_overlay () =
+  let title_rect, button_rect = overlay_layout () in
+  let tx, ty, _, _ = title_rect in
+  let bx, by, _, _ = button_rect in
+  Render.draw_pause_title ~x:tx ~y:ty ~scale:pause_title_scale;
+  Render.draw_pause_button ~x:bx ~y:by ~scale:pause_button_overlay_scale
+
+let handle_pause_click paused input =
+  if input.Input.mouse_click then
+    if not !paused then
+      let rect = pause_button_rect () in
+      if rect_contains rect input.Input.mouse_x input.Input.mouse_y then
+        paused := true
+      else
+        let _, button_rect = overlay_layout () in
+        if rect_contains button_rect input.Input.mouse_x input.Input.mouse_y
+        then paused := false
 
 let measure_tip_width text =
   match Render.measure_text text with
@@ -71,6 +127,7 @@ let () =
 
   let poll = Input.poll in
   let last_input = ref Input.empty in
+  let paused = ref false in
 
   let tip_index = ref 0 in
   let tip_x = ref (float_of_int screen_width) in
@@ -89,10 +146,10 @@ let () =
 
   let recalc_tip_metrics () =
     if Array.length tip_messages = 0 then ()
-    else (
+    else
       let msg = tip_messages.(!tip_index) in
       tip_width := measure_tip_width msg;
-      tip_x := float_of_int screen_width)
+      tip_x := float_of_int screen_width
   in
 
   let initialize_tip () =
@@ -141,6 +198,7 @@ let () =
         Unix.sleepf (1.0 /. 60.0);
         start_screen_loop ()))
   in
+  paused := false;
   start_screen_loop ();
 
   (* 2. Sprite selection using your Sprite module *)
@@ -172,7 +230,8 @@ let () =
     List.iter Render.draw_obstacle state.Project3110.Model.obstacles;
     Render.draw_caml_with_input ~input state.Project3110.Model.caml;
     Render.draw_score state.Project3110.Model.score
-      state.Project3110.Model.high_score
+      state.Project3110.Model.high_score;
+    if !paused then draw_pause_overlay () else draw_pause_button_hud ()
   in
 
   let present () = Render.present () in
@@ -181,6 +240,7 @@ let () =
   let rec game_over_loop final_state =
     let input = poll () in
     let score = final_state.Project3110.Model.score in
+    paused := false;
     if input.Input.quit then ()
     else (
       Render.set_bg_speed 0.0;
@@ -201,6 +261,7 @@ let () =
         Unix.sleepf (1.0 /. 60.0);
         game_over_loop final_state))
   and game_loop state =
+    paused := false;
     let last_time = ref (Unix.gettimeofday ()) in
     let cap_fps = 60.0 in
     let target = 1.0 /. cap_fps in
@@ -209,6 +270,7 @@ let () =
       let prev_input = !last_input in
       (* update last_input for rendering/duck state *)
       last_input := input;
+      handle_pause_click paused input;
       if input.Input.quit then ()
       else
         let now = Unix.gettimeofday () in
@@ -218,13 +280,14 @@ let () =
         if input.Input.jump && not prev_input.Input.jump then
           Sound.play snd_jump;
         let next_state =
-          if Game.is_game_over state then state else Game.step ~state ~input ~dt
+          if !paused || Game.is_game_over state then state
+          else Game.step ~state ~input ~dt
         in
         (* Play hit sound when transitioning into game-over *)
         if Game.is_game_over next_state && not (Game.is_game_over state) then
           Sound.play snd_hit;
         let bg_speed =
-          if Game.is_game_over next_state then 0.0
+          if !paused || Game.is_game_over next_state then 0.0
           else next_state.Project3110.Model.speed
         in
         Render.set_bg_speed bg_speed;

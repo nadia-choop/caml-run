@@ -15,6 +15,8 @@ let texture_duck : Sdl.texture option ref = ref None
 let texture_start : Sdl.texture option ref = ref None
 let texture_press : Sdl.texture option ref = ref None
 let texture_game_over : Sdl.texture option ref = ref None
+let texture_pause_button : Sdl.texture option ref = ref None
+let texture_pause_title : Sdl.texture option ref = ref None
 let texture_cactus1 : Sdl.texture option ref = ref None
 let texture_cactus2 : Sdl.texture option ref = ref None
 let texture_cactus3 : Sdl.texture option ref = ref None
@@ -242,6 +244,27 @@ let create () =
                 | Ok tex -> texture_game_over := Some tex
               end;
 
+              begin
+                match
+                  Tsdl_image.Image.load_texture r
+                    "assets/images/pause_button.png"
+                with
+                | Error (`Msg e) ->
+                    prerr_endline ("warning: failed to load pause_button: " ^ e);
+                    texture_pause_button := None
+                | Ok tex -> texture_pause_button := Some tex
+              end;
+              begin
+                match
+                  Tsdl_image.Image.load_texture r
+                    "assets/images/paused_title.png"
+                with
+                | Error (`Msg e) ->
+                    prerr_endline ("warning: failed to load paused_title: " ^ e);
+                    texture_pause_title := None
+                | Ok tex -> texture_pause_title := Some tex
+              end;
+
               (* Font *)
               begin
                 match Ttf.init () with
@@ -419,6 +442,27 @@ let draw_text text x y =
     end
   | _ -> ()
 
+let query_texture_size tex =
+  match Sdl.query_texture tex with
+  | Ok (_, _, (w, h)) -> (w, h)
+  | Error _ -> (0, 0)
+
+let draw_texture_scaled tex ~x ~y ~scale =
+  match !renderer with
+  | None -> ()
+  | Some r -> (
+      match tex with
+      | None -> ()
+      | Some t ->
+          let w, h = query_texture_size t in
+          let scale = if scale <= 0. then 1.0 else scale in
+          let dst =
+            Sdl.Rect.create ~x ~y
+              ~w:(int_of_float (float_of_int w *. scale))
+              ~h:(int_of_float (float_of_int h *. scale))
+          in
+          ignore (Sdl.render_copy r t ~dst))
+
 let measure_text text =
   match !font with
   | None -> None
@@ -426,6 +470,22 @@ let measure_text text =
       match Ttf.size_text f text with
       | Ok (w, h) -> Some (w, h)
       | Error _ -> None)
+
+let pause_button_size () =
+  match !texture_pause_button with
+  | None -> (0, 0)
+  | Some tex -> query_texture_size tex
+
+let pause_title_size () =
+  match !texture_pause_title with
+  | None -> (0, 0)
+  | Some tex -> query_texture_size tex
+
+let draw_pause_button ~x ~y ~scale =
+  draw_texture_scaled !texture_pause_button ~x ~y ~scale
+
+let draw_pause_title ~x ~y ~scale =
+  draw_texture_scaled !texture_pause_title ~x ~y ~scale
 
 (* Draw the score + high score in the top-left corner. *)
 let draw_score (score : int) (high_score : int) =

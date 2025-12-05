@@ -5,6 +5,9 @@ type t = {
   quit : bool;
   jump : bool;
   duck : bool; (* down arrow held *)
+  mouse_click : bool; (* left mouse button pressed this frame *)
+  mouse_x : int;
+  mouse_y : int;
 }
 
 (* [empty] is the no-input state: no quit requested and no action pressed. *)
