@@ -1,15 +1,360 @@
-* 68807af 2025-12-04 14:07 EST Readjusted the text box locations for the sprite picking| 
-|  highscore.txt | 2 +-
-|  src/sprite.ml | 8 ++++----
-|  2 files changed, 5 insertions(+), 5 deletions(-)
+* 0521fad 2025-12-05 23:17 EST Added physics and constant tests| 
+|  bin/render.ml        | 445 ++++++++++++++++++++++++++-----------------------
+|  test/physics_test.ml | 262 +++++++++++++++++++++++++++++
+|  2 files changed, 501 insertions(+), 206 deletions(-)
 
-* 74aaa08 2025-12-04 14:03 EST Update README.md| 
-|  README.md | 2 ++
-|  1 file changed, 2 insertions(+)
+* ca0dbd2 2025-12-05 19:27 EST Added additional GenAI usage| 
+|  README.md | 2 +-
+|  1 file changed, 1 insertion(+), 1 deletion(-)
 
-* 33dba3e 2025-12-04 14:02 EST Update README.md| 
-|  README.md | 1 +
-|  1 file changed, 1 insertion(+)
+* a151442 2025-12-05 18:08 EST Add Tests for Movement| 
+|  test/model_test.ml   | 43 ++++++++++++++++++++++++++++++++++++++-----
+|  test/physics_test.ml |  1 +
+|  2 files changed, 39 insertions(+), 5 deletions(-)
+
+* 6ddb355 2025-12-05 16:59 EST Add Tests Covering Edge Cases for Movements| 
+|  test/model_test.ml | 68 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+|  1 file changed, 68 insertions(+)
+
+* 3fb51d2 2025-12-05 14:37 EST Modified README.md to add GenAI Usage disclaimer| 
+|  README.md | 5 +++--
+|  1 file changed, 3 insertions(+), 2 deletions(-)
+
+* 7f4a9be 2025-12-05 14:33 EST Updated video| 
+|  gallery.yaml   | 2 +-
+|  src/physics.ml | 4 ++--
+|  2 files changed, 3 insertions(+), 3 deletions(-)
+
+* ad0c886 2025-12-05 14:32 EST Added OUnit testing for more complete coverage| 
+|  bin/render.ml         | 449 ++++++++++++++++++++++--------------------------
+|  bin/sound.ml          |   3 +-
+|  bin/sprite.ml         |   3 +-
+|  test/constant_test.ml |   7 +
+|  test/model_test.ml    | 317 ++++++++++++++++++++++++++++++++++
+|  test/physics_test.ml  |  51 ++++++
+|  6 files changed, 587 insertions(+), 243 deletions(-)
+
+* bdd62dd 2025-12-05 13:30 EST Added small comments to the top of files| 
+|  bin/game.ml   | 2 +-
+|  bin/input.ml  | 3 ++-
+|  bin/render.ml | 6 ++----
+|  bin/sound.ml  | 3 +--
+|  bin/sprite.ml | 6 ++++--
+|  5 files changed, 10 insertions(+), 10 deletions(-)
+
+* 2f88d8f 2025-12-05 13:26 EST Update comments| 
+|  bin/main.ml   | 16 +---------------
+|  bin/render.ml |  3 ++-
+|  bin/sound.ml  |  2 +-
+|  3 files changed, 4 insertions(+), 17 deletions(-)
+
+* 9ffcbd3 2025-12-05 13:22 EST Edited the comments for the interfaces| 
+|  bin/game.mli   | 26 +++++++-----------
+|  bin/input.mli  | 26 +++++++++---------
+|  bin/main.ml    |  3 +-
+|  bin/render.ml  | 21 ++++++++++----
+|  bin/render.mli | 83 +++++++++++++++++++++++---------------------------------
+|  bin/sound.mli  | 24 ++++++++--------
+|  bin/sprite.mli | 15 ++++++++++
+|  7 files changed, 100 insertions(+), 98 deletions(-)
+
+* 52211ca 2025-12-05 13:14 EST Added my GenAI usage and changed ReadME specs| 
+|  README.md | 8 ++++++++
+|  1 file changed, 8 insertions(+)
+
+* 040c471 2025-12-05 13:10 EST Added home button and quit buttons to clean up the game| 
+|  bin/main.ml    | 306 +++++++++++++++++++++++++++++--------------------------
+|  bin/render.ml  |  68 +++++++++++--
+|  bin/render.mli |   3 +
+|  3 files changed, 222 insertions(+), 155 deletions(-)
+
+* 5a7e373 2025-12-05 13:02 EST Added quit button to the game over screen| 
+|  assets/images/home_button.png           | Bin 0 -> 2228148 bytes
+|  assets/images/michael_clarkson_face.png | Bin 326609 -> 0 bytes
+|  assets/images/quit_button.png           | Bin 0 -> 2193130 bytes
+|  bin/main.ml                             |   7 ++++++-
+|  bin/render.ml                           |  28 ++++++++++++++++++++++++++++
+|  bin/render.mli                          |   3 +++
+|  6 files changed, 37 insertions(+), 1 deletion(-)
+
+* dff31fb 2025-12-05 12:51 EST Updated backstories| 
+|  bin/sprite.ml | 22 +++++++++++++---------
+|  1 file changed, 13 insertions(+), 9 deletions(-)
+
+* 3a96b35 2025-12-05 12:46 EST Added backstories for the camel sprites| 
+|  bin/render.ml | 382 ++++++++++++++++++++++++++++++--------------------------
+|  bin/sprite.ml |  79 +++++++++++-
+|  2 files changed, 279 insertions(+), 182 deletions(-)
+
+* 0727c67 2025-12-05 12:03 EST Add Tests for game mover| 
+|  _coverage/index.html          |   8 +-
+|  _coverage/lib/model.ml.html   | 359 ++++++++++++++++++-------------------
+|  _coverage/lib/physics.ml.html |   4 +-
+|  bin/main.ml                   |   9 +-
+|  bin/render.ml                 | 382 +++++++++++++++++++---------------------
+|  bin/sprite.mli                |   2 +-
+|  lib/model.ml                  |   5 +-
+|  test/model_test.ml            | 132 ++++++++++++++
+|  8 files changed, 505 insertions(+), 396 deletions(-)
+
+* 940284d 2025-12-05 11:44 EST editing powerup| 
+|  lib/model.ml | 2 +-
+|  1 file changed, 1 insertion(+), 1 deletion(-)
+
+* 556ccd6 2025-12-05 11:41 EST Undid my changes| 
+|  bin/main.ml    | 218 ++++++++++++++++++++++---------------------------------
+|  bin/sprite.mli |   2 +-
+|  highscore.txt  |   2 +-
+|  lib/model.ml   |   2 +-
+|  4 files changed, 91 insertions(+), 133 deletions(-)
+
+* a589cec 2025-12-05 11:08 EST Ran dune fmt| 
+|  bin/input.ml          | 13 +++++--
+|  bin/main.ml           | 41 ++++++++++-----------
+|  bin/render.ml         | 65 ++++++++++++++-------------------
+|  bin/render.mli        |  7 ++--
+|  bin/sound.ml          | 23 ++++++------
+|  bin/sound.mli         | 16 ++++-----
+|  bin/sprite.mli        |  1 -
+|  lib/model.ml          | 10 +++---
+|  lib/model.mli         |  6 +++-
+|  test/constant_test.ml |  1 +
+|  test/model_test.ml    | 95 +++++++++++++------------------------------------
+|  11 files changed, 119 insertions(+), 159 deletions(-)
+
+* ba88cbf 2025-12-05 10:36 EST Added an end screen menu| 
+|  _coverage/index.html          |   8 +-
+|  _coverage/lib/model.ml.html   | 481 ++++++++++++++++++++++++++++++----------
+|  _coverage/lib/physics.ml.html |   4 +-
+|  bin/main.ml                   | 219 ++++++++++--------
+|  4 files changed, 504 insertions(+), 208 deletions(-)
+
+* 07a7027 2025-12-05 03:04 EST added test cases| 
+|  test/constant_test.ml |  18 ++++++-
+|  test/model_test.ml    | 121 ++++++++++++++++++++++++++++++++++++++++++++++++
+|  test/physics_test.ml  |  18 +++++++
+|  3 files changed, 156 insertions(+), 1 deletion(-)
+
+* 8971360 2025-12-05 02:53 EST added star powerup| 
+|  bin/main.ml        | 27 +++++++++++++----
+|  bin/render.ml      | 66 ++++++++++++++++++++++++++++++++++++++---
+|  bin/render.mli     |  5 ++++
+|  highscore.txt      |  2 +-
+|  lib/model.ml       | 84 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+|  lib/model.mli      |  7 +++++
+|  test/model_test.ml |  3 +-
+|  7 files changed, 182 insertions(+), 12 deletions(-)
+
+* 696f807 2025-12-05 02:08 EST background plane camel added| 
+|  _coverage/index.html                    |   8 +-
+|  _coverage/lib/model.ml.html             | 218 ++++++++++++++++++------------
+|  assets/images/michael_clarkson_face.png | Bin 0 -> 326609 bytes
+|  bin/main.ml                             |  21 ++-
+|  bin/render.ml                           |  39 +++++-
+|  bin/render.mli                          |   3 +
+|  6 files changed, 199 insertions(+), 90 deletions(-)
+
+* 3a27081 2025-12-05 01:49 EST Added more assets for powerups and last minute features| 
+|  assets/images/camel_trophy.png    | Bin 0 -> 2259112 bytes
+|  assets/images/flying_camel.png    | Bin 0 -> 2240565 bytes
+|  assets/images/powerup_star.png    | Bin 0 -> 2138506 bytes
+|  assets/images/settings_button.png | Bin 0 -> 1523568 bytes
+|  4 files changed, 0 insertions(+), 0 deletions(-)
+
+* 1cb7f94 2025-12-05 01:09 EST Added instruction screen: - Player can practice jumping and ducking - PLayer sees insructions of how to play| 
+|  bin/main.ml   | 68 +++++++++++++++++++++++++++++++++++++++++++++++++++------
+|  highscore.txt |  2 +-
+|  lib/model.mli |  6 +++++
+|  3 files changed, 68 insertions(+), 8 deletions(-)
+
+* 97b2849 2025-12-04 23:11 EST Added pausing functionality| 
+|  bin/input.ml   |  23 ++++++++++--
+|  bin/input.mli  |   3 ++
+|  bin/main.ml    |  20 ++++++++---
+|  bin/render.ml  | 105 +++++++++++++++++++++++++++++++++++++++++++++++++++++++
+|  bin/render.mli |   9 +++++
+|  5 files changed, 153 insertions(+), 7 deletions(-)
+
+* d667e12 2025-12-04 22:28 EST Fixed ducking functionality by adding duck state to caml and modifying inset when ducking| 
+|  bin/game.ml        |  6 +++---
+|  bin/game.mli       |  6 +++++-
+|  bin/main.ml        |  3 ++-
+|  bin/render.ml      |  5 +++--
+|  lib/model.ml       | 24 ++++++++++++++++++++----
+|  lib/model.mli      | 12 ++++++++----
+|  test/model_test.ml | 16 ++++++++--------
+|  7 files changed, 49 insertions(+), 23 deletions(-)
+
+* cb83d46 2025-12-04 21:52 EST Changed pause button| 
+|  assets/images/pause_button.png | Bin 1415427 -> 2122650 bytes
+|  bin/input.ml                   |  21 +---------
+|  bin/input.mli                  |   3 --
+|  bin/main.ml                    |  85 +++++----------------------------------
+|  bin/render.ml                  |  60 ---------------------------
+|  bin/render.mli                 |   5 ---
+|  6 files changed, 13 insertions(+), 161 deletions(-)
+
+* 00a8d9e 2025-12-04 21:43 EST Changed tips| 
+|  bin/input.ml   | 21 ++++++++++++--
+|  bin/input.mli  |  3 ++
+|  bin/main.ml    | 85 ++++++++++++++++++++++++++++++++++++++++++++++++--------
+|  bin/render.ml  | 60 +++++++++++++++++++++++++++++++++++++++
+|  bin/render.mli |  5 ++++
+|  5 files changed, 161 insertions(+), 13 deletions(-)
+
+* 5ec43fc 2025-12-04 21:33 EST Added pause assets| 
+|  assets/images/pause_button.png | Bin 0 -> 1415427 bytes
+|  assets/images/paused_title.png | Bin 0 -> 2174402 bytes
+|  2 files changed, 0 insertions(+), 0 deletions(-)
+
+* 5a73e1f 2025-12-04 21:26 EST Added scrolling joke tips| 
+|  bin/main.ml    | 85 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+|  bin/render.ml  |  8 ++++++
+|  bin/render.mli |  3 ++
+|  3 files changed, 96 insertions(+)
+
+* 7af499b 2025-12-04 19:49 EST Move sound to bin| 
+|  _coverage/lib/physics.ml.html   |   10 +-
+|  _coverage/src/constants.ml.html |   47 -
+|  _coverage/src/game.ml.html      |  240 -----
+|  _coverage/src/input.ml.html     |  168 ----
+|  _coverage/src/model.ml.html     |  777 ---------------
+|  _coverage/src/physics.ml.html   |  100 --
+|  _coverage/src/render.ml.html    | 1981 -------------------------------------
+|  _coverage/src/sprite.ml.html    |  238 -----
+|  bin/dune                        |    2 +-
+|  bin/main.ml                     |    1 -
+|  {lib => bin}/sound.ml           |    0
+|  {lib => bin}/sound.mli          |    0
+|  lib/dune                        |    2 +-
+|  test/dune                       |    9 +-
+|  14 files changed, 10 insertions(+), 3565 deletions(-)
+
+* 87e735f 2025-12-04 19:35 EST added sound.mli| 
+|  README.md        |  7 +++++++
+|  bin/main.ml      | 20 +++++++++-----------
+|  dune-project     |  8 +++++++-
+|  lib/sound.mli    | 27 +++++++++++++++++++++++++++
+|  project3110.opam |  1 +
+|  test/dune        |  9 ++++++---
+|  6 files changed, 57 insertions(+), 15 deletions(-)
+
+* a86a8c4 2025-12-04 19:28 EST added sound effects| 
+|  assets/sounds/hit.wav   | Bin 0 -> 44144 bytes
+|  assets/sounds/jump.wav  | Bin 0 -> 26504 bytes
+|  assets/sounds/theme.wav | Bin 0 -> 1764044 bytes
+|  bin/main.ml             |  15 ++++++++
+|  highscore.txt           |   2 +-
+|  lib/dune                |   4 +-
+|  lib/physics.ml          |   2 +-
+|  lib/sound.ml            |  95 ++++++++++++++++++++++++++++++++++++++++++++++
+|  src/physics.ml          |  22 +++++++++++
+|  9 files changed, 136 insertions(+), 4 deletions(-)
+
+* feb9bf6 2025-12-04 18:40 EST Refactored lib and main to correctly reflect the sdl based files| 
+|  _coverage/index.html            |  60 +--
+|  _coverage/lib/constants.ml.html |  47 +++
+|  _coverage/lib/model.ml.html     | 767 ++++++++++++++++++++++++++++++++++++++
+|  _coverage/lib/physics.ml.html   |  89 +++++
+|  bin/dune                        |   2 +-
+|  {lib => bin}/game.ml            |   1 +
+|  {lib => bin}/game.mli           |   3 +
+|  {lib => bin}/input.ml           |   0
+|  {lib => bin}/input.mli          |   0
+|  bin/main.ml                     |  68 ++--
+|  {lib => bin}/render.ml          |   1 +
+|  {lib => bin}/render.mli         |   2 +
+|  {lib => bin}/sprite.ml          |   0
+|  {lib => bin}/sprite.mli         |   0
+|  highscore.txt                   |   2 +-
+|  lib/dune                        |   4 +-
+|  lib/model.ml                    |   6 +-
+|  lib/model.mli                   |   3 +
+|  lib/physics.ml                  |   3 -
+|  test/dune                       |  16 -
+|  test/game_test.ml               | 141 -------
+|  test/input_test.ml              |  55 ---
+|  test/model_test.ml              |  95 +++++
+|  test/physics_test.ml            |  10 +
+|  test/render_test.ml             | 106 ------
+|  test/sprite_test.ml             |  35 --
+|  26 files changed, 1071 insertions(+), 445 deletions(-)
+
+* 0cc6205 2025-12-04 16:40 EST Deleted the src and renamed it to lib| 
+|  _coverage/index.html          |   10 +-
+|  _coverage/src/model.ml.html   |  257 ++++++--
+|  _coverage/src/physics.ml.html |   19 +-
+|  _coverage/src/render.ml.html  | 1237 +++++++++++++++++----------------------
+|  _coverage/src/sprite.ml.html  |    8 +-
+|  highscore.txt                 |    2 +-
+|  lib/constants.mli             |    9 +
+|  lib/dune                      |    5 +-
+|  lib/game.ml                   |   33 +-
+|  lib/game.mli                  |    4 +
+|  lib/input.mli                 |    3 +
+|  lib/model.ml                  |  152 ++++-
+|  lib/model.mli                 |   77 ++-
+|  lib/render.ml                 |  552 +++++++++--------
+|  lib/render.mli                |    8 +-
+|  {src => lib}/sprite.ml        |    0
+|  {src => lib}/sprite.mli       |    1 +
+|  src/constants.ml              |    4 -
+|  src/constants.mli             |   13 -
+|  src/dune                      |    6 -
+|  src/game.ml                   |   65 --
+|  src/game.mli                  |   34 --
+|  src/input.ml                  |   41 --
+|  src/input.mli                 |   19 -
+|  src/model.ml                  |  243 --------
+|  src/model.mli                 |   87 ---
+|  src/physics.ml                |   21 -
+|  src/physics.mli               |   14 -
+|  src/render.ml                 |  581 ------------------
+|  src/render.mli                |   77 ---
+|  30 files changed, 1297 insertions(+), 2285 deletions(-)
+
+*   0f26457 2025-12-04 14:20 EST Changed highscore
+|\  
+| * 4dc6de0 2025-12-04 14:13 EST Gitlog| | 
+| |  gitlog.txt    | 52 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+| |  highscore.txt |  2 +-
+| |  2 files changed, 53 insertions(+), 1 deletion(-)
+
+* | 732f341 2025-12-04 14:18 EST Changed highscore to avoid any git commit issues
+|\| 
+| * 68807af 2025-12-04 14:07 EST Readjusted the text box locations for the sprite picking| | 
+| |  highscore.txt | 2 +-
+| |  src/sprite.ml | 8 ++++----
+| |  2 files changed, 5 insertions(+), 5 deletions(-)
+
+| * 74aaa08 2025-12-04 14:03 EST Update README.md| | 
+| |  README.md | 2 ++
+| |  1 file changed, 2 insertions(+)
+
+| * 33dba3e 2025-12-04 14:02 EST Update README.md| | 
+| |  README.md | 1 +
+| |  1 file changed, 1 insertion(+)
+
+* | 264d726 2025-12-04 14:12 EST Increased hitboxes for cactus 2 and cactus 3 and increase jump height to remedy the increased hit boxes
+|/  |   
+|    highscore.txt     |   2 +-
+|    lib/constants.ml  |   4 +
+|    lib/constants.mli |   4 +
+|    lib/dune          |   6 +
+|    lib/game.ml       |  38 ++++
+|    lib/game.mli      |  30 +++
+|    lib/input.ml      |  41 ++++
+|    lib/input.mli     |  16 ++
+|    lib/model.ml      | 143 ++++++++++++++
+|    lib/model.mli     |  66 +++++++
+|    lib/physics.ml    |  21 ++
+|    lib/physics.mli   |  14 ++
+|    lib/render.ml     | 535 ++++++++++++++++++++++++++++++++++++++++++++++++++
+|    lib/render.mli    |  71 +++++++
+|    src/dune          |   1 -
+|    src/model.ml      |  10 +-
+|    src/physics.ml    |   3 +-
+|    17 files changed, 1001 insertions(+), 4 deletions(-)
 
 * 3e9f69b 2025-12-04 13:55 EST Added a persistent high score| 
 |  bin/main.ml         |   5 +-
