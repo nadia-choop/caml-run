@@ -3,7 +3,7 @@
 Authors:
  - Arya Datla (avd42)
  - Nadia Choophungart (pc745)
- - Sana Khan (sak368)
+ - Sana Khan (sak369)
  - Shannon Lin (sl3454)
  - Soham Goswami (sbg226)
 
